@@ -33,7 +33,7 @@ window.SCR = (function(){
       </div>
       <div class="row" style="justify-content:space-between">
         <span class="tiny mut">${t('clock')}</span>
-        <span class="num js-clock" style="font-size:20px">${clockTxt()}</span>
+        <span class="num js-clock" style="font-size:var(--fs-20)">${clockTxt()}</span>
       </div>
       <div class="row" style="gap:6px">
         ${btn(S.running?t('pause'):t('resume'),{cls:'sm sec',act:'clock-toggle'})}
@@ -48,7 +48,7 @@ window.SCR = (function(){
 
     const outs = panel({title:t('outputs'),hint:'4',body:S.dests.map(d=>`
       <div class="row sp" style="padding:4px 0">
-        <span class="row" style="gap:7px"><span class="mono" style="font-size:9.5px;color:#C8FF3D">${d.code}</span>${esc(nm(d.n))}</span>
+        <span class="row" style="gap:7px"><span class="mono" style="font-size:var(--fs-9_5);color:var(--acc)">${d.code}</span>${esc(nm(d.n))}</span>
         ${st(d.st==='on'?'ok':d.st==='warn'?'warn':'idle', d.st==='on'?t('streaming'):d.st==='warn'?t('unstable'):t('stopped'))}
       </div>`).join('') + `<div class="sim-note" style="margin-top:6px">${t('sim_stream')}</div>`});
 
@@ -77,7 +77,7 @@ window.SCR = (function(){
       </div>`).join('') + `<div class="sim-note" style="margin-top:4px">${t('sim_audio')}</div>`});
 
     return `<div class="screen s-dash" id="scr-dash">
-      ${mhead('dash','DASHBOARD', chip(t('level')+': '+t('level_center'),{dot:'background:#C8FF3D'}) + chip(t('onair'),{dot:'background:#FF4D3D'}) + btn(t('about'),{cls:'ghost sm',act:'about'}))}
+      ${mhead('dash','DASHBOARD', chip(t('level')+': '+t('level_center'),{dot:'background:var(--acc)'}) + chip(t('onair'),{dot:'background:var(--live)'}) + btn(t('about'),{cls:'ghost sm',act:'about'}))}
       <div class="grid g3">${match}${sig}${outs}</div>
       <div class="dash-mid">${quick}${mv}</div>
       <div class="dash-bot">${alerts}${audioMini}
@@ -172,9 +172,9 @@ window.SCR = (function(){
       ${panel({title:t('program'),hint:chip(S.program),body:`
         <div class="gfx-preview grow-body">${mon({cls:'pg',sim:true,label:'CAM 01',body:`
           ${S.gfx.score?scoreBug():''}
-          ${S.gfx.bug?`<div style="position:absolute;inset-block-start:10px;inset-inline-start:10px;font-family:var(--f-num);font-size:13px;color:#C8FF3D;letter-spacing:.06em">OM AGARM</div>`:''}
-          ${S.gfx.next?`<div style="position:absolute;inset-block-end:36px;inset-inline-start:12px;background:rgba(18,21,14,.92);border:1px solid #2A3020;border-inline-start:3px solid #C8FF3D;border-radius:8px;padding:5px 9px;font-size:10px">${t('next_event')}: ${t('goal')} — ${esc(nm(P.p1))} 23'</div>`:''}
-          ${S.gfx.ticker?`<div class="tickerbar"><span style="color:#C8FF3D">NEWS</span> كفر الحاج علي يقدم شوطًا ثانيًا أفضل بعد تبديل كريم السيد …</div>`:''}`})}</div>
+          ${S.gfx.bug?`<div style="position:absolute;inset-block-start:10px;inset-inline-start:10px;font-family:var(--f-num);font-size:var(--fs-13);color:var(--acc);letter-spacing:.06em">OM AGARM</div>`:''}
+          ${S.gfx.next?`<div style="position:absolute;inset-block-end:36px;inset-inline-start:12px;background:var(--acc-a92);border:1px solid var(--line);border-inline-start:3px solid var(--acc);border-radius:8px;padding:5px 9px;font-size:var(--fs-10)">${t('next_event')}: ${t('goal')} — ${esc(nm(P.p1))} 23'</div>`:''}
+          ${S.gfx.ticker?`<div class="tickerbar"><span style="color:var(--acc)">NEWS</span> كفر الحاج علي يقدم شوطًا ثانيًا أفضل بعد تبديل كريم السيد …</div>`:''}`})}</div>
         <div class="row" style="gap:6px">${btn(t('gfx_take'),{cls:'sm pri',act:'gfx-take'})}${btn(t('gfx_hide'),{cls:'sm ghost',act:'gfx-hide'})}</div>
         <div class="note">${t('gfx_preview_note')}</div>`})}
       ${panel({title:t('gfx_data'),body:`
@@ -187,10 +187,10 @@ window.SCR = (function(){
         <div class="row sp"><span class="lbl" style="margin:0">${t('score')}</span>
           <span class="row" style="gap:5px">
             <button type="button" class="btn sm sec" data-act="score" data-id="home" data-val="-1">−</button>
-            <span class="num" style="font-size:18px">${S.score[0]} - ${S.score[1]}</span>
+            <span class="num" style="font-size:var(--fs-18)">${S.score[0]} - ${S.score[1]}</span>
             <button type="button" class="btn sm sec" data-act="score" data-id="away" data-val="1">+</button>
           </span></div>
-        <div class="kv"><span class="mut">${t('clock')}</span><span class="num js-clock" style="font-size:14px">${clockTxt()}</span></div>
+        <div class="kv"><span class="mut">${t('clock')}</span><span class="num js-clock" style="font-size:var(--fs-14)">${clockTxt()}</span></div>
         <div class="kv"><span class="mut">${t('next_event')}</span><b>${t('goal')} · ${esc(nm(P.p1))} 23'</b></div>
         <div class="sim-note">${t('sim_line')}</div>`})}
     </div>`;
@@ -220,7 +220,7 @@ window.SCR = (function(){
           <div class="scorebox">
             <div class="team"><span class="badge" style="color:${S.home.color}">${S.home.short}</span><span class="nm">${teamNm('home')}</span></div>
             <div class="col" style="align-items:center"><div class="bigscore">${S.score[0]} <span style="opacity:.4">-</span> ${S.score[1]}</div>
-              <span class="num js-clock" style="font-size:15px">${clockTxt()}</span></div>
+              <span class="num js-clock" style="font-size:var(--fs-15)">${clockTxt()}</span></div>
             <div class="team"><span class="badge" style="color:${S.away.color}">${S.away.short}</span><span class="nm">${teamNm('away')}</span></div>
           </div>
           <div class="row" style="gap:6px;justify-content:center">${btn(S.running?t('pause'):t('resume'),{cls:'sm sec',act:'clock-toggle'})}${btn(t('undo'),{cls:'sm ghost',act:'undo'})}</div>`})}
@@ -268,8 +268,8 @@ window.SCR = (function(){
         <span class="db">${c.db==null?'—':c.db.toFixed(1)}</span>
         <input type="range" min="0" max="100" value="${c.vol}" data-bind="vol" data-id="${c.id}" aria-label="${esc(nm(c.n))}">
         <div class="row" style="gap:4px">
-          <button type="button" class="btn sm ${c.mute?'dang':'sec'}" data-act="mute" data-id="${c.id}" aria-pressed="${c.mute}" style="height:22px;padding:0 6px;font-size:9px">M</button>
-          <button type="button" class="btn sm sec" data-act="solo" data-id="${c.id}" style="height:22px;padding:0 6px;font-size:9px">S</button>
+          <button type="button" class="btn sm ${c.mute?'dang':'sec'}" data-act="mute" data-id="${c.id}" aria-pressed="${c.mute}" style="height:22px;padding:0 6px;font-size:var(--fs-9)">M</button>
+          <button type="button" class="btn sm sec" data-act="solo" data-id="${c.id}" style="height:22px;padding:0 6px;font-size:var(--fs-9)">S</button>
         </div>
       </div>`).join('');
     return `<div class="screen s-audio" id="scr-audio">
@@ -280,7 +280,7 @@ window.SCR = (function(){
           <div class="meter v" style="flex:1;width:22px;min-height:60px">
             ${[60,72,66,80,88,70,76,64,72,68].map(v=>`<i class="${v>86?'r':'g'}" style="height:7px"></i>`).join('')}
           </div>
-          <span class="num" style="font-size:20px">−6.2</span>
+          <span class="num" style="font-size:var(--fs-20)">−6.2</span>
           <input type="range" min="0" max="100" value="78" data-bind="master" aria-label="${t('master')}">
           ${kv(t('bitrate'),N('128 kbps'))}${kv(t('status'),st('ok',t('saved')))}
         </div>
@@ -316,7 +316,7 @@ window.SCR = (function(){
           ${meter(Array.from({length:9},(_,i)=>d.st==='warn'?Math.max(8,42-i*4):64+((i*7)%14)))}</div>`).join('')}
       </div>
       <div class="rule"></div>
-      <div class="row sp" style="background:#12160C;border:1px solid #333a26;border-radius:10px;padding:8px 10px;flex-wrap:wrap;gap:8px">
+      <div class="row sp" style="background:var(--acc-05);border:1px solid var(--n-11);border-radius:10px;padding:8px 10px;flex-wrap:wrap;gap:8px">
         <span class="row" style="gap:8px;flex-wrap:wrap">${st('ok',t('backup'))}<span class="tiny mut">${t('backup_note')}</span></span>
         <button type="button" class="btn sm sec" data-act="toast" data-val="started">${t('run_manual')}</button>
       </div>
@@ -326,7 +326,7 @@ window.SCR = (function(){
       <div class="sim-note">${t('sim_stream')}</div>`;
 
     return `<div class="screen s-stream" id="scr-stream">
-      ${mhead('stream','MULTISTREAM', chip(t('unstable')+': 1',{dot:'background:#FFB020'}) + btn(t('refresh'),{cls:'ghost sm',act:'toast',val:'saved'}))}
+      ${mhead('stream','MULTISTREAM', chip(t('unstable')+': 1',{dot:'background:var(--warn)'}) + btn(t('refresh'),{cls:'ghost sm',act:'toast',val:'saved'}))}
       <div class="destcards">${cards}</div>
       <div class="stream-bottom">
         ${panel({cls:'grow-body',title:t('connection'),hint:stateTabs('conn'),body:`<div class="grow-body scroll">${stateBody('conn',connOk)}</div>`})}
@@ -395,7 +395,7 @@ window.SCR = (function(){
       </div>
       <div class="cfg-body">
         <div class="panel" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <div class="col"><b style="font-size:13px">${t('sec_'+S.cfgSection)}</b>
+          <div class="col"><b style="font-size:var(--fs-13)">${t('sec_'+S.cfgSection)}</b>
             <span class="tiny ${S.cfgDirty?'warn':'mut'}">${S.cfgDirty?t('unsaved'):t('active')}</span></div>
           <div class="row" style="gap:6px">
             <button type="button" class="btn sm ghost" data-act="cfg-reset">${t('cancel')}</button>

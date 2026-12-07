@@ -58,7 +58,7 @@ window.U = (function(){
     const s = S.states[key];
     if(s==='ok') return okBody;
     if(s==='empty') return `<div class="emptystate"><span class="ic">${icon('inbox')}</span><b>${t('empty_title')}</b><span class="note">${t('empty_body')}</span></div>`;
-    if(s==='error') return `<div class="emptystate"><span class="ic" style="color:#FF7A6B">${icon('alert')}</span><b>${t('error_title')}</b><span class="note">${t('error_body')}</span>
+    if(s==='error') return `<div class="emptystate"><span class="ic" style="color:var(--live-07)">${icon('alert')}</span><b>${t('error_title')}</b><span class="note">${t('error_body')}</span>
       ${btn(t('retry'),{cls:'sm sec',act:'state',val:'ok'})}</div>`;
     return `<div class="emptystate"><div style="width:100%;max-width:280px;display:flex;flex-direction:column;gap:8px">
       <div class="skel" style="height:12px;width:60%"></div><div class="skel" style="height:12px"></div>

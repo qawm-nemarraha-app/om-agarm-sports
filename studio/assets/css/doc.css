@@ -1,0 +1,13 @@
+/* interaction table page (static doc page) — all values from tokens */
+body{overflow:auto}
+.doc{max-width:940px;margin:0 auto;padding:28px 18px 60px;display:flex;flex-direction:column;gap:16px}
+.doc h1{font-size:var(--fs-22);font-weight:600}
+.doc .lead{font-size:var(--fs-12_5);color:var(--tx2);line-height:1.8}
+table.doc-t{width:100%;border-collapse:collapse;font-size:var(--fs-12)}
+table.doc-t th{font-size:var(--fs-10);letter-spacing:.06em;color:var(--tx2);text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.doc-t td{padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.doc-t td:first-child{width:44%}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-9_5);padding:2px 8px;border-radius:var(--r-chip);border:1px solid var(--line);white-space:nowrap}
+.tag.real{color:var(--acc);border-color:var(--acc-14);background:var(--acc-08)}
+.tag.sim{color:var(--n-18);border-style:dashed}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-11_5);color:var(--acc);text-decoration:none}

@@ -13,9 +13,9 @@ window.OA = (function(){
     <div class="tb-title" id="oa-title">
       <b>${t('nav_'+S.screen)}</b><span>${t('sub_'+S.screen)}</span>
     </div>
-    <span class="scorechip"><span class="mono" style="font-size:9.5px;color:#9AA38B">${esc(nm(S.home))}</span>
+    <span class="scorechip"><span class="mono" style="font-size:var(--fs-9_5);color:var(--tx2)">${esc(nm(S.home))}</span>
       <span class="num">${S.score[0]}-${S.score[1]}</span>
-      <span class="mono" style="font-size:9.5px;color:#9AA38B">${esc(nm(S.away))}</span></span>
+      <span class="mono" style="font-size:var(--fs-9_5);color:var(--tx2)">${esc(nm(S.away))}</span></span>
     <span class="clock" id="tb-clock">${SCR.clockTxt()}</span>
     <button type="button" class="livechip ${S.onAir?'on':''}" data-act="onair" aria-pressed="${S.onAir}">
       <span class="d"></span>${S.onAir?t('onair'):t('offline')}</button>
