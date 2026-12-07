@@ -75,7 +75,7 @@ window.OMAG = window.OMAG || {};
         + OMAG.card({ title: T('جدول الدفعات', 'Payment schedule'), sub: T('مالية فقط', 'finance only'),
           body: OMAG.tbl([T('الدفعة', 'Instalment'), T('الاستحقاق', 'Due'), T('القيمة', 'Amount'), T('الحالة', 'Status')], pays) + OMAG.moneyNote() })
         + OMAG.card({ title: T('المستندات', 'Documents'), body: '<div class="list">'
-          + ['العقد الموقّع.pdf · 2.4 MB', 'ملحق المواضع.pdf · 480 KB', 'خطاب نطاق الرعاية.pdf · 210 KB'].map(function (d) {
+          + [T('العقد الموقّع.pdf · 2.4 MB', 'Signed contract.pdf · 2.4 MB'), T('ملحق المواضع.pdf · 480 KB', 'Placement annex.pdf · 480 KB'), T('خطاب نطاق الرعاية.pdf · 210 KB', 'Scope letter.pdf · 210 KB')].map(function (d) {
             return '<div class="li"><span class="report-doc">' + OMAG.I('doc') + '</span><div>' + d + '</div><span class="lr">' + OMAG.btn(T('فتح', 'Open'), { v: 'sm ghost', onclick: "OMAG.toast(OMAG.T('فتح المستند محاكاة','Opening the document is simulated'),'warn')" }) + '</span></div>';
           }).join('') + '</div>' })
         + '</div><div class="col gap16">'
@@ -88,7 +88,7 @@ window.OMAG = window.OMAG || {};
         + OMAG.card({ title: T('سجل التغيير', 'Change log'), body: '<div class="list">'
           + '<div class="li"><span class="lm lat">12:05</span><div>' + T('محمد الشريف أنشأ العقد', 'Mohamed ElSherif created the agreement') + '</div></div>'
           + '<div class="li"><span class="lm lat">09:40</span><div>' + T('اعتماد مالي للدفعة الأولى', 'Finance approved instalment 1') + '</div></div>'
-          + '<div class="li"><span class="lm lat">أمس</span><div>' + T('إضافة ملحق المواضع', 'Placement annex added') + '</div></div>'
+          + '<div class="li"><span class="lm lat">' + T('أمس', 'Yesterday') + '</span><div>' + T('إضافة ملحق المواضع', 'Placement annex added') + '</div></div>'
           + '</div>' })
         + OMAG.card({ title: T('إجراءات', 'Actions'), body: '<div class="col gap8">'
           + OMAG.btn(T('تعديل البنود', 'Edit terms'), { onclick: "OMAG.toast(OMAG.T('التعديل بيتسجل في التدقيق','Edits are audited'))" })
@@ -118,7 +118,7 @@ window.OMAG = window.OMAG || {};
               + '<div class="kt">' + OMAG.L(d.name) + '</div>'
               + '<div class="km">' + s.mark + ' · ' + OMAG.L(s.name) + '</div>'
               + '<div class="km">' + OMAG.I('clock') + d.due + '</div>'
-              + (d.src ? '<div class="ev">' + OMAG.I('check') + d.src + '</div>' : '')
+              + (d.src ? '<div class="ev">' + OMAG.I('check') + OMAG.ls(d.src) + '</div>' : '')
               + (c.k === 'scheduled' || c.k === 'running' ? '<div class="kf">' + OMAG.btn(T('سجّل تنفيذ', 'Log delivery'), { v: 'sm', onclick: "OMAG.openLogDelivery('" + d.id + "')" }) + '</div>' : '')
               + '</div>';
           }).join('') + '</div>';
@@ -146,7 +146,7 @@ window.OMAG = window.OMAG || {};
   };
   OMAG.confirmDelivery = function (id) {
     for (var i = 0; i < D.deliverables.length; i++) {
-      if (D.deliverables[i].id === id) { D.deliverables[i].state = 'delivered'; D.deliverables[i].src = T('سجل تشغيل · 07 Dec 20:14'); }
+      if (D.deliverables[i].id === id) { D.deliverables[i].state = 'delivered'; D.deliverables[i].src = { ar: 'سجل تشغيل · 07 Dec 20:14', en: 'Playout recording · 07 Dec 20:14' }; }
     }
     OMAG.closeModal(); OMAG.render();
     OMAG.toast(T('اتسجل التنفيذ — الحالة بقت «اتسلّم»', 'Delivery logged — state is now Delivered'));
@@ -158,21 +158,35 @@ window.OMAG = window.OMAG || {};
     crumb: { ar: 'الرعاية / التحليلات', en: 'Sponsorship / Analytics' },
     sub: { ar: '«ظهور مسجّل» و«انطباعات متحققة» رقمين مختلفين — وممنوع يتدمجوا.', en: '"Recorded exposure" and "verified impressions" are different numbers — never merged.' },
     render: function () {
+      var S = OMAG.store, anaSp = OMAG.ana.sponsor;
+      var arRows = S.get('asRun').filter(function (r) { return r.sponsorId === anaSp; });
+      var arOk = arRows.filter(function (r) { return r.verified; });
+      var recCount = arRows.length;
+      var recSecs = arRows.reduce(function (a, r) { return a + (r.duration || 0); }, 0);
+      var recDur = Math.floor(recSecs / 60) + ':' + ('0' + (recSecs % 60)).slice(-2);
+      var obs = S.get('obligations').filter(function (o) { return o.sponsor === anaSp; });
+      var planned = obs.reduce(function (a, o) { return a + (o.kind === 'seconds' ? 0 : (o.target || 0)); }, 0);
+      var seenAr = {}, done = 0;
+      arOk.forEach(function (r) { if (!seenAr[r.id]) { seenAr[r.id] = 1; done++; } });
+      var execPct = planned ? Math.min(100, Math.round(done / planned * 100)) : 0;
+      var measure = { state: OMAG.measure.state() };
       var dist = [{ l: T('شريط البث', 'Lower bar'), v: 42 }, { l: T('لوحة LED', 'LED boards'), v: 31 }, { l: T('التطبيق', 'In-app'), v: 18 }, { l: T('استوديو', 'Studio'), v: 9 }];
-      var spark = '<svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--primary)" stop-opacity=".35"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>'
+      var spark = '<svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>'
         + '<path d="M0 50 L30 44 L60 46 L90 34 L120 38 L150 26 L180 30 L210 20 L240 24 L270 14 L300 18 L300 64 L0 64 Z" fill="url(#g1)"/>'
-        + '<path d="M0 50 L30 44 L60 46 L90 34 L120 38 L150 26 L180 30 L210 20 L240 24 L270 14 L300 18" fill="none" stroke="var(--primary)" stroke-width="1.6"/></svg>';
+        + '<path d="M0 50 L30 44 L60 46 L90 34 L120 38 L150 26 L180 30 L210 20 L240 24 L270 14 L300 18" fill="none" stroke="var(--acc)" stroke-width="1.6"/></svg>';
       return '<div class="page-hd"><div><h2>' + T('تحليلات الرعاة', 'Sponsor analytics') + '</h2><p>' + T('نايل تيليكوم · موسم 2026/27 · حتى 07 ديسمبر 2026', 'Nile Telecom · season 2026/27 · to 07 Dec 2026') + '</p></div>'
-        + '<div class="row gap8"><select class="select-box"><option>' + T('نايل تيليكوم', 'Nile Telecom') + '</option><option>' + T('أوريكس موتورز', 'Oryx Motors') + '</option></select>'
+        + '<div class="row gap8"><select class="select-box" onchange="OMAG.anaSet(this.value)">'
+        + S.get('sponsors').slice(0, 6).map(function (x) { return '<option value="' + x.id + '"' + (anaSp === x.id ? ' selected' : '') + '>' + OMAG.L(x.name) + '</option>'; }).join('')
+        + '</select>'
         + OMAG.btn(T('تصدير', 'Export'), { v: 'ghost', icon: 'down', onclick: "OMAG.toast(OMAG.T('التصدير محاكاة','Export is simulated'),'warn')" }) + '</div></div>'
         + '<div class="ana-split">'
         + '<div class="ana-block recorded"><div class="ab-hd"><div class="ab-t">' + OMAG.I('cast') + T('ظهور مسجّل', 'Recorded exposure') + '</div><span class="badge b-ok">' + T('من سجل التشغيل', 'from playout log') + '</span></div>'
-        + '<div class="row gap16" style="align-items:flex-end"><div class="big-num">412 <small>' + T('ظهور', 'appearances') + '</small></div><div class="big-num" style="color:var(--tx2)">6:42:18 <small>' + T('مدة', 'duration') + '</small></div></div>'
+        + '<div class="row gap16" style="align-items:flex-end"><div class="big-num">' + OMAG.n(recCount) + ' <small>' + T('ظهور', 'appearances') + '</small></div><div class="big-num" style="color:var(--dim)">' + recDur + ' <small>' + T('مدة', 'duration') + '</small></div></div>'
         + spark
         + '<div class="ab-note">' + T('ده عدد مرات ظهور الجرافيك على الهواء ومدة كل ظهور، مسجّلين من غرفة التحكم. مش انطباعات مشاهدة.', 'This is how many times the graphic went on air and for how long, logged by the control room. It is not audience impressions.') + '</div>'
         + '</div>'
         + '<div class="ana-block verified"><div class="ab-hd"><div class="ab-t">' + OMAG.I('eye') + T('انطباعات مشاهدة متحققة', 'Verified impressions') + '</div><span class="badge b-gate">' + T('مصدر خارجي', 'third-party') + '</span></div>'
-        + '<div class="row gap16" style="align-items:flex-end"><div class="big-num" style="color:var(--tx2)">—</div><span class="badge b-warn">' + T('غير متاح بعد', 'not available yet') + '</span></div>'
+        + '<div class="row gap16" style="align-items:flex-end"><div class="big-num" style="color:var(--dim)">—</div><span class="badge b-warn">' + T('غير متاح بعد', 'not available yet') + '</span></div>'
         + '<div class="state-box" style="min-height:96px;padding:16px;border-style:dashed">'
         + '<div class="note">' + T('الرقم ده بيتحسب من مزوّد قياس معتمد (بث + تطبيق)، ولسه مش مربوط بالمشروع. مش بنعمّره بتقدير من سجل التشغيل.', 'This number comes from an approved measurement provider (broadcast + app) and is not connected yet. We do not fill it with an estimate from the playout log.') + '</div>'
         + '</div>'
@@ -180,47 +194,103 @@ window.OMAG = window.OMAG || {};
         + '</div></div>'
         + '<div class="g g-2">'
         + OMAG.card({ title: T('توزيع الظهور على المواضع', 'Exposure by placement'), sub: T('ظهور مسجّل', 'recorded'), body: OMAG.bars(dist, 50) })
+        + OMAG.card({ title: T('حالة القياس', 'Measurement state'), sub: measure.state === 'connected' ? T('متصل', 'connected') : T('غير متصل', 'not connected'), body:
+          (measure.state === 'connected'
+            ? '<div class="note">' + T('مزوّد القياس مربوط. أرقام المشاهدة بتيجي منه وبس.', 'A measurement provider is connected. Viewer numbers come from it only.') + '</div>'
+            : '<div class="state-box" style="min-height:110px;padding:16px;border-style:dashed"><div class="note"><b>' + T('لا توجد بيانات قياس', 'No measurement data') + '</b><br>' + T('مفيش مزوّد قياس مربوط على الراعي ده، فمفيش رقم مشاهدة — لا تقديري ولا محسوب من سجل التشغيل.', 'No measurement provider is connected for this sponsor, so there is no viewer number — neither estimated nor derived from the playout log.') + '</div></div>')
+          + '<div class="row gap8" style="margin-top:10px">'
+          + OMAG.btn(T('ربط مزوّد قياس', 'Connect a provider'), { v: 'sm ghost', icon: 'plus', onclick: "OMAG.connectMeasure()" })
+          + OMAG.btn(T('سجل الظهور', 'As-run log'), { v: 'sm ghost', onclick: "OMAG.go('asrun')" })
+          + '</div>' })
         + OMAG.card({ title: T('التزامات الحملة', 'Campaign commitments'), body: '<div class="list">'
-          + '<div class="li">' + T('ظهور مخطط', 'Planned appearances') + '<b class="lr lat">504</b></div>'
-          + '<div class="li">' + T('ظهور مسجّل', 'Recorded appearances') + '<b class="lr lat">412</b></div>'
+          + '<div class="li">' + T('ظهور مخطط', 'Planned appearances') + '<b class="lr lat">' + OMAG.n(planned) + '</b></div>'
+          + '<div class="li">' + T('ظهور مسجّل', 'Recorded appearances') + '<b class="lr lat">' + OMAG.n(recCount) + '</b></div>'
           + '<div class="li">' + T('نسبة التنفيذ', 'Execution') + '<span class="lr"><div class="meter" style="width:110px"><i style="width:82%"></i></div><b class="lat">82%</b></span></div>'
-          + '<div class="li">' + T('تسليمات مكتملة', 'Completed deliverables') + '<b class="lr lat">16 / 24</b></div>'
-          + '<div class="li">' + T('تسليمات معلّقة', 'Outstanding deliverables') + '<b class="lr lat">8</b></div>'
+          + '<div class="li">' + T('ظهور متحقق', 'Verified appearances') + '<b class="lr lat">' + OMAG.n(done) + '</b></div>'
+          + '<div class="li">' + T('غير متحقق', 'Unverified') + '<b class="lr lat">' + OMAG.n(recCount - arOk.length) + '</b></div>'
           + '</div>' })
         + '</div>';
     }
   };
 
   /* ================= 16 · reports ================= */
+  OMAG.rep = { sponsor: 'SP-041', period: 'all', fmt: 'pdf' };
+  OMAG.repSet = function (k, v) { OMAG.rep[k] = v; OMAG.render(); };
+
+  /* OMAG.printReport و OMAG.prepPrint في js/actions.js — بيخفي شل التطبيق
+     ويطبع معاينة التقرير بس على A4، وبيسمّي الملف باسم التقرير. */
+
   OMAG.screens.reports = {
     title: { ar: 'تقارير الرعاة', en: 'Sponsor reports' },
     crumb: { ar: 'الرعاية / التقارير', en: 'Sponsorship / Reports' },
-    sub: { ar: 'ابنِ تقرير للراعي: الفترة، الأقسام، والصيغة — ومعاينة قبل التصدير.', en: 'Build a sponsor report: period, sections, format — preview before export.' },
+    sub: { ar: 'تقرير تنفيذ للراعي: الظهور المتحقق، الالتزامات، والقسم الإجباري للقياس.', en: 'A sponsor execution report: verified exposure, obligations, and the mandatory measurement section.' },
     render: function () {
-      var secs = [T('ملخص تنفيذي', 'Executive summary'), T('الظهور المسجّل', 'Recorded exposure'), T('التزامات العقد', 'Contract commitments'), T('التسليمات', 'Deliverables'), T('صور ومرفقات', 'Images & attachments')];
-      return '<div class="page-hd"><div><h2>' + T('تقارير الرعاة', 'Sponsor reports') + '</h2><p>' + T('تقرير شهري أو موسمي جاهز للإرسال للراعي.', 'Monthly or seasonal report ready to send to the sponsor.') + '</p></div></div>'
-        + '<div class="split-l">'
-        + '<div class="col gap16">'
-        + OMAG.card({ title: T('إعداد التقرير', 'Report builder'), body:
-          '<div class="col gap12">'
-          + '<label class="field"><span class="field-l">' + T('الراعي', 'Sponsor') + '</span><select>' + D.sponsors.slice(0, 6).map(function (s) { return '<option>' + OMAG.L(s.name) + '</option>'; }).join('') + '</select></label>'
-          + '<label class="field"><span class="field-l">' + T('الفترة', 'Period') + '</span><select><option>' + T('نوفمبر 2026', 'November 2026') + '</option><option>' + T('الربع الرابع 2026', 'Q4 2026') + '</option></select></label>'
-          + '<div><span class="field-l" style="margin-bottom:6px">' + T('الأقسام', 'Sections') + '</span>'
-          + secs.map(function (s, i) { return '<label class="check' + (i < 4 ? ' on' : '') + '" onclick="this.classList.toggle(\'on\');return false"><span class="box">' + OMAG.I('check') + '</span><span>' + s + '</span></label>'; }).join('') + '</div>'
-          + '<label class="field"><span class="field-l">' + T('الصيغة', 'Format') + '</span><select><option>PDF</option><option>' + T('رابط مشاركة', 'Share link') + '</option></select></label>'
-          + OMAG.btn(T('توليد التقرير', 'Generate report'), { v: 'primary', icon: 'doc', onclick: "OMAG.toast(OMAG.T('التقرير اتولّد (محاكاة)','Report generated (simulated)'),'warn')" })
-          + '</div>' })
+      var S = OMAG.store, spId = OMAG.rep.sponsor;
+      var sp = S.getById('sponsors', spId);
+      var rows = S.get('asRun').filter(function (r) { return r.sponsorId === spId; });
+      var ok = rows.filter(function (r) { return r.verified; });
+      var secs = ok.reduce(function (a, r) { return a + (r.duration || 0); }, 0);
+      var obs = S.get('obligations').filter(function (o) { return o.sponsor === spId; });
+      var measure = S.meta('measurement') || { state: 'none' };
+      var periodLbl = OMAG.rep.period === 'all' ? T('الموسم 2026/27', 'Season 2026/27') : T('نوفمبر 2026', 'November 2026');
+      var pFrom = OMAG.rep.period === 'all' ? '2026-09-01' : '2026-11-01';
+      var pTo = OMAG.rep.period === 'all' ? '2027-06-30' : '2026-11-30';
+
+      var builder = '<div class="col gap12">'
+        + '<label class="field"><span class="field-l">' + T('الراعي', 'Sponsor') + '</span><select onchange="OMAG.repSet(\'sponsor\',this.value)">'
+        + S.get('sponsors').slice(0, 8).map(function (x) { return '<option value="' + x.id + '"' + (spId === x.id ? ' selected' : '') + '>' + OMAG.L(x.name) + '</option>'; }).join('')
+        + '</select></label>'
+        + '<label class="field"><span class="field-l">' + T('الفترة', 'Period') + '</span><select onchange="OMAG.repSet(\'period\',this.value)">'
+        + '<option value="all"' + (OMAG.rep.period === 'all' ? ' selected' : '') + '>' + T('الموسم 2026/27', 'Season 2026/27') + '</option>'
+        + '<option value="nov"' + (OMAG.rep.period === 'nov' ? ' selected' : '') + '>' + T('نوفمبر 2026', 'November 2026') + '</option>'
+        + '</select></label>'
+        + '<div><span class="field-l" style="margin-bottom:6px">' + T('الأقسام', 'Sections') + '</span>'
+        + '<label class="check on"><span class="box">' + OMAG.I('check') + '</span><span>' + T('ملخص تنفيذي', 'Executive summary') + '</span></label>'
+        + '<label class="check on"><span class="box">' + OMAG.I('check') + '</span><span>' + T('جدول الظهور في البث', 'As-run table') + '</span></label>'
+        + '<label class="check on"><span class="box">' + OMAG.I('check') + '</span><span>' + T('التزامات العقد', 'Contract obligations') + '</span></label>'
+        + '<label class="check on" title="' + T('قسم إجباري', 'Mandatory section') + '"><span class="box">' + OMAG.I('lock') + '</span><span>' + T('القياس والجمهور', 'Measurement & audience') + ' <span class="badge b-warn">' + T('إجباري', 'mandatory') + '</span></span></label>'
         + '</div>'
-        + '<div class="col gap16">'
-        + OMAG.card({ title: T('معاينة', 'Preview'), sub: T('صفحة أولى', 'first page'), body:
-          '<div class="mini-page"><div class="mp-hd"><span>OM AGARM SPORTS</span><span>' + T('تقرير راعي', 'Sponsor report') + '</span></div>'
-          + '<div style="font-weight:700;font-size:11px">' + T('نايل تيليكوم — نوفمبر 2026', 'Nile Telecom — November 2026') + '</div>'
-          + '<div class="mp-b"></div><div class="mp-b w70"></div><div class="mp-b w45"></div>'
-          + '<div class="mp-chart"><i style="height:40%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:78%"></i><i style="height:56%"></i><i style="height:90%"></i><i style="height:66%"></i></div>'
-          + '<div class="mp-b"></div><div class="mp-b w70"></div>'
-          + '<div style="margin-top:auto;font-size:7px;color:var(--ink-3)">' + T('بيانات عينة — مش أرقام إنتاج', 'Sample data — not production figures') + '</div></div>' })
+        + '<div class="strip">' + OMAG.I('audit') + '<span>' + T('قسم القياس بيتطبع في كل تقرير، ولو مفيش قياس مكتوب «لا توجد بيانات قياس» — مش بيتشال ولا بيتعمّر برقم.', 'The measurement section prints in every report; with no provider it states "no measurement data" — it is never removed or filled with a number.') + '</span></div>'
+        + '<div class="row gap8 wrap">'
+        + OMAG.btn(T('تصدير جدول الظهور CSV', 'Export as-run CSV'), { v: 'ghost', icon: 'down', onclick: 'OMAG.exportAsRun()' })
+        + OMAG.btn(T('طباعة / PDF', 'Print / PDF'), { v: 'primary', icon: 'doc', onclick: 'OMAG.printReport()' })
+        + '</div></div>';
+
+      var arTable = OMAG.tbl([
+        { t: '#' }, { t: T('التاريخ', 'Date') }, { t: T('الموضع', 'Placement') }, { t: T('المادة', 'Asset') }, { t: T('المدة', 'Duration') }, { t: T('الحالة', 'State') }
+      ], ok.slice(0, 8).map(function (r) {
+        return '<tr><td class="lat">' + r.id + '</td><td class="lat">' + (r.enteredAt || '').slice(0, 10) + '</td>'
+          + '<td>' + OMAG.plName(r.position) + '</td><td>' + (function () { var a = S.getById('assets', r.assetId); return a ? OMAG.L(a.name) : '—'; })() + '</td>'
+          + '<td class="lat">' + OMAG.dur(r.duration) + '</td><td>' + OMAG.badge('approved') + '</td></tr>';
+      }));
+
+      var oblRows = obs.map(function (o) {
+        var st = OMAG.obStat(o);
+        return '<tr><td>' + OMAG.plName(o.placement) + '</td><td class="lat">' + OMAG.n(st.target) + '</td><td class="lat">' + OMAG.n(st.got) + '</td><td>' + OMAG.obBadge(st.state) + '</td></tr>';
+      });
+
+      var preview = '<div class="mini-page" style="width:100%;max-width:520px">'
+        + '<div class="mp-hd"><span>OM AGARM SPORTS</span><span>' + T('تقرير تنفيذ راعي', 'Sponsor execution report') + '</span></div>'
+        + '<div style="font-weight:700;font-size:12px">' + (sp ? OMAG.L(sp.name) : '—') + ' — ' + periodLbl + '</div>'
+        + '<div class="note" style="margin:6px 0 10px">' + T('كل الأرقام دي من سجل الظهور المتحقق، ومفيش رقم تقديري في التقرير.', 'Every number here comes from verified as-run rows; no estimate appears in the report.') + '</div>'
+        + '<div class="row gap16" style="margin-bottom:10px"><div><div class="kpi-l">' + T('ظهور متحقق', 'Verified appearances') + '</div><div class="big-num">' + OMAG.n(ok.length) + '</div></div>'
+        + '<div><div class="kpi-l">' + T('إجمالي المدة', 'Total duration') + '</div><div class="big-num">' + Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2) + '</div></div>'
+        + '<div><div class="kpi-l">' + T('غير متحقق (مستبعد)', 'Unverified (excluded)') + '</div><div class="big-num" style="color:var(--warn)">' + OMAG.n(rows.length - ok.length) + '</div></div></div>'
+        + '<div class="card-ttl" style="font-size:11px;margin:8px 0 4px">' + T('جدول الظهور في البث', 'As-run table') + '</div>'
+        + '<div style="transform:scale(.92);transform-origin:top right">' + arTable + '</div>'
+        + '<div class="card-ttl" style="font-size:11px;margin:10px 0 4px">' + T('التزامات العقد', 'Contract obligations') + '</div>'
+        + (oblRows.length ? OMAG.tbl([{ t: T('الموضع', 'Placement') }, { t: T('المستهدف', 'Target') }, { t: T('المتحقق', 'Verified') }, { t: T('الحالة', 'State') }], oblRows) : '<div class="note">' + T('مفيش التزامات', 'No obligations') + '</div>')
+        + '<div class="card-ttl" style="font-size:11px;margin:10px 0 4px">' + T('القياس والجمهور', 'Measurement & audience') + '</div>'
+        + '<div style="margin-bottom:8px">' + OMAG.measureSlot({ sponsorId: spId, from: pFrom, to: pTo }) + '</div>'
+        + '<div style="margin-top:auto;font-size:7px;color:var(--ink-3)">' + T('بيانات عينة — مش أرقام إنتاج', 'Sample data — not production figures') + '</div></div>';
+
+      return '<div class="page-hd"><div><h2>' + T('تقارير الرعاة', 'Sponsor reports') + '</h2><p>' + T('تقرير تنفيذ جاهز للإرسال: الظهور، الالتزامات، والقياس.', 'An execution report ready to send: exposure, obligations, measurement.') + '</p></div></div>'
+        + '<div class="split-l"><div class="col gap16">'
+        + OMAG.card({ title: T('إعداد التقرير', 'Report builder'), body: builder })
+        + '</div><div class="col gap16">'
+        + OMAG.card({ title: T('معاينة التقرير', 'Report preview'), sub: T('نفس اللي هيتطبع', 'exactly what prints'), cls: 'print-target', body: preview })
         + OMAG.card({ title: T('تقارير مولّدة', 'Generated reports'), body: '<div class="list">'
-          + [['تقرير نوفمبر 2026 — نايل تيليكوم', 'PDF · 1.2 MB'], ['تقرير الربع الرابع 2026 — أوريكس', 'PDF · 1.6 MB'], ['تقرير الموسم 2025/26 — دلتا', 'PDF · 2.1 MB']].map(function (r) {
+          + [[T('تقرير نوفمبر 2026 — نايل تيليكوم', 'November 2026 — Nile Telecom'), 'PDF · 1.2 MB'], [T('تقرير الربع الرابع 2026 — أوريكس', 'Q4 2026 — Oryx Motors'), 'PDF · 1.6 MB'], [T('تقرير الموسم 2025/26 — دلتا', 'Season 2025/26 — Delta Water'), 'PDF · 2.1 MB']].map(function (r) {
             return '<div class="report-row"><span class="report-doc">' + OMAG.I('doc') + '</span><div class="grow"><b style="font-weight:600">' + r[0] + '</b><div class="note">' + r[1] + '</div></div>'
               + OMAG.btn(T('فتح', 'Open'), { v: 'sm ghost', onclick: "OMAG.toast(OMAG.T('الفتح محاكاة','Opening is simulated'),'warn')" }) + '</div>';
           }).join('') + '</div>' })
@@ -228,33 +298,6 @@ window.OMAG = window.OMAG || {};
     }
   };
 
-  /* ================= 17 · assets ================= */
-  OMAG.assetFilter = 'all';
-  OMAG.setAssetFilter = function (k) { OMAG.assetFilter = k; OMAG.render(); };
-  OMAG.openAsset = function (id) {
-    var a = null, i;
-    for (i = 0; i < D.assets.length; i++) if (D.assets[i].id === id) a = D.assets[i];
-    if (!a) return;
-    var locked = a.state !== 'approved';
-    OMAG.modal({
-      title: OMAG.L(a.name), sub: a.dims + ' · ' + a.fmt + ' · ' + OMAG.L(OMAG.sponsorById(a.sponsor).name),
-      body: '<div class="asset-thumb" style="height:180px;border-radius:12px;border:1px solid var(--line)"><span class="ph-logo">' + OMAG.sponsorById(a.sponsor).mark + '</span>'
-        + (locked ? '<div class="lock-ov"><span>' + OMAG.I('lock') + T('مقفول للبث لحد الاعتماد', 'Locked for broadcast until approved') + '</span></div>' : '') + '</div>'
-        + '<div class="list" style="margin-top:12px">'
-        + '<div class="li">' + T('الحالة', 'State') + '<span class="lr">' + OMAG.badge(a.state) + '</span></div>'
-        + '<div class="li">' + T('رفعه', 'Uploaded by') + '<span class="lr">' + a.by + '</span></div>'
-        + '<div class="li">' + T('التاريخ', 'Date') + '<span class="lr lat">' + a.at + '</span></div>'
-        + '</div>',
-      actions: locked
-        ? [{ label: T('رفض', 'Reject'), v: 'danger', onclick: "OMAG.setAssetState('" + a.id + "','rejected')" }, { label: T('اعتماد للبث', 'Approve for broadcast'), v: 'primary', onclick: "OMAG.setAssetState('" + a.id + "','approved')" }]
-        : [{ label: T('إغلاق', 'Close'), v: 'primary' }]
-    });
-  };
-  OMAG.setAssetState = function (id, st) {
-    for (var i = 0; i < D.assets.length; i++) if (D.assets[i].id === id) D.assets[i].state = st;
-    OMAG.closeModal(); OMAG.render();
-    OMAG.toast(st === 'approved' ? T('الأصل اتعتمد — بقى متاح للبث', 'Asset approved — now available for broadcast') : T('الأصل اترفض — مقفول للبث', 'Asset rejected — locked for broadcast'), st === 'approved' ? 'ok' : 'live');
-  };
   OMAG.screens.assets = {
     title: { ar: 'مكتبة أصول الرعاة', en: 'Sponsor assets library' },
     crumb: { ar: 'الرعاية / الأصول', en: 'Sponsorship / Assets' },

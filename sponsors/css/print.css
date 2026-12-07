@@ -1,0 +1,169 @@
+/* ============================================================
+   print.css — الطباعة و PDF
+   الهدف: ورقة A4 نضيفة من غير سايدبار ولا توب بار ولا أزرار.
+   تقرير الرعاة بيطبع «المعاينة» بس: كل حاجة تانية بتاخد .print-hide
+   من OMAG.prepPrint قبل الطباعة.
+   ============================================================ */
+
+@page { size: A4 portrait; margin: 12mm; }
+
+@media print {
+  html, body { background: #fff !important; color: #111 !important; }
+
+  .sidebar, .sb-backdrop, .topbar, .page-hd, #toast-host, #modal-host,
+  .sb-foot, .seg, .icon-btn, .card-acts, .card-ft, .pkg-ft { display: none !important; }
+  .print-hide { display: none !important; }
+  body.printing-report .print-hide { display: none !important; }
+
+  .app { display: block !important; }
+  .main { margin: 0 !important; width: auto !important; }
+  .view, .screen { padding: 0 !important; }
+
+  .card { border: 0 !important; box-shadow: none !important; background: #fff !important; }
+  .card-bd { padding: 0 !important; }
+
+  /* أي شبكة أو عمود في وضع الطباعة يبقى عمود واحد بعرض الصفحة */
+  body.printing-report .split, body.printing-report .split-l,
+  body.printing-report .g, body.printing-report .g-2, body.printing-report .g-3,
+  body.printing-report .g-4, body.printing-report .g-5,
+  body.printing-report .col {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 0 !important;
+  }
+
+  body.printing-report .print-target {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  /* رأس الكارت بتاع التطبيق مش جزء من التقرير */
+  body.printing-report .print-target > .card-hd { display: none !important; }
+
+  body.printing-report .print-target .mini-page {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  /* ممنوع أي transform في الطباعة — بيكسر تقسيم الصفحات */
+  body.printing-report .print-target * { transform: none !important; }
+
+  table { page-break-inside: auto; width: 100% !important; table-layout: fixed; }
+  body.printing-report .print-target table { font-size: 7.5pt !important; }
+  body.printing-report .print-target th,
+  body.printing-report .print-target td { padding: 2px 3px !important; white-space: normal !important; word-break: break-word; }
+  tr, .li, .strip { page-break-inside: avoid; }
+  thead { display: table-header-group; }
+}
+
+/* آخر قاعدة في الملف: إخفاء أي حاجة اتعلّمت .print-hide — بتتغلّب على قواعد العرض اللي فوق */
+@media print {
+  body.printing-report .print-hide,
+  body.printing-report .print-hide * { display: none !important; }
+}
+
+/* العرض: التقرير لازم يملا عرض الورقة بالظبط من غير قص */
+@media print {
+  body.printing-report .print-target,
+  body.printing-report .print-target .card,
+  body.printing-report .print-target .card-body { width: 100% !important; max-width: 100% !important; min-width: 0 !important; margin: 0 !important; box-shadow: none !important; transform: none !important; }
+  body.printing-report .print-target * { max-width: 100% !important; }
+  body.printing-report .print-target table { width: 100% !important; table-layout: fixed !important; }
+  body.printing-report .print-target td,
+  body.printing-report .print-target th { overflow-wrap: anywhere; }
+}
+
+/* إطار التطبيق نفسه (grid/flex) لازم يبقى عرض كامل في الطباعة */
+@media print {
+  body.printing-report .app,
+  body.printing-report .main,
+  body.printing-report #screen,
+  body.printing-report .screen,
+  body.printing-report .split-l { display: block !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; gap: 0 !important; }
+}
+
+/* ============================================================
+   الطباعة النهائية: التقرير لوحده على الورقة بعرضها الكامل.
+   OMAG.prepPrint بينقله لـ#print-root جوه body، فمفيش أي عرض
+   أو grid أو transform موروث بيكسر المقاس.
+   ============================================================ */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  html { color-scheme: light !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* الاتجاه على مستوى المستند LTR عشان البلوك يبدأ من حدّ الورقة الشمال بالظبط،
+     والنص نفسه RTL جوه #print-root — كده مفيش قص من اليمين. */
+  body.printing-report { direction: inherit !important; }
+  body.printing-report > *:not(#print-root) { display: none !important; }
+
+  #print-root {
+    display: block !important;
+    position: static !important;
+    /* عرض الورقة ناقص الهوامش بالملّيمتر — مش نسبة، عشان مايتأثرش بعرض viewport الطباعة */
+    width: 182mm !important;
+    max-width: 182mm !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    direction: inherit;
+  }
+  #print-root * { max-width: 100% !important; box-sizing: border-box !important; transform: none !important; }
+
+  #print-root .print-target,
+  #print-root .print-target > .card-bd,
+  #print-root .mini-page {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  #print-root .print-target > .card-hd { display: none !important; }
+
+  /* الجداول: ممنوع أي min-width بالبكسل — العرض بعرض الورقة */
+  #print-root .tbl,
+  #print-root table {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  #print-root .tbl th,
+  #print-root .tbl td,
+  #print-root table th,
+  #print-root table td {
+    padding: 2px 4px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    font-size: 7.5pt !important;
+  }
+  #print-root .row { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  #print-root .big-num { font-size: 16pt !important; }
+  #print-root thead { display: table-header-group; }
+  #print-root tr { page-break-inside: avoid; }
+}

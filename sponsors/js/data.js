@@ -105,15 +105,15 @@ OMAG.data = {
     { id: 'PL-03', name: { ar: 'بطاقة ما قبل المباراة', en: 'Pre-match bumper' }, type: { ar: 'بث', en: 'Broadcast' }, exclusive: false,
       slots: 8, booked: 4, unit: 150000, state: 'open', spec: '1920×1080 · MP4 · 8s' },
     { id: 'PL-04', name: { ar: 'خلفية المؤتمر الصحفي', en: 'Press backdrop' }, type: { ar: 'فعالية', en: 'Event' }, exclusive: true,
-      slots: 4, booked: 2, unit: 90000, state: 'open', spec: '3000×2000 · PDF · طباعة' },
+      slots: 4, booked: 2, unit: 90000, state: 'open', spec: { ar: '3000×2000 · PDF · طباعة', en: '3000×2000 · PDF · print' } },
     { id: 'PL-05', name: { ar: 'شارة الراعي في التطبيق', en: 'In-app sponsor badge' }, type: { ar: 'تطبيق', en: 'App' }, exclusive: false,
-      slots: 10, booked: 5, unit: 120000, state: 'open', spec: '750×220 · PNG · ثابت' },
+      slots: 10, booked: 5, unit: 120000, state: 'open', spec: { ar: '750×220 · PNG · ثابت', en: '750×220 · PNG · static' } },
     { id: 'PL-06', name: { ar: 'استوديو التحليل', en: 'Analysis studio' }, type: { ar: 'بث', en: 'Broadcast' }, exclusive: true,
-      slots: 6, booked: 3, unit: 160000, state: 'open', spec: '1920×1080 · PNG · ثابت' },
+      slots: 6, booked: 3, unit: 160000, state: 'open', spec: { ar: '1920×1080 · PNG · ثابت', en: '1920×1080 · PNG · static' } },
     { id: 'PL-07', name: { ar: 'شاشة الملعب العملاقة', en: 'Big screen' }, type: { ar: 'ملعب', en: 'Stadium' }, exclusive: false,
       slots: 6, booked: 2, unit: 130000, state: 'open', spec: '1280×720 · MP4 · 10s' },
     { id: 'PL-08', name: { ar: 'إشعار الموبايل', en: 'Mobile notification' }, type: { ar: 'تطبيق', en: 'App' }, exclusive: false,
-      slots: 12, booked: 1, unit: 45000, state: 'open', spec: 'نص + أيقونة · 90 حرف' },
+      slots: 12, booked: 1, unit: 45000, state: 'open', spec: { ar: 'نص + أيقونة · 90 حرف', en: 'Text + icon · 90 characters' } },
     { id: 'PL-09', name: { ar: 'فاصل الشوط', en: 'Half-time bumper' }, type: { ar: 'بث', en: 'Broadcast' }, exclusive: false,
       slots: 8, booked: 3, unit: 110000, state: 'open', spec: '1920×1080 · MP4 · 6s' },
     { id: 'PL-10', name: { ar: 'راعي الإعادة', en: 'Replay bumper' }, type: { ar: 'بث', en: 'Broadcast' }, exclusive: false,
@@ -152,21 +152,21 @@ OMAG.data = {
 
   deliverables: [
     { id: 'DL-901', name: { ar: 'لوحة LED — 8 مباريات', en: 'LED boards — 8 matches' }, sponsor: 'SP-041', due: '12 Dec 2026', state: 'scheduled', src: null },
-    { id: 'DL-902', name: { ar: 'شريط البث — 12 ظهور', en: 'Lower bar — 12 appearances' }, sponsor: 'SP-041', due: '20 Dec 2026', state: 'running', src: 'استوديو 2 · 4 ظهور' },
+    { id: 'DL-902', name: { ar: 'شريط البث — 12 ظهور', en: 'Lower bar — 12 appearances' }, sponsor: 'SP-041', due: '20 Dec 2026', state: 'running', src: { ar: 'استوديو 2 · 4 ظهور', en: 'Studio 2 · 4 appearances' } },
     { id: 'DL-903', name: { ar: 'خلفية مؤتمر صحفي', en: 'Press backdrop' }, sponsor: 'SP-038', due: '10 Dec 2026', state: 'pending', src: null },
-    { id: 'DL-904', name: { ar: 'فاصل الشوط — 6 مرات', en: 'Half-time bumper — 6x' }, sponsor: 'SP-044', due: '18 Dec 2026', state: 'delivered', src: 'تسجيل تشغيل · 6/6' },
+    { id: 'DL-904', name: { ar: 'فاصل الشوط — 6 مرات', en: 'Half-time bumper — 6x' }, sponsor: 'SP-044', due: '18 Dec 2026', state: 'delivered', src: { ar: 'تسجيل تشغيل · 6/6', en: 'Playout recording · 6/6' } },
     { id: 'DL-905', name: { ar: 'شارة التطبيق — شهر', en: 'In-app badge — 1 month' }, sponsor: 'SP-050', due: '31 Dec 2026', state: 'pending', src: null },
-    { id: 'DL-906', name: { ar: 'استوديو التحليل — 4 حلقات', en: 'Analysis studio — 4 episodes' }, sponsor: 'SP-053', due: '22 Dec 2026', state: 'running', src: 'حلقتان مسجلتان' },
-    { id: 'DL-907', name: { ar: 'راعي الإعادة — 8 مرات', en: 'Replay bumper — 8x' }, sponsor: 'SP-046', due: '05 Dec 2026', state: 'verified', src: 'تحقق مالي · 8/8' },
+    { id: 'DL-906', name: { ar: 'استوديو التحليل — 4 حلقات', en: 'Analysis studio — 4 episodes' }, sponsor: 'SP-053', due: '22 Dec 2026', state: 'running', src: { ar: 'حلقتان مسجلتان', en: 'Two episodes recorded' } },
+    { id: 'DL-907', name: { ar: 'راعي الإعادة — 8 مرات', en: 'Replay bumper — 8x' }, sponsor: 'SP-046', due: '05 Dec 2026', state: 'verified', src: { ar: 'تحقق مالي · 8/8', en: 'Finance verification · 8/8' } },
     { id: 'DL-908', name: { ar: 'إشعار موبايل — 4 حملات', en: 'Mobile notification — 4 pushes' }, sponsor: 'SP-052', due: '15 Dec 2026', state: 'scheduled', src: null },
-    { id: 'DL-909', name: { ar: 'لوحة LED — 4 مباريات', en: 'LED boards — 4 matches' }, sponsor: 'SP-038', due: '28 Nov 2026', state: 'verified', src: 'تسجيل تشغيل · 4/4' },
-    { id: 'DL-910', name: { ar: 'شعار على القميص', en: 'Shirt logo' }, sponsor: 'SP-038', due: '30 Nov 2026', state: 'verified', src: 'صور المباراة · 3' },
-    { id: 'DL-911', name: { ar: 'فاصل الشوط — 3 مرات', en: 'Half-time bumper — 3x' }, sponsor: 'SP-029', due: '25 Nov 2026', state: 'delivered', src: 'تسجيل تشغيل · 2/3' },
-    { id: 'DL-912', name: { ar: 'شارة التطبيق', en: 'In-app badge' }, sponsor: 'SP-031', due: '20 Nov 2026', state: 'rejected', src: 'أصل غير معتمد' },
+    { id: 'DL-909', name: { ar: 'لوحة LED — 4 مباريات', en: 'LED boards — 4 matches' }, sponsor: 'SP-038', due: '28 Nov 2026', state: 'verified', src: { ar: 'تسجيل تشغيل · 4/4', en: 'Playout recording · 4/4' } },
+    { id: 'DL-910', name: { ar: 'شعار على القميص', en: 'Shirt logo' }, sponsor: 'SP-038', due: '30 Nov 2026', state: 'verified', src: { ar: 'صور المباراة · 3', en: 'Match photos · 3' } },
+    { id: 'DL-911', name: { ar: 'فاصل الشوط — 3 مرات', en: 'Half-time bumper — 3x' }, sponsor: 'SP-029', due: '25 Nov 2026', state: 'delivered', src: { ar: 'تسجيل تشغيل · 2/3', en: 'Playout recording · 2/3' } },
+    { id: 'DL-912', name: { ar: 'شارة التطبيق', en: 'In-app badge' }, sponsor: 'SP-031', due: '20 Nov 2026', state: 'rejected', src: { ar: 'أصل غير معتمد', en: 'Unapproved asset' } },
     { id: 'DL-913', name: { ar: 'خلفية المؤتمر — نسخة ثانية', en: 'Press backdrop v2' }, sponsor: 'SP-047', due: '19 Dec 2026', state: 'scheduled', src: null },
-    { id: 'DL-914', name: { ar: 'لوحة LED — الجولة 9', en: 'LED boards — round 9' }, sponsor: 'SP-041', due: '08 Dec 2026', state: 'delivered', src: 'تسجيل تشغيل · 90 ثانية' },
+    { id: 'DL-914', name: { ar: 'لوحة LED — الجولة 9', en: 'LED boards — round 9' }, sponsor: 'SP-041', due: '08 Dec 2026', state: 'delivered', src: { ar: 'تسجيل تشغيل · 90 ثانية', en: 'Playout recording · 90 seconds' } },
     { id: 'DL-915', name: { ar: 'راعي الإعادة — 4 مرات', en: 'Replay bumper — 4x' }, sponsor: 'SP-047', due: '26 Dec 2026', state: 'pending', src: null },
-    { id: 'DL-916', name: { ar: 'إشعار موبايل — حملة التصفيات', en: 'Mobile notification — playoffs' }, sponsor: 'SP-044', due: '02 Dec 2026', state: 'verified', src: 'تحقق مالي · 4/4' }
+    { id: 'DL-916', name: { ar: 'إشعار موبايل — حملة التصفيات', en: 'Mobile notification — playoffs' }, sponsor: 'SP-044', due: '02 Dec 2026', state: 'verified', src: { ar: 'تحقق مالي · 4/4', en: 'Finance verification · 4/4' } }
   ],
 
   assets: [
@@ -178,7 +178,8 @@ OMAG.data = {
     { id: 'AS-206', name: { ar: 'فاصل سما', en: 'Sama bumper' }, sponsor: 'SP-047', dims: '1920×1080', fmt: 'MP4', state: 'rejected', by: 'عمرو لطفي', at: '04 Dec 2026' },
     { id: 'AS-207', name: { ar: 'شارة بيت التمويل', en: 'Beit Tamweel badge' }, sponsor: 'SP-052', dims: '750×220', fmt: 'PNG', state: 'approved', by: 'أحمد صلاح', at: '01 Dec 2026' },
     { id: 'AS-208', name: { ar: 'جرافيك حلاوة الشرق', en: 'Halawa graphic' }, sponsor: 'SP-029', dims: '1920×1080', fmt: 'MP4', state: 'expired', by: 'نيفين عادل', at: '12 Oct 2026' },
-    { id: 'AS-209', name: { ar: 'لوحة استوديو فارما', en: 'Pharma studio board' }, sponsor: 'SP-046', dims: '1920×1080', fmt: 'PNG', state: 'approved', by: 'د. منى رأفت', at: '22 Nov 2026' }
+    { id: 'AS-209', name: { ar: 'لوحة استوديو فارما', en: 'Pharma studio board' }, sponsor: 'SP-046', dims: '1920×1080', fmt: 'PNG', state: 'approved', by: 'د. منى رأفت', at: '22 Nov 2026' },
+    { id: 'AS-210', name: { ar: 'لوحة نايل — نسخة نوفمبر', en: 'Nile board — November cut' }, sponsor: 'SP-041', dims: '1920×360', fmt: 'PNG', state: 'expired', by: 'هدى سامي', at: '30 Nov 2026' }
   ],
 
   audit: [
@@ -203,5 +204,86 @@ OMAG.data = {
     { time: '20:22', sponsor: 'SP-044', placement: { ar: 'لوحة LED المحيطية', en: 'Pitch LED boards' }, dur: '15s', state: 'next' },
     { time: '20:30', sponsor: 'SP-038', placement: { ar: 'فاصل الشوط', en: 'Half-time bumper' }, dur: '6s', state: 'queued' },
     { time: '20:41', sponsor: 'SP-046', placement: { ar: 'راعي الإعادة', en: 'Replay bumper' }, dur: '4s', state: 'queued' }
-  ]
+  ],
+
+  /* ============================================================
+     الالتزامات التعاقدية — كل التزام برقم مستهدف بيتقاس
+     من سجل الظهور المتحقق فقط. مفيش تقدير.
+     ============================================================ */
+  obligations: [
+    { id: 'OB-041-1', contract: 'SP-2026-041', sponsor: 'SP-041', placement: 'PL-02', kind: 'appearances', target: 12, unitSeconds: 10, from: '2026-09-01', to: '2027-05-31' },
+    { id: 'OB-041-2', contract: 'SP-2026-041', sponsor: 'SP-041', placement: 'PL-01', kind: 'appearances', target: 8, unitSeconds: 15, from: '2026-09-01', to: '2027-05-31' },
+    { id: 'OB-041-3', contract: 'SP-2026-041', sponsor: 'SP-041', placement: 'PL-02', kind: 'seconds', target: 240, unitSeconds: 10, from: '2026-09-01', to: '2027-05-31' },
+    { id: 'OB-038-1', contract: 'SP-2026-038', sponsor: 'SP-038', placement: 'PL-01', kind: 'appearances', target: 8, unitSeconds: 15, from: '2026-08-15', to: '2027-06-30' },
+    { id: 'OB-038-2', contract: 'SP-2026-038', sponsor: 'SP-038', placement: 'PL-06', kind: 'appearances', target: 4, unitSeconds: 8, from: '2026-08-15', to: '2027-06-30' },
+    { id: 'OB-044-1', contract: 'SP-2026-044', sponsor: 'SP-044', placement: 'PL-09', kind: 'appearances', target: 6, unitSeconds: 6, from: '2026-10-01', to: '2027-04-30' },
+    { id: 'OB-044-2', contract: 'SP-2026-044', sponsor: 'SP-044', placement: 'PL-05', kind: 'appearances', target: 4, unitSeconds: 0, from: '2026-10-01', to: '2027-04-30' },
+    { id: 'OB-047-1', contract: 'SP-2026-047', sponsor: 'SP-047', placement: 'PL-10', kind: 'appearances', target: 8, unitSeconds: 4, from: '2026-11-01', to: '2027-05-31' },
+    { id: 'OB-031-1', contract: 'SP-2026-031', sponsor: 'SP-031', placement: 'PL-05', kind: 'appearances', target: 4, unitSeconds: 0, from: '2026-07-01', to: '2026-12-31' },
+    { id: 'OB-046-1', contract: 'SP-2026-046', sponsor: 'SP-046', placement: 'PL-10', kind: 'appearances', target: 8, unitSeconds: 4, from: '2026-10-01', to: '2027-04-30' },
+    { id: 'OB-052-1', contract: 'SP-2026-052', sponsor: 'SP-052', placement: 'PL-08', kind: 'appearances', target: 4, unitSeconds: 0, from: '2026-12-01', to: '2027-07-31' },
+    { id: 'OB-029-1', contract: 'SP-2026-029', sponsor: 'SP-029', placement: 'PL-09', kind: 'appearances', target: 3, unitSeconds: 6, from: '2026-06-01', to: '2026-11-30' }
+  ],
+
+  /* ============================================================
+     سجل الظهور في البث (As-run)
+     المصدر الوحيد لعدّ الظهور. كل سطر = مادة على الهواء فعلًا.
+     matchSnapshot لقطة نصية وقت البث — الكيان نفسه في الستور المشترك.
+     ============================================================ */
+  asRun: (function () {
+    var M = [
+      { id: 'M-26-109', l: 'شباب كفر أبو حسين × نجوم ميت غمر', le: 'Kafr Abu Hussein Youth × Mit Ghamr Stars', v: 'ملعب كفر أبو حسين', ve: 'Kafr Abu Hussein pitch', r: 'الجولة 9', k: '2026-12-07' },
+      { id: 'M-26-110', l: 'أهلي منيا القمح × اتحاد بلبيس', le: 'Ahlia Minya al-Qamh × Bilbeis Union', v: 'ملعب منيا القمح', ve: 'Minya al-Qamh pitch', r: 'الجولة 9', k: '2026-12-05' },
+      { id: 'M-26-098', l: 'نجوم ديرب نجم × شباب أبو حماد', le: 'Diyarb Negm Stars × Abu Hammad Youth', v: 'ملعب ديرب نجم', ve: 'Diyarb Negm pitch', r: 'الجولة 8', k: '2026-11-30' },
+      { id: 'M-26-099', l: 'اتحاد فاقوس × شباب ههيا', le: 'Faqous Union × Hihya Youth', v: 'ملعب فاقوس', ve: 'Faqous pitch', r: 'الجولة 8', k: '2026-11-28' },
+      { id: 'M-26-087', l: 'شباب الزقازيق × نجوم أولاد صقر', le: 'Zagazig Youth × Awlad Saqr Stars', v: 'ملعب الزقازيق', ve: 'Zagazig pitch', r: 'الجولة 7', k: '2026-11-21' }
+    ];
+    var out = [], seq = 0;
+    function add(sponsorId, position, assetId, mi, clock, duration, verified, operator, evidence) {
+      seq++;
+      var m = M[mi % M.length];
+      var start = m.k + 'T' + clock;
+      out.push({
+        id: 'AR-' + ('000' + seq).slice(-4), matchId: m.id,
+        matchSnapshot: { label: { ar: m.l, en: m.le }, venue: { ar: m.v, en: m.ve }, round: m.r, date: m.k },
+        position: position, assetId: assetId, sponsorId: sponsorId,
+        enteredAt: start, exitedAt: start, duration: duration, operator: operator,
+        verified: !!verified, verifiedBy: verified ? 'محمد الشريف' : null,
+        verifiedAt: verified ? '2026-12-07' : null, evidence: verified ? evidence : null
+      });
+    }
+    var LB = ['20:14:22', '20:22:10', '19:58:02', '20:41:33', '20:05:12', '20:33:44', '21:02:19', '19:47:55', '20:51:08'];
+    var LED = ['20:11:05', '20:38:40', '19:52:18', '20:47:02', '21:06:31'];
+    /* SP-041 · شريط البث السفلي — 9 ظهور متحقق */
+    for (var i = 0; i < 9; i++) add('SP-041', 'PL-02', 'AS-201', i, LB[i], 10, true, 'مشغّل 1', 'تسجيل تشغيل');
+    /* SP-041 · شريط البث — ظهوران لسه مش متحققين */
+    add('SP-041', 'PL-02', 'AS-201', 1, '20:58:12', 10, false, 'مشغّل 2', null);
+    add('SP-041', 'PL-02', 'AS-201', 3, '21:09:44', 10, false, 'مشغّل 2', null);
+    /* SP-041 · لوحة LED — 5 ظهور */
+    for (i = 0; i < 5; i++) add('SP-041', 'PL-01', 'AS-201', i + 1, LED[i], 15, true, 'مشغّل 1', 'تسجيل تشغيل');
+    /* SP-038 · لوحة LED — 2 */
+    add('SP-038', 'PL-01', 'AS-202', 2, '20:19:31', 15, true, 'مشغّل 3', 'لقطة شاشة');
+    add('SP-038', 'PL-01', 'AS-202', 4, '20:44:07', 15, true, 'مشغّل 3', 'لقطة شاشة');
+    /* SP-038 · استوديو التحليل — 4 */
+    add('SP-038', 'PL-06', 'AS-202', 0, '18:30:00', 8, true, 'مشغّل 1', 'تسجيل تشغيل');
+    add('SP-038', 'PL-06', 'AS-202', 2, '18:30:00', 8, true, 'مشغّل 1', 'تسجيل تشغيل');
+    add('SP-038', 'PL-06', 'AS-202', 3, '18:30:00', 8, true, 'مشغّل 1', 'تسجيل تشغيل');
+    add('SP-038', 'PL-06', 'AS-202', 4, '18:30:00', 8, true, 'مشغّل 1', 'تسجيل تشغيل');
+    /* SP-044 · فاصل الشوط — 6 */
+    for (i = 0; i < 6; i++) add('SP-044', 'PL-09', 'AS-204', i, '20:45:00', 6, true, 'مشغّل 2', 'تسجيل تشغيل');
+    /* SP-044 · شارة التطبيق — 1 */
+    add('SP-044', 'PL-05', 'AS-204', 1, '12:00:00', 0, true, 'النظام', 'سجل النشر');
+    /* SP-047 · راعي الإعادة — سطر غير متحقق */
+    add('SP-047', 'PL-10', 'AS-206', 3, '20:37:55', 4, false, 'مشغّل 3', null);
+    /* SP-031 · شارة التطبيق — 3 */
+    add('SP-031', 'PL-05', 'AS-207', 2, '12:00:00', 0, true, 'النظام', 'سجل النشر');
+    add('SP-031', 'PL-05', 'AS-207', 3, '12:00:00', 0, true, 'النظام', 'سجل النشر');
+    add('SP-031', 'PL-05', 'AS-207', 4, '12:00:00', 0, true, 'النظام', 'سجل النشر');
+    /* SP-046 · راعي الإعادة — 6 */
+    for (i = 0; i < 6; i++) add('SP-046', 'PL-10', 'AS-209', i + 1, '20:52:00', 4, true, 'مشغّل 1', 'تسجيل تشغيل');
+    /* SP-029 · فاصل الشوط — 2 من 3 */
+    add('SP-029', 'PL-09', 'AS-208', 2, '20:45:00', 6, true, 'مشغّل 2', 'تسجيل تشغيل');
+    add('SP-029', 'PL-09', 'AS-208', 3, '20:45:00', 6, true, 'مشغّل 2', 'تسجيل تشغيل');
+    return out;
+  })()
 };

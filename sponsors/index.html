@@ -1,29 +1,34 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-default-theme="light">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>OM AGARM SPORTS — وحدة الرعاية والشراكات التجارية</title>
 <meta name="description" content="نموذج تفاعلي لوحدة الرعاية والشراكات التجارية — OM AGARM SPORTS">
+<link rel="stylesheet" href="css/design-tokens.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/screens.css">
-<script>(function(){try{var t=localStorage.getItem('omag-theme');if(t!=='light'&&t!=='dark'){t=document.documentElement.getAttribute('data-default-theme')||'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
-  <script src="../assets/js/theme.js"></script>
+<link rel="stylesheet" href="css/print.css">
 </head>
 <body>
 <div id="root"></div>
-<noscript><p style="padding:24px;color:var(--ink)">النموذج ده محتاج JavaScript. شغّله من متصفح حديث.</p></noscript>
+<noscript><p style="padding:24px;color:#F5F7EE">النموذج ده محتاج JavaScript. شغّله من متصفح حديث.</p></noscript>
+<script src="data/store-seed.js"></script>
 <script src="js/data.js"></script>
+<script src="js/store.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/screens-1.js"></script>
 <script src="js/screens-2.js"></script>
 <script src="js/screens-3.js"></script>
 <script src="js/screens-4.js"></script>
+<script src="js/screens-5.js"></script>
 <script src="js/app.js"></script>
+<script src="js/measure.js"></script>
+<script src="js/actions.js"></script>
 <script>OMAG.boot(document.getElementById('root'));</script>
 </body>
 </html>

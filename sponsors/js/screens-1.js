@@ -67,9 +67,9 @@ OMAG.screens = OMAG.screens || {};
         + '</div>';
 
       var cats = [
-        { l: T('اتصالات', 'Telecom'), v: 2, c: 'var(--cat-1)' }, { l: T('سيارات', 'Automotive'), v: 1, c: 'var(--cat-2)' },
-        { l: T('مشروبات وأغذية', 'Food & beverage'), v: 2, c: 'var(--cat-3)' }, { l: T('طيران', 'Aviation'), v: 1, c: 'var(--cat-4)' },
-        { l: T('مال وبنوك', 'Finance'), v: 2, c: 'var(--cat-5)' }, { l: T('أخرى', 'Other'), v: 4, c: 'var(--cat-6)' }
+        { l: T('اتصالات', 'Telecom'), v: 2, c: 'var(--acc)' }, { l: T('سيارات', 'Automotive'), v: 1, c: 'var(--plat)' },
+        { l: T('مشروبات وأغذية', 'Food & beverage'), v: 2, c: 'var(--gold)' }, { l: T('طيران', 'Aviation'), v: 1, c: 'var(--gate)' },
+        { l: T('مال وبنوك', 'Finance'), v: 2, c: 'var(--bronze)' }, { l: T('أخرى', 'Other'), v: 4, c: 'var(--mut)' }
       ];
       var col2 = '<div class="dash-col">'
         + OMAG.card({ title: T('توزيع فئات الرعاة', 'Sponsor categories'), sub: T('12 راعي', '12 sponsors'),
@@ -181,40 +181,53 @@ OMAG.screens = OMAG.screens || {};
   };
 
   /* ================= 03/04 · sponsor form ================= */
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
   function sponsorForm(sp) {
     var T = OMAG.T, isEdit = !!sp;
-    var f = sp || { name: '', cat: '', contact: '', phone: '', mail: '', web: '', desc: '', level: 'gold' };
     var name = isEdit ? OMAG.L(sp.name) : '';
+    var catKey = isEdit ? OMAG.catKeyOf(sp.cat) : 'telecom';
+    var lvl = isEdit ? sp.level : 'gold';
+    function opt(v, cur, label) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + label + '</option>'; }
     return '<div class="form-grid">'
-      + '<label class="field"><span class="field-l">' + T('اسم الشركة', 'Company name') + '</span><input id="sp-name" value="' + name + '" placeholder="' + T('مثال: نايل تيليكوم', 'e.g. Nile Telecom') + '"></label>'
-      + '<label class="field"><span class="field-l">' + T('الاسم التجاري', 'Commercial brand') + (isEdit ? ' ' + OMAG.I('lock') : '') + '</span><input value="' + (isEdit ? OMAG.L(sp.name) : '') + '"' + (isEdit ? ' disabled' : '') + ' placeholder="' + T('زي ما يظهر على القميص', 'As it appears on the shirt') + '"></label>'
-      + '<label class="field"><span class="field-l">' + T('الفئة', 'Industry') + '</span><select><option>' + T('اتصالات', 'Telecom') + '</option><option>' + T('سيارات', 'Automotive') + '</option><option>' + T('مشروبات', 'Beverages') + '</option><option>' + T('طيران', 'Aviation') + '</option><option>' + T('بنوك', 'Banking') + '</option></select></label>'
-      + '<label class="field"><span class="field-l">' + T('المستوى', 'Level') + '</span><select><option>' + T('بلاتيني', 'Platinum') + '</option><option selected>' + T('ذهبي', 'Gold') + '</option><option>' + T('فضي', 'Silver') + '</option><option>' + T('برونزي', 'Bronze') + '</option></select></label>'
-      + '<label class="field full"><span class="field-l">' + T('وصف الشركة', 'Company description') + '</span><textarea rows="3" placeholder="' + T('سطرين عن النشاط والجمهور', 'Two lines about the business and audience') + '">' + (isEdit ? OMAG.L(sp.desc) : '') + '</textarea></label>'
-      + '<label class="field"><span class="field-l">' + T('شخص التواصل', 'Contact person') + '</span><input value="' + (isEdit ? OMAG.L(sp.contact) : '') + '" placeholder="' + T('الاسم والمسمى', 'Name and title') + '"></label>'
-      + '<label class="field"><span class="field-l">' + T('الموبايل', 'Phone') + '</span><input dir="ltr" value="' + (isEdit ? sp.phone : '') + '" placeholder="+20 1XX XXX XXXX"></label>'
-      + '<label class="field"><span class="field-l">' + T('البريد', 'Email') + '</span><input dir="ltr" type="email" value="' + (isEdit ? sp.mail : '') + '" placeholder="name@company.com"></label>'
-      + '<label class="field"><span class="field-l">' + T('الموقع', 'Website') + '</span><input dir="ltr" value="' + (isEdit ? sp.web : '') + '" placeholder="company.com"></label>'
+      + '<label class="field"><span class="field-l">' + T('اسم الشركة', 'Company name') + '</span><input id="sp-name" value="' + esc(name) + '" placeholder="' + T('مثال: نايل تيليكوم', 'e.g. Nile Telecom') + '"></label>'
+      + '<label class="field"><span class="field-l">' + T('الاسم التجاري', 'Commercial brand') + (isEdit ? ' ' + OMAG.I('lock') : '') + '</span><input id="sp-brand" value="' + esc(isEdit ? OMAG.L(sp.name) : '') + '"' + (isEdit ? ' disabled' : '') + ' placeholder="' + T('زي ما يظهر على القميص', 'As it appears on the shirt') + '"></label>'
+      + '<label class="field"><span class="field-l">' + T('الفئة', 'Industry') + '</span><select id="sp-cat">' + OMAG.CATS.map(function (c) { return opt(c.k, catKey, T(c.ar, c.en)); }).join('') + '</select></label>'
+      + '<label class="field"><span class="field-l">' + T('المستوى', 'Level') + '</span><select id="sp-level">' + OMAG.LEVELS.map(function (l) { return opt(l, lvl, OMAG.lvlLabel(l)); }).join('') + '</select></label>'
+      + '<label class="field full"><span class="field-l">' + T('وصف الشركة', 'Company description') + '</span><textarea id="sp-desc" rows="3" placeholder="' + T('سطرين عن النشاط والجمهور', 'Two lines about the business and audience') + '">' + esc(isEdit ? OMAG.L(sp.desc) : '') + '</textarea></label>'
+      + '<label class="field"><span class="field-l">' + T('شخص التواصل', 'Contact person') + '</span><input id="sp-contact" value="' + esc(isEdit ? OMAG.L(sp.contact) : '') + '" placeholder="' + T('الاسم والمسمى', 'Name and title') + '"></label>'
+      + '<label class="field"><span class="field-l">' + T('الموبايل', 'Phone') + '</span><input id="sp-phone" dir="ltr" value="' + esc(isEdit ? sp.phone : '') + '" placeholder="+20 1XX XXX XXXX"></label>'
+      + '<label class="field"><span class="field-l">' + T('البريد', 'Email') + '</span><input id="sp-mail" dir="ltr" type="email" value="' + esc(isEdit ? sp.mail : '') + '" placeholder="name@company.com"></label>'
+      + '<label class="field"><span class="field-l">' + T('الموقع', 'Website') + '</span><input id="sp-web" dir="ltr" value="' + esc(isEdit ? sp.web : '') + '" placeholder="company.com"></label>'
       + '</div>';
   }
-
   OMAG.screens['sponsor-new'] = {
     title: { ar: 'إضافة راعي', en: 'Add sponsor' },
     crumb: { ar: 'الرعاية / الرعاة / جديد', en: 'Sponsorship / Sponsors / New' },
     sub: { ar: 'ملف راعي جديد. الحفظ بينشئ سجل في دليل الرعاة وسجل تدقيق.', en: 'A new sponsor profile. Saving creates a directory record and an audit entry.' },
     render: function () {
       var T = OMAG.T;
-      var side = OMAG.card({ title: T('شعار الشركة', 'Company logo'), sub: 'PNG / SVG',
-        body: '<div class="asset-thumb" style="border:1px dashed var(--line);border-radius:12px;height:120px">' + OMAG.I('img') + '</div>'
-          + '<div class="row gap8" style="margin-top:10px">' + OMAG.btn(T('ارفع شعار', 'Upload logo'), { v: 'sm', onclick: "OMAG.toast(OMAG.T('الرفع محاكاة — مفيش تخزين ملفات في النموذج','Upload is simulated — no file storage in this prototype'),'warn')" }) + '</div>'
-          + '<div class="note" style="margin-top:8px">' + T('الأصل بيتقفل للبث لحد ما يتم اعتماده من مسؤول الأصول.', 'The asset stays locked for broadcast until an asset owner approves it.') + '</div>' })
-        + OMAG.card({ title: T('الربط', 'Associations'), body:
-          '<div class="note" style="margin-bottom:8px">' + T('اربط الراعي بمسابقة أو نادي أو ملعب.', 'Link the sponsor to a competition, club or stadium.') + '</div>'
-          + '<div class="pill-row">'
-          + ['دوري مركز الزقازيق', 'كأس المراكز', 'دوري المحافظة', 'ملعب مركز الزقازيق'].map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('')
-          + '</div>' })
+      var choices = OMAG.linkChoices();
+      var linksHtml = choices.length
+        ? choices.map(function (l) {
+            var picked = (OMAG.draft.links[l.key] || []).indexOf(l.id) > -1;
+            return '<label class="check' + (picked ? ' on' : '') + '" onclick="OMAG.toggleLink(this,\'' + l.key + '\',\'' + l.id + '\');return false"><span class="box">' + OMAG.I('check') + '</span><span>' + l.label + '<i style="font-style:normal;color:var(--mut);display:block;font-size:10.5px">' + l.id + ' · ' + T(l.kind === 'league' ? 'دوري' : 'فريق', l.kind === 'league' ? 'league' : 'team') + '</i></span></label>';
+          }).join('')
+        : '<div class="note">' + T('الستور المشترك مش متصل — الربط بيتفتح أول ما مجموعات الدوريات والفرق توصل.', 'The shared store is not connected — linking unlocks once the leagues and teams collections arrive.') + '</div>';
+      var side = OMAG.card({ title: T('شعار الشركة', 'Company logo'), sub: 'PNG / JPG',
+        body: '<div class="asset-thumb" id="sp-logo-prev" style="border:1px dashed var(--line);border-radius:12px;height:120px;display:flex;align-items:center;justify-content:center">'
+            + (OMAG.draft.logo ? '<img src="' + OMAG.draft.logo + '" alt="" style="max-width:100%;max-height:100%;object-fit:contain">' : OMAG.I('img')) + '</div>'
+          + '<div class="row gap8" style="margin-top:10px">'
+          + '<label class="btn sm" style="cursor:pointer">' + OMAG.I('plus') + '<span>' + T('ارفع شعار', 'Upload logo') + '</span>'
+          + '<input type="file" accept="image/*" style="display:none" onchange="OMAG.readLogo(this.files[0])"></label></div>'
+          + '<div class="note" id="sp-logo-note" style="margin-top:8px">' + (OMAG.draft.logo
+              ? T('الشعار محفوظ في المسودة.', 'Logo saved in the draft.')
+              : T('الشعار بيتصغّر وبيتخزن مع ملف الراعي، ويرجع بعد إعادة التحميل.', 'The logo is downscaled and stored with the sponsor profile, and comes back after reload.')) + '</div>'
+          + '<div class="note" style="margin-top:6px">' + T('الأصل بيتقفل للبث لحد ما يتم اعتماده من مسؤول الأصول.', 'The asset stays locked for broadcast until an asset owner approves it.') + '</div>' })
+        + OMAG.card({ title: T('الروابط', 'Associations'), sub: '<span id="sp-link-count">' + (OMAG.draft.links.leagues.length + OMAG.draft.links.teams.length) + '</span>', body:
+          '<div class="note" style="margin-bottom:8px">' + T('اختار الدوريات والفرق اللي الراعي مربوط بيها — كيانات من الستور المشترك، والاختيار بيتخزن مع الملف.', 'Pick the leagues and teams this sponsor is tied to — shared-store entities, stored with the profile.') + '</div>'
+          + linksHtml
+          + '<div class="note" style="margin-top:8px">' + T('الربط بكيانات الستور المشترك (دوري / فريق / مباراة) في شاشة «ربط الراعي».', 'Linking to shared-store entities (league / team / match) lives on the Sponsor linking screen.') + '</div>' })
         + OMAG.card({ title: T('تدقيق', 'Audit'), body: '<div class="note">' + T('كل حفظ بيتسجل بالاسم والوقت والتغيير. مفيش تعديل بدون أثر.', 'Every save is logged with who, when and what changed. No edit without a trace.') + '</div>' });
-
       return '<div class="page-hd"><div><h2>' + T('إضافة راعي', 'Add sponsor') + '</h2><p>' + T('املأ البيانات الأساسية، والباقي يتكمل من صفحة الراعي.', 'Fill the basics; the rest is completed from the sponsor page.') + '</p></div>'
         + '<div class="row gap8">' + OMAG.btn(T('إلغاء', 'Cancel'), { v: 'ghost', onclick: "OMAG.go('directory')" }) + OMAG.btn(T('حفظ كمسودة', 'Save draft'), { onclick: "OMAG.toast(OMAG.T('اتحفظت مسودة محلية','Draft saved locally'))" })
         + OMAG.btn(T('إنشاء ملف الراعي', 'Create sponsor'), { v: 'primary', icon: 'check', onclick: 'OMAG.saveSponsor()' }) + '</div></div>'
@@ -230,23 +243,27 @@ OMAG.screens = OMAG.screens || {};
     render: function () {
       var T = OMAG.T, sp = OMAG.sponsorById(OMAG.state.params.id || 'SP-041');
       if (!sp) return OMAG.stateBlock('error');
-      var changes = [
-        { f: T('البريد', 'Email'), a: 'hoda@niletelecom.example', b: 'h.samy@niletelecom.example' },
-        { f: T('الموبايل', 'Phone'), a: '+20 100 234 8890', b: '+20 100 234 8890' },
-        { f: T('المستوى', 'Level'), a: T('ذهبي', 'Gold'), b: T('بلاتيني', 'Platinum') }
-      ];
+      if (OMAG.editFor !== sp.id) {
+        OMAG.draft = { logo: sp.logo || null, links: OMAG.normLinks(sp.links) };
+        OMAG.editFor = sp.id;
+      }
+      var audits = (OMAG.store.get('audit') || []).filter(function (a) { return a.ref === sp.id; });
+      var lastAudit = audits.length ? audits[audits.length - 1] : null;
+      var diffRows = (lastAudit && lastAudit.diff) ? lastAudit.diff : [];
       return '<div class="page-hd"><div><h2>' + T('تعديل راعي', 'Edit sponsor') + ' — ' + OMAG.L(sp.name) + '</h2><p>' + T('آخر تعديل: أمس 16:20 بواسطة سارة منصور.', 'Last edited yesterday 16:20 by Sara Mansour.') + '</p></div>'
         + '<div class="row gap8">' + OMAG.btn(T('إلغاء', 'Cancel'), { v: 'ghost', onclick: "OMAG.go('sponsor',{id:\'' + sp.id + '\'})" })
         + OMAG.btn(T('حفظ التغييرات', 'Save changes'), { v: 'primary', icon: 'check', onclick: 'OMAG.saveSponsor(true)' }) + '</div></div>'
         + '<div class="split-l">'
         + '<div class="col gap16">'
-        + OMAG.card({ title: T('فرق التغييرات', 'Change diff'), sub: T('قبل / بعد', 'before / after'), body: '<div class="list">'
-          + changes.map(function (c) {
-            return '<div class="li"><div><b style="font-weight:600">' + c.f + '</b><div class="lm lat" style="direction:ltr">' + c.a + ' → ' + c.b + '</div></div>'
-              + '<span class="lr">' + (c.a === c.b ? '<span class="badge b-mute">' + T('بدون تغيير', 'unchanged') + '</span>' : '<span class="badge b-warn">' + T('متغير', 'changed') + '</span>') + '</span></div>';
-          }).join('') + '</div>' })
+        + OMAG.card({ title: T('فرق التغييرات', 'Change diff'), sub: T('آخر حفظ', 'last save'), body:
+          (diffRows.length
+            ? '<div class="list">' + diffRows.map(function (d) {
+                return '<div class="li"><div><b style="font-weight:600">' + OMAG.L(d.f) + '</b><div class="lm" style="direction:ltr;text-align:start">' + d.from + ' → ' + d.to + '</div></div>'
+                  + '<span class="lr"><span class="badge b-warn">' + T('متغير', 'changed') + '</span></span></div>';
+              }).join('') + '</div>'
+            : '<div class="note">' + T('مفيش تعديلات محفوظة على الراعي ده لسه. أول «حفظ» بيسجل فرق قبل/بعد هنا وفي التدقيق.', 'No saved edits on this sponsor yet. The first save logs a before/after diff here and in the audit trail.') + '</div>') })
         + OMAG.card({ title: T('سجل التدقيق', 'Audit trail'), body: '<div class="list">'
-          + D.audit.slice(0, 3).map(function (a) {
+          + (OMAG.store.get('audit') || []).slice(-4).reverse().map(function (a) {
             return '<div class="li"><span class="lm lat">' + a.at + '</span><div>' + OMAG.L(a.who) + '<div class="lm">' + OMAG.L(a.what) + '</div></div></div>';
           }).join('') + '</div>' })
         + '</div>'
@@ -275,10 +292,18 @@ OMAG.screens = OMAG.screens || {};
       ];
       var active = OMAG.tab.sponsor || 'overview';
       var head = '<div class="card"><div class="card-bd">'
-        + '<div class="prof-hd"><span class="tile xl">' + sp.mark + '</span>'
+        + '<div class="prof-hd"><span class="tile xl" style="overflow:hidden">' + (sp.logo ? '<img src="' + sp.logo + '" alt="" style="width:100%;height:100%;object-fit:contain">' : sp.mark) + '</span>'
         + '<div class="meta"><h2>' + OMAG.L(sp.name) + ' ' + OMAG.levelBadge(sp.level) + ' ' + OMAG.badge(sp.status) + '</h2>'
         + '<div class="sub">' + OMAG.L(sp.cat) + ' · ' + sp.id + ' · ' + T('راعي منذ', 'sponsor since') + ' ' + sp.since + '</div>'
-        + '<div class="note">' + OMAG.L(sp.desc) + '</div></div>'
+        + '<div class="note">' + OMAG.L(sp.desc) + '</div>'
+        + (function () {
+          var lk = OMAG.normLinks(sp.links), chips = [];
+          ['leagues', 'teams'].forEach(function (k) {
+            (lk[k] || []).forEach(function (id) { var nm = OMAG.linkName(k, id); chips.push('<span class="chip">' + (nm || id) + '</span>'); });
+          });
+          return chips.length ? '<div class="pill-row" style="margin-top:6px">' + chips.join('') + '</div>' : '';
+        })()
+        + '</div>'
         + '<div class="row gap8">' + OMAG.btn(T('تعديل', 'Edit'), { icon: 'edit', onclick: "OMAG.go('sponsor-edit',{id:\'' + sp.id + '\'})" })
         + OMAG.btn(T('عقد جديد', 'New agreement'), { v: 'primary', icon: 'plus', onclick: "OMAG.toast(OMAG.T('نموذج العقد بيفتح من شاشة العقود','The contract form opens from Contract management'))" }) + '</div></div>'
         + '<div class="hr"></div>'
@@ -334,7 +359,7 @@ OMAG.screens = OMAG.screens || {};
       } else if (active === 'placements') {
         body = OMAG.card({ title: T('المواضع المرتبطة', 'Linked placements'), body: '<div class="list">'
           + D.placements.slice(0, sp.placements).map(function (p) {
-            return '<div class="li"><span class="tile">' + OMAG.I('layers') + '</span><div><b style="font-weight:600">' + OMAG.L(p.name) + '</b><div class="lm">' + OMAG.L(p.type) + ' · ' + p.spec + '</div></div>'
+            return '<div class="li"><span class="tile">' + OMAG.I('layers') + '</span><div><b style="font-weight:600">' + OMAG.L(p.name) + '</b><div class="lm">' + OMAG.L(p.type) + ' · ' + OMAG.ls(p.spec) + '</div></div>'
               + '<span class="lr">' + (p.exclusive ? '<span class="badge b-warn">' + T('حصري', 'Exclusive') + '</span>' : '<span class="badge b-mute">' + T('مشترك', 'Shared') + '</span>')
               + '<button type="button" class="btn sm" onclick="OMAG.go(\'placement\',{id:\'' + p.id + '\'})">' + T('افتح', 'Open') + '</button></span></div>';
           }).join('') + '</div>' });
@@ -346,12 +371,12 @@ OMAG.screens = OMAG.screens || {};
           body: OMAG.tbl([T('التسليم', 'Deliverable'), T('الاستحقاق', 'Due'), T('الحالة', 'State'), T('سجل التنفيذ', 'Execution record')],
             D.deliverables.filter(function (d) { return d.sponsor === sp.id; }).map(function (d) {
               return '<tr><td><b style="font-weight:600">' + OMAG.L(d.name) + '</b><div class="c t-xs">' + d.id + '</div></td><td class="c nowrap">' + d.due + '</td>'
-                + '<td>' + OMAG.badge(d.state) + '</td><td class="c">' + (d.src || '—') + '</td></tr>';
+                + '<td>' + OMAG.badge(d.state) + '</td><td class="c">' + (OMAG.ls(d.src) || '—') + '</td></tr>';
             })) });
       } else {
         body = OMAG.card({ title: T('التقارير', 'Reports'), actions: OMAG.btn(T('تقرير جديد', 'New report'), { v: 'primary sm', onclick: "OMAG.go('reports')" }),
           body: '<div class="list">'
-            + ['تقرير نوفمبر 2026 — ظهور مسجّل', 'تقرير الربع الرابع 2026 — التزامات'].map(function (r) {
+            + [T('تقرير نوفمبر 2026 — ظهور مسجّل', 'November 2026 — recorded exposure'), T('تقرير الربع الرابع 2026 — التزامات', 'Q4 2026 — obligations')].map(function (r) {
               return '<div class="li"><span class="report-doc">' + OMAG.I('doc') + '</span><div><b style="font-weight:600">' + r + '</b><div class="lm">PDF · 1.2 MB · 05 Dec 2026</div></div>'
                 + '<span class="lr">' + OMAG.btn(T('تحميل', 'Download'), { v: 'sm ghost', icon: 'down', onclick: "OMAG.toast(OMAG.T('التحميل محاكاة في النموذج','Download is simulated in this prototype'),'warn')" }) + '</span></div>';
             }).join('') + '</div>' });

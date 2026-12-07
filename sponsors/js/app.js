@@ -5,7 +5,19 @@ window.OMAG = window.OMAG || {};
 (function () {
   var T = function (a, e) { return OMAG.T(a, e); };
 
-  OMAG.state = { lang: 'ar', role: 'commercial', screen: 'dashboard', params: {}, demo: 'data' };
+  function readTheme() {
+    try { var v = localStorage.getItem('omag-theme'); return (v === 'light' || v === 'dark') ? v : null; } catch (e) { return null; }
+  }
+  OMAG.state = { lang: 'ar', role: 'commercial', screen: 'dashboard', params: {}, demo: 'data', theme: readTheme() };
+  OMAG.effTheme = function () { return OMAG.state.theme || (OMAG.state.screen === 'studio' ? 'dark' : 'light'); };
+  function applyTheme() { document.documentElement.setAttribute('data-theme', OMAG.effTheme()); }
+  OMAG.toggleTheme = function () {
+    var next = OMAG.effTheme() === 'dark' ? 'light' : 'dark';
+    OMAG.state.theme = next;
+    try { localStorage.setItem('omag-theme', next); } catch (e) {}
+    applyTheme(); OMAG.render();
+    OMAG.toast(next === 'dark' ? '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u063a\u0627\u0645\u0642' : '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0641\u0627\u062a\u062d');
+  };
 
   var NAV = [
     { sec: { ar: 'نظرة عامة', en: 'Overview' }, items: [{ id: 'dashboard', t: { ar: 'لوحة الرعاية', en: 'Sponsorship dashboard' }, i: 'grid' }] },
@@ -35,6 +47,11 @@ window.OMAG = window.OMAG || {};
       { id: 'reports', t: { ar: 'تقارير الرعاة', en: 'Sponsor reports' }, i: 'doc' },
       { id: 'assets', t: { ar: 'مكتبة الأصول', en: 'Sponsor assets' }, i: 'img' }
     ] },
+    { sec: { ar: 'الظهور والالتزامات', en: 'Airing & obligations' }, items: [
+      { id: 'asrun', t: { ar: 'سجل الظهور في البث', en: 'Broadcast as-run log' }, i: 'cast' },
+      { id: 'obligations', t: { ar: 'الالتزامات التعاقدية', en: 'Contract obligations' }, i: 'check' },
+      { id: 'linking', t: { ar: 'ربط الراعي', en: 'Sponsor linking' }, i: 'layers' }
+    ] },
     { sec: { ar: 'الاستوديو', en: 'Studio' }, items: [{ id: 'studio', t: { ar: 'غرفة تحكم الراعي', en: 'Sponsor control room' }, i: 'cast' }] },
     { sec: { ar: 'الموبايل', en: 'Mobile' }, items: [
       { id: 'mobile-sponsors', t: { ar: 'صفحة الرعاة', en: 'Mobile sponsors page' }, i: 'phone' },
@@ -63,15 +80,17 @@ window.OMAG = window.OMAG || {};
       + [['commercial', T('مدير تجاري', 'Commercial')], ['finance', T('مالية', 'Finance')], ['operator', T('مشغّل جرافيكس', 'Graphics operator')]]
         .map(function (r) { return '<option value="' + r[0] + '"' + (st.role === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select>';
 
+    var themeBtn = '<button type="button" class="icon-btn" onclick="OMAG.toggleTheme()" aria-label="theme" title="light / dark">'
+      + (OMAG.effTheme() === 'dark' ? OMAG.I('sun') : OMAG.I('moon')) + '</button>';
     var langBtn = '<button type="button" class="btn sm" onclick="OMAG.toggleLang()" aria-label="' + T('تبديل اللغة', 'Switch language') + '">'
       + '<span class="lat" style="font-weight:700">' + (st.lang === 'ar' ? 'EN' : 'ع') + '</span></button>';
 
     return '<div class="app">'
       + '<div class="sb-backdrop" id="sb-backdrop" onclick="OMAG.closeNav()"></div>'
       + '<aside class="sidebar" id="sidebar">'
-      + '<div class="sb-brand">' + OMAG.LOGO + '<div class="bt">OM AGARM<small>SPORTS</small></div></div>'
+      + '<div class="sb-brand">' + OMAG.LOGO + '</div>'
       + '<nav class="sb-nav" aria-label="' + T('أقسام وحدة الرعاية', 'Sponsorship sections') + '">' + navHtml + '</nav>'
-      + '<div class="sb-foot"><div class="urow"><div class="av">م</div><div class="u-meta"><div style="font-size:12px">محمد الشريف</div>'
+      + '<div class="sb-foot"><div class="urow"><div class="av">' + T('م', 'M') + '</div><div class="u-meta"><div style="font-size:12px">' + T('محمد الشريف', 'Mohamed ElSherif') + '</div>'
       + '<div class="mut" style="font-size:10.5px">' + (st.role === 'finance' ? T('مالية', 'Finance') : st.role === 'operator' ? T('مشغّل جرافيكس', 'Graphics operator') : T('مدير تجاري', 'Commercial manager')) + '</div></div></div></div>'
       + '</aside>'
       + '<div class="main">'
@@ -82,9 +101,9 @@ window.OMAG = window.OMAG || {};
       + '<span class="badge b-mute hide-sm">' + OMAG.I('eye') + T('بيانات عينة', 'Sample data') + '</span>'
       + '<span class="badge b-gate hide-sm" title="' + T('قرية ← مركز ← محافظة', 'Village → Center → Governorate') + '">' + OMAG.I('layers')
       + OMAG.L(OMAG.data.org.level) + ' · ' + OMAG.L(OMAG.data.org.center) + '</span>'
-      + demoSeg + roleSel + langBtn
+      + demoSeg + roleSel + themeBtn + langBtn
       + '<button type="button" class="icon-btn" onclick="OMAG.openNotif()" aria-label="' + T('التنبيهات', 'Notifications') + '">' + OMAG.I('bell') + '</button>'
-      + '<div class="av" title="محمد الشريف">م</div>'
+      + '<div class="av" title="' + T('محمد الشريف', 'Mohamed ElSherif') + '">' + T('م', 'M') + '</div>'
       + '</div></header>'
       + '<main class="view" id="view"><div class="screen" id="screen">' + s.render() + '</div></main>'
       + '</div></div>';
@@ -95,7 +114,9 @@ window.OMAG = window.OMAG || {};
     if (!root) return;
     var a = document.activeElement, aid = a && a.id, pos = null;
     try { pos = a && a.selectionStart; } catch (e) { pos = null; }
+    applyTheme();
     root.innerHTML = shell();
+    if (OMAG.store && OMAG.store.saveSoon) OMAG.store.saveSoon();
     if (aid) {
       var el = document.getElementById(aid);
       if (el) { try { el.focus(); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } catch (e) {} }
@@ -241,6 +262,17 @@ window.OMAG = window.OMAG || {};
     OMAG.go('sponsor', { id: id });
   };
 
+  /* ---------- كاتش أخطاء ---------- */
+  window.onerror = function (msg) {
+    try {
+      document.documentElement.setAttribute('data-js-error', String(msg).slice(0, 200));
+      var h = document.getElementById('js-error-host');
+      if (!h) { h = document.createElement('div'); h.id = 'js-error-host'; document.body.appendChild(h); }
+      h.textContent = 'JS error: ' + msg;
+    } catch (e) {}
+    return false;
+  };
+
   /* ---------- boot ---------- */
   OMAG.boot = function (root) {
     if (!root) return;
@@ -249,12 +281,37 @@ window.OMAG = window.OMAG || {};
       var m = document.createElement('div'); m.id = 'modal-host'; document.body.appendChild(m);
       var t = document.createElement('div'); t.id = 'toast-host'; document.body.appendChild(t);
     }
+    try {
+      var qs = new URLSearchParams(location.search || '');
+      if (qs.get('lang') === 'en' || qs.get('lang') === 'ar') OMAG.state.lang = qs.get('lang');
+      if (qs.get('theme') === 'light' || qs.get('theme') === 'dark') OMAG.state.theme = qs.get('theme');
+    } catch (e) {}
     syncFromHash();
     applyLang();
+    applyTheme();
     OMAG.render();
     window.addEventListener('hashchange', function () { syncFromHash(); OMAG.render(); window.scrollTo(0, 0); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { OMAG.closeModal(); OMAG.closeNav(); }
     });
+    /* أي طباعة (زرار أو Ctrl+P) بتجهّز الصفحة الأول:
+       تخفي شل التطبيق وتسيب معاينة التقرير بس، وبعدين ترجّع كل حاجة. */
+    var printRestore = null;
+    window.addEventListener('beforeprint', function () {
+      if (!OMAG.prepPrint) return;
+      if (printRestore) printRestore();
+      printRestore = OMAG.prepPrint();
+    });
+    window.addEventListener('afterprint', function () {
+      if (printRestore) { printRestore(); printRestore = null; }
+    });
+
+    /* ?print=1 بجهّز الصفحة للطباعة من غير ما يفتح حوار الطباعة —
+       بيستخدمه فحص الـPDF في التست، وبيستخدمه أي حد عايز يطبع مباشرة. */
+    try {
+      if (new URLSearchParams(location.search || '').get('print') === '1' && OMAG.prepPrint) {
+        setTimeout(function () { OMAG.prepPrint(); }, 60);
+      }
+    } catch (e) {}
   };
 })();

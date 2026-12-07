@@ -6,22 +6,86 @@ window.OMAG = window.OMAG || {};
   var D = OMAG.data, T = function (a, e) { return OMAG.T(a, e); };
 
   /* ================= 18 · studio control room ================= */
-  OMAG.studio = { sponsor: 'SP-041', placement: 'PL-02', template: 'lower', onair: false, rotate: true };
-  OMAG.pickSponsor = function (id) { OMAG.studio.sponsor = id; OMAG.studio.onair = false; OMAG.render(); };
+  OMAG.studio = { sponsor: 'SP-041', placement: 'PL-02', asset: null, matchId: null, onair: false, rotate: true, openRow: null };
+
+  function S() { return OMAG.store; }
+  function studioAssets() {
+    var all = S().get('assets').filter(function (a) { return a.sponsor === OMAG.studio.sponsor; });
+    return all.length ? all : S().get('assets').slice(0, 4);
+  }
+  function currentAsset() {
+    var list = studioAssets();
+    for (var i = 0; i < list.length; i++) if (list[i].id === OMAG.studio.asset) return list[i];
+    for (i = 0; i < list.length; i++) if (list[i].state === 'approved') return list[i];
+    return list[0] || null;
+  }
+  OMAG.currentAsset = currentAsset;
+
+  OMAG.pickSponsor = function (id) { OMAG.studio.sponsor = id; OMAG.studio.onair = false; OMAG.studio.asset = null; OMAG.render(); };
   OMAG.pickPlacement = function (id) { OMAG.studio.placement = id; OMAG.render(); };
-  OMAG.pickTemplate = function (k, locked) {
-    if (locked) { OMAG.toast(T('القالب ده مش معتمد — مقفول للبث', 'This template is not approved — locked'), 'live'); return; }
-    OMAG.studio.template = k; OMAG.render();
-  };
-  OMAG.toggleOnAir = function () {
-    var locked = OMAG.studio.template === 'locked';
-    if (locked) { OMAG.toast(T('ممنوع البث: أصل غير معتمد', 'Blocked: unapproved asset'), 'live'); return; }
-    OMAG.studio.onair = !OMAG.studio.onair;
+  OMAG.pickMatch = function (id) { OMAG.studio.matchId = id || null; OMAG.render(); };
+
+  OMAG.pickTemplate = function (id) {
+    var a = S().getById('assets', id);
+    if (!a) return;
+    if (a.state === 'expired') {
+      OMAG.toast(T('\u0645\u0646\u062a\u0647\u064a \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629 \u2014 \u0645\u0645\u0646\u0648\u0639 \u0627\u0644\u0628\u062b', 'Expired asset — blocked from air'), 'live');
+      OMAG.logStudio('live', T('\u0631\u0641\u0636 \u0623\u0635\u0644 \u0645\u0646\u062a\u0647\u064a \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629', 'Blocked an expired asset') + ' \u2014 ' + OMAG.L(a.name));
+      return;
+    }
+    if (a.state !== 'approved') {
+      OMAG.toast(T('\u0627\u0644\u0642\u0627\u0644\u0628 \u062f\u0647 \u0645\u0634 \u0645\u0639\u062a\u0645\u062f \u2014 \u0645\u0642\u0641\u0648\u0644 \u0644\u0644\u0628\u062b', 'This asset is not approved — locked'), 'live');
+      OMAG.logStudio('live', T('\u0631\u0641\u0636 \u0623\u0635\u0644 \u063a\u064a\u0631 \u0645\u0639\u062a\u0645\u062f', 'Blocked an unapproved asset') + ' \u2014 ' + OMAG.L(a.name));
+      return;
+    }
+    OMAG.studio.asset = id;
+    OMAG.studio.onair = false;
     OMAG.render();
-    OMAG.toast(OMAG.studio.onair ? T('الجرافيك على الهواء (محاكاة)', 'Graphic on air (simulated)') : T('اتوقف البث (محاكاة)', 'Stopped (simulated)'), OMAG.studio.onair ? 'ok' : 'warn');
   };
-  OMAG.toPreview = function () { OMAG.toast(T('اتحوّل للمعاينة (محاكاة)', 'Sent to preview (simulated)')); };
+
+  OMAG.logStudio = function (tone, text) {
+    OMAG.data.opLog.unshift({ at: '20:14:22', who: { ar: '\u0645\u0634\u063a\u0651\u0644 1', en: 'Operator 1' }, what: { ar: text, en: text }, tone: tone });
+    if (OMAG.data.opLog.length > 12) OMAG.data.opLog.pop();
+  };
+
+  OMAG.toggleOnAir = function () {
+    var a = currentAsset();
+    if (!a) { OMAG.toast(T('\u0645\u0641\u064a\u0634 \u0645\u0627\u062f\u0629 \u0644\u0644\u0631\u0627\u0639\u064a \u062f\u0647', 'No asset for this sponsor'), 'warn'); return; }
+    if (a.state === 'expired') { OMAG.toast(T('\u0645\u0645\u0646\u0648\u0639 \u0627\u0644\u0628\u062b: \u0623\u0635\u0644 \u0645\u0646\u062a\u0647\u064a \u0627\u0644\u0635\u0644\u0627\u062d\u064a\u0629', 'Blocked: expired asset'), 'live'); return; }
+    if (a.state !== 'approved') { OMAG.toast(T('\u0645\u0645\u0646\u0648\u0639 \u0627\u0644\u0628\u062b: \u0623\u0635\u0644 \u063a\u064a\u0631 \u0645\u0639\u062a\u0645\u062f', 'Blocked: unapproved asset'), 'live'); return; }
+
+    var st = OMAG.studio;
+    st.onair = !st.onair;
+    if (st.onair) {
+      var n = S().get('asRun').length + 1;
+      var m = st.matchId ? S().matchById(st.matchId) : null;
+      var row = {
+        id: 'AR-' + ('000' + n).slice(-4),
+        matchId: st.matchId || null,
+        matchSnapshot: m ? { label: S().matchLabel(m), venue: m.venue || '', round: '', date: OMAG.TODAY } : null,
+        position: st.placement, assetId: a.id, sponsorId: st.sponsor,
+        enteredAt: OMAG.TODAY + 'T20:14:22', exitedAt: null, duration: 0,
+        operator: '\u0645\u0634\u063a\u0651\u0644 1', verified: false, verifiedBy: null, verifiedAt: null, evidence: null
+      };
+      S().upsert('asRun', row);
+      st.openRow = row.id;
+      OMAG.logStudio('ok', T('\u0628\u062f\u0623 \u0628\u062b', 'Started airing') + ' \u2014 ' + OMAG.L(a.name));
+      OMAG.toast(T('\u0627\u0644\u062c\u0631\u0627\u0641\u064a\u0643 \u0639\u0644\u0649 \u0627\u0644\u0647\u0648\u0627\u0621 (\u0645\u062d\u0627\u0643\u0627\u0629) \u2014 \u0627\u062a\u0633\u062c\u0644 \u0633\u0637\u0631 \u0641\u064a \u0633\u062c\u0644 \u0627\u0644\u0638\u0647\u0648\u0631', 'On air (simulated) — a row was written to the as-run log'), 'ok');
+    } else {
+      var open = st.openRow ? S().getById('asRun', st.openRow) : null;
+      if (open) {
+        open.exitedAt = OMAG.TODAY + 'T20:14:32';
+        open.duration = 10;
+        S().upsert('asRun', open);
+        st.openRow = null;
+      }
+      OMAG.logStudio('warn', T('\u0623\u0648\u0642\u0641 \u0627\u0644\u0628\u062b', 'Stopped airing') + ' \u2014 ' + OMAG.L(a.name));
+      OMAG.toast(T('\u0627\u062a\u0648\u0642\u0641 \u0627\u0644\u0628\u062b \u2014 \u0627\u0644\u0633\u0637\u0631 \u0645\u0633\u062c\u0651\u0644 \u0648\u063a\u064a\u0631 \u0645\u062a\u062d\u0642\u0642', 'Stopped — the row is recorded and unverified'), 'warn');
+    }
+    OMAG.render();
+  };
   OMAG.toggleRotate = function () { OMAG.studio.rotate = !OMAG.studio.rotate; OMAG.render(); };
+  OMAG.toPreview = function () { OMAG.toast(T('\u0627\u062a\u062d\u0648\u0651\u0644 \u0644\u0644\u0645\u0639\u0627\u064a\u0646\u0629 (\u0645\u062d\u0627\u0643\u0627\u0629)', 'Sent to preview (simulated)')); };
 
   OMAG.screens.studio = {
     title: { ar: 'غرفة تحكم الراعي', en: 'Sponsor control room' },
@@ -33,14 +97,13 @@ window.OMAG = window.OMAG || {};
         return '<button type="button" class="spon-pick' + (s.id === st.sponsor ? ' on' : '') + '" onclick="OMAG.pickSponsor(\'' + s.id + '\')">'
           + '<span class="tile">' + s.mark + '</span><div><div class="nm">' + OMAG.L(s.name) + '</div><div class="mt">' + OMAG.L(s.cat) + ' · ' + T('معتمد', 'approved') + '</div></div></button>';
       }).join('');
-      var tpls = [
-        { k: 'lower', n: T('شريط سفلي — 1920×180', 'Lower bar — 1920×180'), ok: true },
-        { k: 'full', n: T('لوحة كاملة — 1920×1080', 'Full frame — 1920×1080'), ok: true },
-        { k: 'bug', n: T('شعار زاوية — 240×240', 'Corner bug — 240×240'), ok: true },
-        { k: 'locked', n: T('بانر تكنو — غير معتمد', 'Techno banner — unapproved'), ok: false }
-      ].map(function (t) {
-        return '<button type="button" class="tpl' + (st.template === t.k ? ' on' : '') + (t.ok ? '' : ' locked') + '" onclick="OMAG.pickTemplate(\'' + t.k + '\',' + (t.ok ? 'false' : 'true') + ')">'
-          + '<span class="th"></span><span class="grow">' + t.n + '</span>' + (t.ok ? OMAG.I('check') : OMAG.I('lock')) + '</button>';
+      var assets = studioAssets(), cur = currentAsset();
+      var tpls = assets.map(function (a) {
+        var locked = a.state !== 'approved';
+        var why = a.state === 'expired' ? T('منتهي الصلاحية', 'expired') : a.state === 'pending' ? T('بانتظار الاعتماد', 'awaiting approval') : T('مرفوض', 'rejected');
+        return '<button type="button" class="tpl' + (cur && cur.id === a.id ? ' on' : '') + (locked ? ' locked' : '') + '" onclick="OMAG.pickTemplate(\'' + a.id + '\')">'
+          + '<span class="th"></span><span class="grow">' + OMAG.L(a.name) + ' <span class="card-sub">' + a.dims + ' · ' + a.fmt + '</span></span>'
+          + (locked ? '<span class="badge ' + (a.state === 'expired' ? 'b-live' : 'b-warn') + '">' + why + '</span>' : OMAG.I('check')) + '</button>';
       }).join('');
       var sched = D.studioSchedule.map(function (s) {
         var sp2 = OMAG.sponsorById(s.sponsor);
@@ -57,17 +120,33 @@ window.OMAG = window.OMAG || {};
         return '<div class="mon ' + (live ? 'prog' : 'pvw') + '">'
           + '<div class="mon-hd"><span>' + (live ? 'PROGRAM' : 'PREVIEW') + '</span><span>' + label + ' · CAM 01</span></div>'
           + '<div class="mon-view"><div class="pitch-line"></div><div class="safe"></div>'
-          + '<div class="lower-bar"><span class="lb-tag">' + (live ? 'LIVE' : 'NEXT') + '</span><span>' + OMAG.L(sp.name) + '</span><span style="margin-inline-start:auto;font-size:8.5px">' + OMAG.L(OMAG.placementById ? '' : '') + 'شريط البث السفلي</span></div>'
+          + '<div class="lower-bar"><span class="lb-tag">' + (live ? 'LIVE' : 'NEXT') + '</span><span>' + OMAG.L(sp.name) + '</span><span style="margin-inline-start:auto;font-size:8.5px">' + T('شريط البث السفلي', 'Broadcast lower bar') + '</span></div>'
           + '</div></div>';
       };
+      function matchCtx() {
+        var ms = S().get('matches');
+        if (!ms.length) return T('بدون مباراة — الستور المشترك مش متصل', 'No match — shared store not connected');
+        var m = st.matchId ? S().matchById(st.matchId) : null;
+        return m ? S().matchLabel(m) : T('اختار مباراة', 'Pick a match');
+      }
       OMAG.placementById = function (id) { for (var i = 0; i < D.placements.length; i++) if (D.placements[i].id === id) return D.placements[i]; return null; };
       var pl = OMAG.placementById(st.placement) || D.placements[1];
 
+      var oblCard = (function () {
+        var obs = S().get('obligations').filter(function (o) { return o.sponsor === st.sponsor && o.placement === st.placement; });
+        if (!obs.length) return OMAG.card({ title: T('الالتزام المرتبط', 'Linked obligation'), body: '<div class="note">' + T('مفيش التزام تعاقدي على الموضع ده للراعي ده.', 'No contract obligation for this sponsor and placement.') + '</div>' });
+        var o = obs[0], stat = OMAG.obStat(o);
+        return OMAG.card({ title: T('الالتزام المرتبط', 'Linked obligation'), sub: o.contract, body:
+          '<div class="row gap16" style="align-items:flex-end"><div class="big-num">' + OMAG.n(stat.got) + ' <small>/ ' + OMAG.n(stat.target) + '</small></div><span class="badge">' + Math.round(stat.pct * 100) + '%</span></div>'
+          + '<div class="meter" style="margin:10px 0 8px"><i style="width:' + Math.round(stat.pct * 100) + '%"></i></div>'
+          + '<div class="note">' + T('من سجل الظهور المتحقق فقط. السطر اللي بيتسجل من هنا بيفضل «غير متحقق» لحد ما حد يراجعه.', 'Verified as-run rows only. A row logged here stays unverified until someone reviews it.') + '</div>'
+          + OMAG.btn(T('افتح الالتزامات', 'Open obligations'), { v: 'sm ghost', onclick: "OMAG.go('obligations')" }) });
+      })();
       return '<div class="page-hd"><div><h2>' + T('غرفة تحكم الراعي', 'Sponsor control room') + ' <span class="sim-tag">' + T('محاكاة واجهة', 'UI simulation') + '</span></h2>'
         + '<p>' + T('متكاملة مع Graphics Studio و Live Director. مفيش فيديو ولا اتصال بأي جهاز في النموذج ده.', 'Integrated with Graphics Studio and Live Director. This prototype has no video and no device connection.') + '</p></div></div>'
         + '<div class="studio">'
         + '<div class="studio-bar"><span class="live-dot"></span><b style="color:var(--live)">' + (st.onair ? T('على الهواء', 'ON AIR') : T('استعداد', 'STANDBY')) + '</b>'
-        + '<span class="lat">20:14:07</span><span class="lat">01:42:18</span><span>' + T('ملعب مركز الزقازيق', 'Zagazig center pitch') + '</span>'
+        + '<span class="lat">20:14:07</span><span class="lat">01:42:18</span><span>' + matchCtx() + '</span>'
         + '<span class="badge b-mute">' + T('الجولة 9', 'Round 9') + '</span>'
         + '<span style="margin-inline-start:auto" class="badge b-gate">' + T('مشغّل جرافيكس', 'Graphics operator') + '</span></div>'
         + '<div class="studio-grid">'
@@ -77,7 +156,7 @@ window.OMAG = window.OMAG || {};
         + '<div class="hr" style="margin:6px 0"></div>'
         + '<div class="sc-hd" style="border:0;padding:0 2px">' + T('الموضع', 'Placement') + '</div>'
         + D.placements.slice(0, 4).map(function (p) {
-          return '<button type="button" class="spon-pick' + (p.id === st.placement ? ' on' : '') + '" onclick="OMAG.pickPlacement(\'' + p.id + '\')"><span class="tile">' + OMAG.I('layers') + '</span><div><div class="nm">' + OMAG.L(p.name) + '</div><div class="mt">' + p.spec.split(' · ')[0] + (p.exclusive ? ' · ' + T('حصري', 'exclusive') : '') + '</div></div></button>';
+          return '<button type="button" class="spon-pick' + (p.id === st.placement ? ' on' : '') + '" onclick="OMAG.pickPlacement(\'' + p.id + '\')"><span class="tile">' + OMAG.I('layers') + '</span><div><div class="nm">' + OMAG.L(p.name) + '</div><div class="mt">' + OMAG.ls(p.spec).split(' · ')[0] + (p.exclusive ? ' · ' + T('حصري', 'exclusive') : '') + '</div></div></button>';
         }).join('')
         + '</div></div>'
         /* col 2 */
@@ -102,7 +181,7 @@ window.OMAG = window.OMAG || {};
         + '<div class="oplog">' + log + '</div>'
         + '</div></div>'
         + '</div></div>'
-        + '<div class="g g-2">'
+        + '<div class="g g-2">' + oblCard
         + OMAG.card({ title: T('تحذير مخالفة عقد', 'Contract violation warning'), body:
           '<div class="strip live">' + OMAG.I('warn') + '<span><b>' + T('بيت التمويل لديه حصرية على شريط البث السفلي 20:00–21:15.', 'Beit Tamweel holds exclusivity on the lower bar 20:00–21:15.') + '</b> ' + T('بث نايل تيليكوم في الفترة دي مخالفة تعاقدية.', 'Airing Nile Telecom in that window is a contract breach.') + '</span></div>'
           + '<div class="note" style="margin-top:10px">' + T('التحذير بيظهر للمشغّل قبل البث، وبيتسجل لو عدّى.', 'The operator sees this before airing, and it is logged if bypassed.') + '</div>' })
@@ -210,7 +289,19 @@ window.OMAG = window.OMAG || {};
     sub: { ar: 'إيه اللي تفاعل حقيقي، وإيه اللي محاكاة تصميمية. مفيش ادعاء غير كده.', en: 'What is genuinely interactive and what is a design simulation. No other claim.' },
     render: function () {
       var real = [
-        [T('التنقل بين 20 شاشة من السايدبار', 'Navigate all 20 screens from the sidebar'), T('حقيقي', 'Real')],
+        [T('سجل الظهور في البث: تسجيل ظهور، تحقق بدليل، تصدير CSV', 'As-run log: log an appearance, verify with evidence, export CSV'), T('حقيقي', 'Real')],
+        [T('الالتزامات محسوبة من سجل الظهور المتحقق — مفيش رقم مكتوب بالإيد', 'Obligations computed from verified as-run rows — no hand-typed numbers'), T('حقيقي', 'Real')],
+        [T('البث من غرفة التحكم بيكتب سطر في سجل الظهور ويرفع التزام العقد', 'Airing from the control room writes an as-run row and moves the contract obligation'), T('حقيقي', 'Real')],
+        [T('بيانات مشتركة بين الشاشات عبر window.OMAG.store ومحفوظة في localStorage', 'Shared data across screens through window.OMAG.store, saved to localStorage'), T('حقيقي', 'Real')],
+        [T('وضع فاتح/غامق: فاتح للإدارة، غامق للاستوديو، والاختيار محفوظ', 'Light/dark: light for admin, dark for studio, the choice is remembered'), T('حقيقي', 'Real')],
+        [T('التنقل بين 24 شاشة من السايدبار', 'Navigate all 24 screens from the sidebar'), T('حقيقي', 'Real')],
+        [T('حفظ راعي جديد أو تعديله بيكتب في الستور + سطر تدقيق بفرق قبل/بعد', 'Creating or editing a sponsor writes to the store + an audit entry with a before/after diff'), T('حقيقي', 'Real')],
+        [T('شعار الراعي: بيتصغّر ويتخزن مع الملف ويرجع بعد الريلود', 'Sponsor logo: downscaled, stored with the profile, restored after reload'), T('حقيقي', 'Real')],
+        [T('نشر باقة بيكتبها في الستور، بتظهر في قائمة الباقات، وبتحجز مواضعها في المخزون', 'Publishing a package writes it to the store, lists it, and books its placements in inventory'), T('حقيقي', 'Real')],
+        [T('تطبيق الجدول بيكتب جدول فعلي + سطر تدقيق، ومقفول طول ما فيه تعارض', 'Applying the schedule writes a real schedule + audit entry, and stays locked while a conflict exists'), T('حقيقي', 'Real')],
+        [T('تصدير CSV لسجل الظهور + طباعة التقرير A4 من المتصفح', 'As-run CSV export + A4 report printing from the browser'), T('حقيقي', 'Real')],
+        [T('ربط الراعي بدوري/فريق/مباراة من الستور المشترك، وكل ربط بيتسجل في التدقيق', 'Linking a sponsor to a store league / team / match, with every link audited'), T('حقيقي', 'Real')],
+        [T('لقطة الستور المشترك: 3 دوريات · 8 فرق · 3 مباريات — بتتحمّل من data/store-seed.js', 'Shared-store snapshot: 3 leagues · 8 teams · 3 matches — loaded from data/store-seed.js'), T('حقيقي', 'Real')],
         [T('تابات تفاصيل الراعي (7) وتفاصيل العقد', 'Sponsor detail tabs (7) and contract tabs'), T('حقيقي', 'Real')],
         [T('بحث وفلترة دليل الرعاة + الفلاتر في المخزون والعقود والحملات والأصول', 'Sponsor search & filters, plus inventory, contract, campaign and asset filters'), T('حقيقي', 'Real')],
         [T('تبديل عربي/إنجليزي مع قلب الاتجاه RTL↔LTR', 'Arabic/English switch that flips direction RTL↔LTR'), T('حقيقي', 'Real')],
@@ -225,15 +316,15 @@ window.OMAG = window.OMAG || {};
       var sim = [
         [T('الكاميرات والبث والفيديو — مفيش فيديو ولا اتصال بأي جهاز', 'Cameras, broadcast and video — no video and no device connection'), T('محاكاة', 'Simulated')],
         [T('شاشات PROGRAM / PREVIEW بتعرض جرافيك ثابت', 'PROGRAM / PREVIEW show a static graphic'), T('محاكاة', 'Simulated')],
-        [T('رفع الملفات، التصدير، التحميل، فتح المستندات', 'File upload, export, download, opening documents'), T('محاكاة', 'Simulated')],
+        [T('فتح المستندات وتحميل التقارير من قائمة «تقارير مولّدة»', 'Opening documents and downloading from the "generated reports" list'), T('محاكاة', 'Simulated')],
         [T('كل أرقام الرعاة والعقود والحملات — بيانات عينة', 'All sponsor, contract and campaign numbers — sample data'), T('عينة', 'Sample')],
         [T('انطباعات المشاهدة المتحققة — مش متاحة', 'Verified impressions — not available'), T('غير متاح', 'Not available')],
-        [T('القياس الخارجي ومزوّد الانطباعات — مش مربوط', 'Third-party measurement provider — not connected'), T('غير متاح', 'Not available')],
-        [T('حفظ دائم للبيانات — الحالة بترجع عند إعادة التحميل', 'Persistent storage — state resets on reload'), T('غير محفوظ', 'Not saved')]
+        [T('القياس الخارجي ومزوّد الانطباعات — العقد جاهز في js/measure.js، والمزوّد مش مربوط', 'Third-party measurement provider — contract ready in js/measure.js, no provider connected'), T('غير متاح', 'Not available')],
+        [T('مجموعات الرعاية في الستور المشترك (sponsors/assets/contracts) — شكلها مختلف، والموديول ده بيملك نسخته', 'The shared store sponsorship collections (sponsors/assets/contracts) — different shape, this module owns its own'), T('غير متاح', 'Not available')]
       ];
       function table(rows, tone) {
         return OMAG.tbl([T('البند', 'Item'), T('الحالة', 'Status')], rows.map(function (r) {
-          return '<tr><td>' + r[0] + '</td><td class="act"><span class="badge ' + (tone === 'real' ? 'b-ok' : 'b-warn') + '">' + r[2] + '</span></td></tr>';
+          return '<tr><td>' + r[0] + '</td><td class="act"><span class="badge ' + (tone === 'real' ? 'b-ok' : 'b-warn') + '">' + (r[2] || r[1]) + '</span></td></tr>';
         }));
       }
       return '<div class="page-hd"><div><h2>' + T('دليل النموذج', 'Prototype notes') + '</h2><p>' + T('الجدول ده هو المرجع: أي حاجة مش مكتوبة «حقيقي» هنا، فهي محاكاة أو بيانات عينة.', 'This table is the reference: anything not marked Real here is a simulation or sample data.') + '</p></div></div>'
