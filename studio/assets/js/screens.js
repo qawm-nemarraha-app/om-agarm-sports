@@ -131,7 +131,7 @@ window.SCR = (function(){
             <span class="acts">
               <button type="button" class="btn sm ghost" data-act="cam-air" data-id="${c.id}">${t('take_air')}</button>
               <button type="button" class="btn sm sec" data-act="cam" data-id="${c.id}">${t('details')}</button>
-              ${c.st==='off'?`<button type="button" class="btn sm ghost" data-act="fallback">${t('fallback_lbl')}</button>`:''}
+
             </span>
           </div>`}).join('')}</div>`
       : stateBody('log', S.log.map(l=>`<div class="logrow"><span class="t">${l.t}</span>
@@ -152,7 +152,7 @@ window.SCR = (function(){
           ${kv(t('name'),esc(nm(cur.name)))}
           ${kv(t('resolution'),N('1920×1080'))}${kv(t('fps'),N('50'))}
           ${kv(t('iso'),cur.iso?st('ok','ON'):st('idle','OFF'))}${kv(t('tally'),st(S.onAir?'air':'idle',S.onAir?t('live'):t('offline')))}
-          <div class="row" style="gap:6px;margin-top:6px">${btn(t('take_air'),{cls:'sm pri',act:'cam-air',id:S.preview})}${btn(t('save_preset'),{cls:'sm ghost',act:'preset'})}</div>`})}
+          <div class="row" style="gap:6px;margin-top:6px">${btn(t('take_air'),{cls:'sm pri',act:'cam-air',id:S.preview})}${cur.st==='off'?btn(t('fallback_lbl'),{cls:'sm sec',act:'fallback'}):''}${btn(t('save_preset'),{cls:'sm ghost',act:'preset'})}</div>`})}
         ${panel({cls:'grow-body',title:t('signal'),body:`<div class="grow-body">${meter([40,52,48,60,55,62,58,66,60,64,58,62,55,60,64,58,62,66,60,58])}</div>
           <div class="note">${t('sim_cams')}</div>`})}
       </div>
