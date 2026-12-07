@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-default-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,6 +35,8 @@
     .meta{display:flex;gap:26px;flex-wrap:wrap;font-size:11px;color:var(--n-12);border-top:1px solid var(--line);padding-top:18px}
     @media(max-width:760px){.cards{grid-template-columns:1fr}.wrap{padding:32px 18px}}
   </style>
+<script>(function(){try{var t=localStorage.getItem('omag-theme');if(t!=='light'&&t!=='dark'){t=document.documentElement.getAttribute('data-default-theme')||'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <script src="assets/js/theme.js"></script>
 </head>
 <body>
   <div class="wrap">

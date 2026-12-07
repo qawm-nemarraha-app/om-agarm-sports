@@ -1,64 +1,79 @@
 /* ============================================================
-   OM AGARM SPORTS — design tokens
-   Version 2.0 · dark UI (broadcast studio + mobile viewer)
-   Source of truth: the identity guide v1.0.
-   The eleven site variables below are the whole palette. Every other
-   colour in this file is generated from them with color-mix, so changing
-   one of the eleven changes the entire section.
-   Contrast ratios are measured (WCAG 2.1), not estimated.
+   OM AGARM SPORTS — design tokens (identity v3 "two moods")
+   The identity is two themes with one set of names. Nothing below the
+   theme blocks knows which mood is on: --bg, --surface, --ink, --primary
+   and --live resolve per theme, and every other colour is derived from
+   them with color-mix, so a theme switch repaints the whole page.
+   Values are the identity guide's, verbatim. Only structural neutrals
+   (borders, muted text, hover surfaces) are mixed, never invented.
    ============================================================ */
+
+/* ---- light: viewer + admin (default) ---- */
+:root,
+[data-theme="light"]{
+  color-scheme: light;
+  --bg:#FAF9F6;
+  --surface:#FFFFFF;
+  --ink:#14181F;
+  --primary:#2B3AC7;
+  --live:#C6312B;
+}
+
+/* ---- dark: studio (default there) ---- */
+[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0F1318;
+  --surface:#161B21;
+  --ink:#EDF0F4;
+  --primary:#8FA0FF;
+  --live:#FF6B6B;
+}
+
+/* ---- names every section already uses, resolved per theme ---- */
 :root{
-  /* ---- the eleven ---- */
-  --acc:#FFB627;    /* accent — primary action, focus ring, live-time chips. 10.96 on --bg */
-  --tx:#F5F1E8;     /* text primary. 17.05 on --bg */
-  --tx2:#DAD5C9;    /* text secondary. 13.13 on --bg */
-  --tx3:#8C97A6;    /* text tertiary — labels, captions. 6.49 on --bg */
-  --bg:#0B0F14;     /* page background */
-  --s1:#141A22;     /* surface 1 — cards, panels */
-  --s2:#1B232E;     /* surface 2 — inputs, table head, hover */
-  --s3:#222C38;     /* surface 3 — menus, modals, selected row */
-  --line:#232C38;   /* hairline on --bg / --s1 only. On s2/s3 use --line-strong */
-  --acc-2:color-mix(in srgb, var(--acc) 88%, #000); /* the pressed/darker accent step */
-  --live:#FF4D4D;   /* live / cancelled / destructive. 5.88 on --bg */
-  --warn:#FFB627;   /* same amber as --acc; warning vs action is icon+label, never a second orange */
-
-  /* ---- identity extras ---- */
-  --ok:#17BFA6;         /* pitch green — confirmed, ready, on air. 8.27 on --bg */
-  --danger:var(--live); /* the destructive role, named separately from the state */
-  --info:#5B8DEF;       /* informational blue. 5.95 on --bg. NOT derivable from the eleven:
-                           the palette carries no blue, so this is the one literal hue in the
-                           system. Swap it here if the guide ever adds one. */
-  --line-strong:#5A6B82;/* interactive borders and dividers on --s2 / --s3. 3.53 on --bg */
-  --focus:#FFB627;      /* focus ring = --acc, 2px offset 2px */
-  --on-acc:#0B0F14;     /* text and icons on --acc. 10.96 */
-  --on-live:#0B0F14;    /* text and icons on --live. 5.88 */
-  --acc-soft:color-mix(in srgb, var(--acc) 12%, transparent);
+  --acc:var(--primary);
+  --acc-2:color-mix(in srgb, var(--primary) 88%, var(--ink));
+  --tx:var(--ink);
+  --s1:var(--surface);
+  --tx2:color-mix(in srgb, var(--ink) 80%, var(--bg));
+  --tx3:color-mix(in srgb, var(--ink) 58%, var(--bg));
+  --s2:color-mix(in srgb, var(--ink) 5%, var(--surface));
+  --s3:color-mix(in srgb, var(--ink) 9%, var(--surface));
+  --line:color-mix(in srgb, var(--ink) 12%, var(--bg));
+  --line-strong:color-mix(in srgb, var(--ink) 32%, var(--bg));
+  --warn:var(--live);            /* the identity carries one alert colour */
+  --danger:var(--live);
+  --ok:var(--primary);           /* no separate success hue in the guide */
+  --info:var(--primary);
+  --focus:var(--primary);
+  --on-acc:var(--surface);
+  --on-live:var(--surface);
+  --acc-soft:color-mix(in srgb, var(--primary) 12%, transparent);
   --live-soft:color-mix(in srgb, var(--live) 12%, transparent);
-  --ok-soft:color-mix(in srgb, var(--ok) 12%, transparent);
+  --ok-soft:color-mix(in srgb, var(--primary) 12%, transparent);
 
-  /* ---- chart categories (independent set: retune without touching the identity) ---- */
-  --cat-1:#FFB627;  /* amber — the accent, so the first series reads as "us". 10.96 on --bg */
-  --cat-2:#17BFA6;  /* teal — the ok hue. 8.27 */
-  --cat-3:#8FB6FF;  /* sky blue. 9.43 */
-  --cat-4:#C9A227;  /* dark gold — same family as amber, far enough to tell apart. 7.94 */
-  --cat-5:#B9C4D4;  /* pale steel. 10.90 */
-  --cat-6:#6E7C8F;  /* slate — the quietest series. 4.52 on --bg (graphics only; do not use it for body text on --s2/s3) */
+  /* chart categories: one hue family, separated by lightness only */
+  --cat-1:var(--primary);
+  --cat-2:color-mix(in srgb, var(--primary) 70%, var(--ink));
+  --cat-3:color-mix(in srgb, var(--primary) 45%, var(--surface));
+  --cat-4:color-mix(in srgb, var(--live) 75%, var(--surface));
+  --cat-5:color-mix(in srgb, var(--ink) 55%, var(--surface));
+  --cat-6:color-mix(in srgb, var(--ink) 35%, var(--surface));
 
-  /* ---- type: families ---- */
-  --font-ar:'Cairo','IBM Plex Sans Arabic',system-ui,sans-serif;
-  --font-lat:'Archivo','Inter',system-ui,sans-serif;
-  --font-num:'Barlow Condensed','Archivo',sans-serif;
+  /* ---- type ---- */
+  --font-ar:'Readex Pro','Segoe UI',system-ui,sans-serif;
+  --font-lat:'Readex Pro','Helvetica Neue',Arial,sans-serif;
+  --font-num:'Roboto Condensed','Readex Pro',sans-serif;
 
-  --fw-ar-regular:400; --fw-ar-medium:600; --fw-ar-bold:700; --fw-ar-black:800; --fw-ar-display:900;
-  --fw-lat-regular:400; --fw-lat-medium:600; --fw-lat-bold:700; --fw-lat-black:800;
-  --fw-num-regular:400; --fw-num-medium:600; --fw-num-bold:700;
+  --fw-ar-regular:400; --fw-ar-medium:600; --fw-ar-bold:700; --fw-ar-black:700; --fw-ar-display:700;
+  --fw-lat-regular:400; --fw-lat-medium:400; --fw-lat-bold:700; --fw-lat-black:700;
+  --fw-num-regular:400; --fw-num-medium:400; --fw-num-bold:700;
 
-  /* ---- type: scale (px, from the guide) ---- */
-  --fs-display:56px; --lh-display:60px; --fw-display:900;
-  --fs-h1:38px;      --lh-h1:44px;      --fw-h1:800;
+  --fs-display:56px; --lh-display:60px; --fw-display:700;
+  --fs-h1:38px;      --lh-h1:44px;      --fw-h1:700;
   --fs-h2:28px;      --lh-h2:34px;      --fw-h2:700;
-  --fs-h3:22px;      --lh-h3:28px;      --fw-h3:700;
-  --fs-h4:18px;      --lh-h4:26px;      --fw-h4:700;
+  --fs-h3:22px;      --lh-h3:28px;      --fw-h3:600;
+  --fs-h4:18px;      --lh-h4:26px;      --fw-h4:600;
   --fs-body-l:16px;  --lh-body-l:28px;
   --fs-body:14px;    --lh-body:24px;    --fw-body:400;
   --fs-body-s:13px;  --lh-body-s:22px;
@@ -67,24 +82,23 @@
   --fs-num-xl:48px;  --lh-num-xl:48px;
   --fs-num-m:18px;   --lh-num-m:20px;
 
-  --ls-display:-.02em; --ls-h1:-.01em; --ls-label:.16em; --ls-wordmark:.34em;
+  --ls-display:-.02em; --ls-h1:-.01em; --ls-label:.12em; --ls-wordmark:.28em;
 
   /* ---- structure ---- */
-  --r-sm:6px; --r-md:8px; --r-lg:10px; --r-xs:4px;
-  --bw:1px;
+  --r-sm:6px; --r-md:8px; --r-lg:10px; --r-xs:4px; --bw:1px;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:64px;
   --t-fast:120ms; --t-base:180ms; --t-slow:240ms; --ease:cubic-bezier(.2,.6,.2,1);
 
-  /* ---- generated from the eleven (names kept from v1 so nothing breaks) ---- */
-  --acc-01:color-mix(in srgb, var(--acc) 4%, var(--bg));
-  --acc-02:color-mix(in srgb, var(--acc) 5%, var(--bg));
-  --acc-03:color-mix(in srgb, var(--acc) 6%, var(--bg));
-  --acc-04:color-mix(in srgb, var(--acc) 8%, var(--bg));
-  --acc-05:color-mix(in srgb, var(--acc) 12%, var(--bg));
-  --acc-06:color-mix(in srgb, var(--acc) 15%, var(--bg));
-  --acc-07:color-mix(in srgb, var(--acc) 26%, var(--bg));
-  --acc-08:color-mix(in srgb, var(--acc) 28%, var(--bg));
-  --acc-09:color-mix(in srgb, var(--acc) 55%, #fff);
+  /* ---- generated from the theme (legacy names kept so nothing breaks) ---- */
+  --acc-01:color-mix(in srgb, var(--primary) 4%, var(--bg));
+  --acc-02:color-mix(in srgb, var(--primary) 5%, var(--bg));
+  --acc-03:color-mix(in srgb, var(--primary) 6%, var(--bg));
+  --acc-04:color-mix(in srgb, var(--primary) 8%, var(--bg));
+  --acc-05:color-mix(in srgb, var(--primary) 12%, var(--bg));
+  --acc-06:color-mix(in srgb, var(--primary) 15%, var(--bg));
+  --acc-07:color-mix(in srgb, var(--primary) 26%, var(--bg));
+  --acc-08:color-mix(in srgb, var(--primary) 28%, var(--bg));
+  --acc-09:color-mix(in srgb, var(--primary) 55%, var(--surface));
   --bg-a00:color-mix(in srgb, var(--bg) 0%, transparent);
   --bg-a06:color-mix(in srgb, var(--bg) 6%, transparent);
   --bg-a07:color-mix(in srgb, var(--bg) 7%, transparent);
@@ -96,73 +110,73 @@
   --bg-a90:color-mix(in srgb, var(--bg) 90%, transparent);
   --bg-a96:color-mix(in srgb, var(--bg) 96%, transparent);
   --bg-a97:color-mix(in srgb, var(--bg) 97%, transparent);
-  --c-01:color-mix(in srgb, var(--s1) 90%, transparent);
-  --c-02:color-mix(in srgb, var(--s1) 94%, transparent);
-  --c-03:color-mix(in srgb, var(--s1) 55%, var(--bg));
-  --c-04:color-mix(in srgb, var(--s1) 75%, var(--bg));
-  --c-05:color-mix(in srgb, var(--s1) 90%, var(--bg));
+  --c-01:color-mix(in srgb, var(--surface) 90%, transparent);
+  --c-02:color-mix(in srgb, var(--surface) 94%, transparent);
+  --c-03:var(--bg);
+  --c-04:var(--s2);
+  --c-05:var(--s2);
   --c-06:var(--s2);
-  --c-07:color-mix(in srgb, var(--s2) 88%, var(--s3));
-  --c-08:color-mix(in srgb, var(--s2) 76%, var(--s3));
-  --c-09:color-mix(in srgb, var(--s2) 82%, var(--s3));
+  --c-07:var(--s2);
+  --c-08:var(--s3);
+  --c-09:var(--s3);
   --c-10:var(--s3);
-  --c-11:color-mix(in srgb, var(--line-strong) 55%, var(--s3));
-  --c-12:color-mix(in srgb, var(--tx3) 70%, var(--bg));
-  --c-13:color-mix(in srgb, var(--tx3) 62%, var(--tx2));
-  --c-14:var(--tx2);
-  --tx-a35:color-mix(in srgb, var(--tx) 35%, transparent);
-  --acc-a05:color-mix(in srgb, var(--acc) 5%, transparent);
-  --acc-a06:color-mix(in srgb, var(--acc) 6%, transparent);
-  --acc-a09:color-mix(in srgb, var(--acc) 9%, transparent);
-  --acc-a10:color-mix(in srgb, var(--acc) 10%, transparent);
-  --acc-a12:color-mix(in srgb, var(--acc) 12%, transparent);
-  --acc-a13:color-mix(in srgb, var(--acc) 13%, transparent);
-  --acc-a14:color-mix(in srgb, var(--acc) 14%, transparent);
-  --acc-a18:color-mix(in srgb, var(--acc) 18%, transparent);
-  --acc-a20:color-mix(in srgb, var(--acc) 20%, transparent);
-  --acc-a28:color-mix(in srgb, var(--acc) 28%, transparent);
-  --acc-a45:color-mix(in srgb, var(--acc) 45%, transparent);
-  --acc-a50:color-mix(in srgb, var(--acc) 50%, transparent);
+  --c-11:var(--line-strong);
+  --c-12:var(--tx3);
+  --c-13:var(--tx2);
+  --c-14:var(--ink);
+  --tx-a35:color-mix(in srgb, var(--ink) 35%, transparent);
+  --acc-a05:color-mix(in srgb, var(--primary) 5%, transparent);
+  --acc-a06:color-mix(in srgb, var(--primary) 6%, transparent);
+  --acc-a09:color-mix(in srgb, var(--primary) 9%, transparent);
+  --acc-a10:color-mix(in srgb, var(--primary) 10%, transparent);
+  --acc-a12:color-mix(in srgb, var(--primary) 12%, transparent);
+  --acc-a13:color-mix(in srgb, var(--primary) 13%, transparent);
+  --acc-a14:color-mix(in srgb, var(--primary) 14%, transparent);
+  --acc-a18:color-mix(in srgb, var(--primary) 18%, transparent);
+  --acc-a20:color-mix(in srgb, var(--primary) 20%, transparent);
+  --acc-a28:color-mix(in srgb, var(--primary) 28%, transparent);
+  --acc-a45:color-mix(in srgb, var(--primary) 45%, transparent);
+  --acc-a50:color-mix(in srgb, var(--primary) 50%, transparent);
   --line-a50:color-mix(in srgb, var(--line) 50%, transparent);
   --line-a55:color-mix(in srgb, var(--line) 55%, transparent);
   --line-a60:color-mix(in srgb, var(--line) 60%, transparent);
   --line-a62:color-mix(in srgb, var(--line) 62%, transparent);
   --line-a80:color-mix(in srgb, var(--line) 80%, transparent);
   --line-a90:color-mix(in srgb, var(--line) 90%, transparent);
-  --live-01:color-mix(in srgb, var(--live) 70%, #fff);
+  --live-01:color-mix(in srgb, var(--live) 70%, var(--surface));
   --live-a10:color-mix(in srgb, var(--live) 10%, transparent);
   --live-a16:color-mix(in srgb, var(--live) 16%, transparent);
   --live-a35:color-mix(in srgb, var(--live) 35%, transparent);
   --live-a40:color-mix(in srgb, var(--live) 40%, transparent);
-  --n-01:color-mix(in srgb, #000 12%, transparent);
-  --n-02:color-mix(in srgb, #000 35%, transparent);
-  --n-03:color-mix(in srgb, #000 72%, transparent);
-  --n-04:color-mix(in srgb, #000 85%, transparent);
-  --n-05:color-mix(in srgb, #000 96%, transparent);
-  --n-06:#000;
+  --n-01:color-mix(in srgb, var(--ink) 8%, transparent);
+  --n-02:color-mix(in srgb, var(--ink) 24%, transparent);
+  --n-03:color-mix(in srgb, var(--ink) 55%, transparent);
+  --n-04:color-mix(in srgb, var(--ink) 72%, transparent);
+  --n-05:color-mix(in srgb, var(--ink) 90%, transparent);
+  --n-06:var(--ink);
   --n-07:var(--bg);
-  --n-08:color-mix(in srgb, var(--bg) 88%, var(--s1));
-  --n-09:color-mix(in srgb, var(--bg) 80%, var(--s1));
-  --n-10:color-mix(in srgb, var(--bg) 72%, var(--s1));
-  --n-11:color-mix(in srgb, var(--bg) 64%, var(--s1));
-  --n-12:color-mix(in srgb, var(--tx3) 55%, var(--bg));
-  --n-13:color-mix(in srgb, var(--tx3) 65%, var(--bg));
-  --n-14:color-mix(in srgb, var(--tx3) 78%, var(--bg));
-  --n-15:#fff;
+  --n-08:color-mix(in srgb, var(--bg) 88%, var(--surface));
+  --n-09:color-mix(in srgb, var(--bg) 76%, var(--surface));
+  --n-10:color-mix(in srgb, var(--bg) 64%, var(--surface));
+  --n-11:color-mix(in srgb, var(--bg) 52%, var(--surface));
+  --n-12:var(--tx3);
+  --n-13:color-mix(in srgb, var(--ink) 62%, var(--bg));
+  --n-14:color-mix(in srgb, var(--ink) 78%, var(--bg));
+  --n-15:var(--surface);
   --s1-a60:color-mix(in srgb, var(--s1) 60%, transparent);
   --s1-a72:color-mix(in srgb, var(--s1) 72%, transparent);
   --s1-a80:color-mix(in srgb, var(--s1) 80%, transparent);
   --s1-a85:color-mix(in srgb, var(--s1) 85%, transparent);
   --s2-a60:color-mix(in srgb, var(--s2) 60%, transparent);
   --s2-a70:color-mix(in srgb, var(--s2) 70%, transparent);
-  --shade-01:color-mix(in srgb, #fff 2%, transparent);
-  --shade-02:color-mix(in srgb, #fff 8%, transparent);
-  --shade-03:color-mix(in srgb, #fff 10%, transparent);
-  --shade-04:color-mix(in srgb, #000 60%, transparent);
-  --shade-05:color-mix(in srgb, #000 62%, transparent);
-  --shade-06:color-mix(in srgb, #000 70%, transparent);
-  --shade-07:color-mix(in srgb, #000 80%, transparent);
-  --shade-08:color-mix(in srgb, #000 95%, transparent);
-  --warn-a10:color-mix(in srgb, var(--warn) 10%, transparent);
-  --warn-a35:color-mix(in srgb, var(--warn) 35%, transparent);
+  --shade-01:color-mix(in srgb, var(--ink) 2%, transparent);
+  --shade-02:color-mix(in srgb, var(--ink) 8%, transparent);
+  --shade-03:color-mix(in srgb, var(--ink) 10%, transparent);
+  --shade-04:color-mix(in srgb, var(--ink) 60%, transparent);
+  --shade-05:color-mix(in srgb, var(--ink) 62%, transparent);
+  --shade-06:color-mix(in srgb, var(--ink) 70%, transparent);
+  --shade-07:color-mix(in srgb, var(--ink) 80%, transparent);
+  --shade-08:color-mix(in srgb, var(--ink) 95%, transparent);
+  --warn-a10:color-mix(in srgb, var(--live) 10%, transparent);
+  --warn-a35:color-mix(in srgb, var(--live) 35%, transparent);
 }
