@@ -289,7 +289,7 @@ window.OMAG_SHARED_STORE = {
     "round": 6,
     "homeTeamId": "TM-01",
     "awayTeamId": "TM-02",
-    "kickoff": "2026-12-07T19:30:00+02:00",
+    "kickoff": "2026-12-07T16:00:00+02:00",
     "venue": "ملعب مركز الزقازيق",
     "status": "live",
     "homeScore": 2,
@@ -393,7 +393,7 @@ window.OMAG_SHARED_STORE = {
     "teamId": "TM-01",
     "playerId": "PL-01",
     "note": "تسديدة من داخل المنطقة",
-    "at": "2026-12-07T19:53:00+02:00",
+    "at": "2026-12-07T16:23:00+02:00",
     "by": "US-03"
    },
    {
@@ -405,7 +405,7 @@ window.OMAG_SHARED_STORE = {
     "teamId": "TM-02",
     "playerId": "PL-04",
     "note": "ركلة جزاء",
-    "at": "2026-12-07T20:11:00+02:00",
+    "at": "2026-12-07T16:41:00+02:00",
     "by": "US-03"
    },
    {
@@ -417,7 +417,7 @@ window.OMAG_SHARED_STORE = {
     "teamId": "TM-02",
     "playerId": "PL-05",
     "note": "إنذار",
-    "at": "2026-12-07T20:25:00+02:00",
+    "at": "2026-12-07T17:10:00+02:00",
     "by": "US-03"
    },
    {
@@ -429,7 +429,7 @@ window.OMAG_SHARED_STORE = {
     "teamId": "TM-01",
     "playerId": "PL-02",
     "note": "رأسية من ركلة ركنية",
-    "at": "2026-12-07T20:32:00+02:00",
+    "at": "2026-12-07T17:17:00+02:00",
     "by": "US-03"
    },
    {
@@ -441,7 +441,7 @@ window.OMAG_SHARED_STORE = {
     "teamId": "TM-01",
     "playerId": "PL-02",
     "note": "تصحيح: الهدف لصالح كفر الحاج علي",
-    "at": "2026-12-07T20:34:00+02:00",
+    "at": "2026-12-07T17:18:00+02:00",
     "by": "US-01"
    }
   ]
