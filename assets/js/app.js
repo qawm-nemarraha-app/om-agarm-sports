@@ -188,8 +188,6 @@
 
   mount();
 
-  var qs = new URLSearchParams(location.search);
-  if (qs.get("lang") === "en") setLang("en");
-  show(qs.get("screen") || (qs.get("product") === "admin" ? "a-ov" : "home"));
+  show("home");
   setTimeout(fit, 80);
 })();
