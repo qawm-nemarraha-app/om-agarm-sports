@@ -195,3 +195,14 @@
   border-radius:var(--r-sm);padding:6px 9px;background:var(--surface-2)}
 .qitem .seg{display:inline-flex;gap:2px}
 .qitem .seg button{font-size:var(--fs-9);padding:3px 7px}
+
+/* seven-state bar: word + dot, never colour alone */
+.statebar{display:flex;gap:0;align-items:stretch;overflow-x:auto;border-bottom:1px solid var(--acc-10);background:var(--bg)}
+.statebar .sb-item{display:flex;align-items:center;gap:6px;padding:5px 12px;border-inline-end:1px solid var(--acc-10);white-space:nowrap}
+.statebar .sb-k{font-size:var(--fs-9);color:var(--tx3);letter-spacing:.02em}
+.statebar .sb-v{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-10);font-weight:600;color:var(--tx2)}
+.statebar .sb-v .d{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.statebar .sb-v.ok{color:var(--ok)}
+.statebar .sb-v.warn{color:var(--warn)}
+.statebar .sb-v.live{color:var(--live)}
+.statebar .sb-v.idle{color:var(--tx3)}

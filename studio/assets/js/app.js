@@ -61,6 +61,25 @@ window.OA = (function(){
     persist();
   }
 
+
+  const statebarHTML = () => {
+    const cams=S.cams||[], dests=S.dests||[];
+    const dead=cams.filter(c=>c.st==='off').length;
+    const dOff=dests.filter(d=>d.st!=='on').length;
+    const rec=cams.some(c=>c.iso);
+    const items=[
+      [t('st_data'), S.home&&S.away?t('st_ok_w'):t('st_bad_w'), S.home&&S.away?'ok':'warn'],
+      [t('st_src'), dead?`${dead} · ${t('st_bad_w')}`:`${cams.length} · ${t('st_ok_w')}`, dead?'live':'ok'],
+      [t('st_stream'), dOff?`${dOff} · ${t('st_bad_w')}`:`${dests.length}/${dests.length} · ${t('st_ok_w')}`, dOff?'live':'ok'],
+      [t('st_rec'), rec?t('st_rec_on'):t('st_rec_off'), rec?'ok':'idle'],
+      [t('st_save'), S.cfgDirty?t('st_unsaved'):t('st_saved'), S.cfgDirty?'warn':'ok'],
+      [t('st_sponsor'), t('st_elsewhere'), 'idle'],
+      [t('st_net'), S.netDown?t('st_bad_w'):t('st_ok_w'), S.netDown?'warn':'ok']
+    ];
+    return `<div class="statebar" id="oa-statebar">${items.map(([k,v,kind])=>
+      `<span class="sb-item"><span class="sb-k">${k}</span><span class="sb-v ${kind}"><span class="d"></span>${v}</span></span>`).join('')}</div>`;
+  };
+
   function shell(){
     root.innerHTML = `<div class="app">
       <aside class="side">
@@ -75,6 +94,7 @@ window.OA = (function(){
         <header class="topbar">${topbarHTML()}</header>
         ${airbarHTML()}
         <div id="oa-net">${netHTML()}</div>
+        ${statebarHTML()}
         <div class="view" id="oa-view"></div>
       </div></div>`;
   }
@@ -86,6 +106,7 @@ window.OA = (function(){
     const tb = root.querySelector('.topbar'); if(tb) tb.innerHTML = topbarHTML();
     const ab = root.querySelector('#oa-airbar'); if(ab) ab.outerHTML = airbarHTML();
     const nt = root.querySelector('#oa-net'); if(nt) nt.innerHTML = netHTML();
+    const sb = root.querySelector('#oa-statebar'); if(sb) sb.outerHTML = statebarHTML();
     root.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.val===S.screen));
     root.querySelectorAll('.js-clock').forEach(el=>el.textContent = SCR.clockTxt());
   }
