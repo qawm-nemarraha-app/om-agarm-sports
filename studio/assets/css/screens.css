@@ -186,3 +186,10 @@
 [dir=rtl] .id,[dir=rtl] .keycap,[dir=rtl] .kbd,[dir=rtl] .tag,[dir=rtl] .chip,
 [dir=rtl] .clock,[dir=rtl] .ab-tag,[dir=rtl] .kv span:last-child{unicode-bidi:isolate}
 .camrow .id,[dir=rtl] .camrow .id{direction:ltr;unicode-bidi:isolate}
+
+/* quick operator settings strip */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.qitem{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--acc-10);
+  border-radius:var(--r-sm);padding:6px 9px;background:var(--surface-2)}
+.qitem .seg{display:inline-flex;gap:2px}
+.qitem .seg button{font-size:var(--fs-9);padding:3px 7px}

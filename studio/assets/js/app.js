@@ -110,13 +110,14 @@ window.OA = (function(){
       chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
       layouts:S.layouts||{}, lang:S.lang, notes:S.notes||'',
       undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false, netDown:!!S.netDown,
-      savedAt:S.savedAt||null, layout:S.layout||'full', fallbackCam:S.fallbackCam||null, srcSel:S.srcSel||null, camsExtra:S.camsExtra||[]
+      savedAt:S.savedAt||null, autosave:S.autosave!==false, undoDepth:S.undoDepth||10, toastMs:S.toastMs||2600, layout:S.layout||'full', fallbackCam:S.fallbackCam||null, srcSel:S.srcSel||null, camsExtra:S.camsExtra||[]
     };
   }
   let saveT=null;
   function persist(){
     clearTimeout(saveT);
     saveT=setTimeout(function(){
+      if(S.autosave===false) return;
       try{ S.savedAt = new Date().toISOString(); localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); }catch(e){}
     }, 120);
   }
@@ -125,7 +126,7 @@ window.OA = (function(){
     if(!raw) return;
     let d=null; try{ d=JSON.parse(raw); }catch(e){ return; }
     if(!d) return;
-    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown','savedAt','layout','fallbackCam','srcSel','camsExtra'].forEach(function(k){
+    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown','savedAt','layout','fallbackCam','srcSel','camsExtra','autosave','undoDepth','toastMs'].forEach(function(k){
       if(d[k]!==undefined && d[k]!==null) S[k]=d[k];
     });
     if(Array.isArray(d.camsExtra)) d.camsExtra.forEach(function(c){

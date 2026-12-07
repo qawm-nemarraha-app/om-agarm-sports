@@ -396,6 +396,20 @@ window.SCR = (function(){
           ${kv('اللغة','AR / EN')}${kv('البث التلقائي',st('ok','ON'))}`})}</div>`;
     }
   }
+  function quickPanel(){
+    const tgl = (on,act,label)=>`<button type="button" class="tgl ${on?'on':''}" data-act="${act}" aria-pressed="${on}" aria-label="${label}"></button>`;
+    const seg = (key,opts,cur)=>`<div class="seg">${opts.map(v=>`<button type="button" class="${String(cur)===String(v)?'on':''}" data-act="q-set" data-key="${key}" data-val="${v}">${v}${key==='toastMs'?'s':''}</button>`).join('')}</div>`;
+    return `<div class="panel" style="padding:10px 12px;gap:8px">
+      <div class="row sp"><b style="font-size:var(--fs-12)">${t('quick_set')}</b><span class="tiny mut">${t('scene_local')}</span></div>
+      <div class="qgrid">
+        <div class="qitem"><span class="tiny mut">${t('q_confirm')}</span>${tgl(S.confirmAir!==false,'confirm-air-toggle',t('q_confirm'))}</div>
+        <div class="qitem"><span class="tiny mut">${t('q_autosave')}</span>${tgl(S.autosave!==false,'q-autosave',t('q_autosave'))}</div>
+        <div class="qitem"><span class="tiny mut">${t('q_undo')}</span>${seg('undoDepth',[5,10,20],S.undoDepth||10)}</div>
+        <div class="qitem"><span class="tiny mut">${t('q_toast')}</span>${seg('toastMs',[2,4,6],Math.round((S.toastMs||2600)/1000))}</div>
+        <div class="qitem"><span class="tiny mut">${t('q_muteall')}</span><button type="button" class="btn sm ghost" data-act="mute-all">${t('q_muteall')}</button></div>
+      </div></div>`;
+  }
+
   function config(){
     return `<div class="screen s-config" id="scr-config">
       <div class="panel" style="padding:8px">
@@ -404,6 +418,7 @@ window.SCR = (function(){
           <span>${t(l)}</span>${S.cfgSection===k?'<span class="acc">•</span>':''}</button>`).join('')}</div>
       </div>
       <div class="cfg-body">
+        ${quickPanel()}
         <div class="panel" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
           <div class="col"><b style="font-size:var(--fs-13)">${t('sec_'+S.cfgSection)}</b>
             <span class="tiny ${S.cfgDirty?'warn':'mut'}">${S.cfgDirty?t('unsaved'):t('active')}</span></div>

@@ -91,8 +91,9 @@ window.U = (function(){
     if(!box){ box=document.createElement('div'); box.className='toasts'; box.setAttribute('role','status'); (U.rootEl||document.body).appendChild(box); }
     const el=document.createElement('div'); el.className='toast'+(kind==='err'?' err':''); el.textContent=msg;
     box.appendChild(el);
-    setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(6px)'; el.style.transition='all .25s'; },2600);
-    setTimeout(()=>el.remove(),2900);
+    const ms=(window.S&&window.S.toastMs)||2600;
+    setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(6px)'; el.style.transition='all .25s'; },ms);
+    setTimeout(()=>el.remove(),ms+300);
   }
 
   const fill = (s,vars) => String(s).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??'');

@@ -15,7 +15,8 @@ window.ACT = (function(){
     S.undoStack = S.undoStack || [];
     S.undoStack.push(JSON.stringify({program:S.program,preview:S.preview,
       gfx:Object.assign({},S.gfx),score:S.score.slice()}));
-    if(S.undoStack.length>10) S.undoStack.shift();
+    const cap=S.undoDepth||10;
+    while(S.undoStack.length>cap) S.undoStack.shift();
   }
   function airGuard(label, fn){
     if(S.confirmAir===false){ pushUndo(); fn(); return; }
@@ -223,6 +224,12 @@ window.ACT = (function(){
 
     /* config */
     'cfg-sec': d => { S.cfgSection=d.val; render(); },
+    'q-autosave': () => { S.autosave = S.autosave===false; toast(S.autosave!==false?t('q_on'):t('q_off')); render(); },
+    'q-set': d => {
+      if(d.key==='undoDepth') S.undoDepth = parseInt(d.val,10)||10;
+      if(d.key==='toastMs') S.toastMs = (parseInt(d.val,10)||2.6)*1000;
+      render();
+    },
     'cfg-save': () => { S.cfgDirty=false; toast(t('changes_saved')); render(); },
     'cfg-reset': () => { S.cfgDirty=false; render(); },
     profile: () => toast(t('saved')),
