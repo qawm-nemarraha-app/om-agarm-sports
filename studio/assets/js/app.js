@@ -106,7 +106,7 @@ window.OA = (function(){
     return {
       screen:S.screen, onAir:S.onAir, running:S.running, clock:S.clock, half:S.half,
       score:S.score, program:S.program, preview:S.preview, gfx:S.gfx, events:S.events,
-      cams:S.cams.map(c=>({id:c.id,st:c.st,iso:c.iso})),
+      cams:S.cams.map(c=>({id:c.id,st:c.st,iso:c.iso,name:c.name,res:c.res})),
       chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
       layouts:S.layouts||{}, lang:S.lang, notes:S.notes||'',
       undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false, netDown:!!S.netDown,
@@ -131,6 +131,7 @@ window.OA = (function(){
     if(Array.isArray(d.cams)) d.cams.forEach(function(c){
       const t=S.cams.find(function(x){return x.id===c.id;});
       if(t){ t.st=c.st; t.iso=c.iso; }
+      else if(c && c.id){ S.cams.push({id:c.id, name:c.name||{ar:c.id,en:c.id}, st:c.st||'standby', res:c.res||'1080p50', iso:!!c.iso}); }
     });
     if(Array.isArray(d.chans)&&S.chans) d.chans.forEach(function(c){
       const t=S.chans.find(function(x){return x.id===c.id;});
