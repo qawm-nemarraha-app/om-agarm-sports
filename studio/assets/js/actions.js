@@ -2,6 +2,7 @@
 window.ACT = (function(){
   const {t,nm,esc,btn,chip,st,modal,closeModal,toast} = U;
 
+  const SCENE_GFX = [['score','bug'],['score','bug'],[],['score'],['stats','bug'],['ticker','bug']];
   const playerList = () => [P.p1,P.p2,P.p3,P.p4,P.p5,P.p6,P.p7,P.p8];
   const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 
@@ -87,8 +88,25 @@ window.ACT = (function(){
     },
     'air-go': () => { const f=A._pending; A._pending=null; closeModal(); if(f){ pushUndo(); f(); } },
     'confirm-air-toggle': () => { S.confirmAir = S.confirmAir===false; toast(S.confirmAir?t('confirm_air_on'):t('confirm_air_off')); logIt('ok','log_confirm'); render(); },
+
+    /* scenes (design pack screen) */
+    'scene-take': d => {
+      const c = S.cams.find(x=>x.id===d.id); if(!c) return;
+      const g = SCENE_GFX[S.cams.indexOf(c)]||[];
+      airGuard(`${nm(c.name)} · ${c.id}`, ()=>{
+        S.program = c.id;
+        Object.keys(S.gfx).forEach(k=>{ S.gfx[k] = g.indexOf(k)>-1; });
+        toast(`${t('scene_take')} → ${c.id}`); logIt('ok','log_take'); render();
+      });
+    },
+    'scene-preview': d => { const c=S.cams.find(x=>x.id===d.id); if(!c) return; S.preview=c.id; toast(`${t('scene_preview')} → ${c.id}`); render(); },
+    'scene-fallback': d => { S.fallbackCam = d.id; toast(`${t('scene_fallback_set')} → ${d.id}`); render(); },
+    'scene-layout': d => { S.layout = d.val; toast(`${t('scene_take')} · ${d.val}`); render(); },
+    'layout-save': d => { if(window.OA.saveLayout(d.val)){ toast(t('preset_saved')); render(); } },
+    'layout-apply': d => { const ok=window.OA.applyLayout(d.val); toast(ok?t('preset_saved'):t('undo_empty')); render(); },
     fallback: () => {
-      const c = S.cams.find(x=>x.id!==S.program && x.st!=='off');
+      const pref = S.fallbackCam ? S.cams.find(x=>x.id===S.fallbackCam && x.st!=='off') : null;
+      const c = pref || S.cams.find(x=>x.id!==S.program && x.st!=='off');
       if(!c){ toast(t('fallback_none')); return; }
       airGuard(`${t('fallback_lbl')} → ${c.id}`, ()=>{ S.preview=c.id; S.program=c.id; toast(`${t('fallback_lbl')} → ${c.id}`); logIt('warn','log_fallback'); render(); });
     },

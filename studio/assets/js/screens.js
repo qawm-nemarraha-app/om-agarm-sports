@@ -442,5 +442,96 @@ window.SCR = (function(){
     </div>`;
   }
 
-  return {dash,director,cams,gfx,match,replay,audio,stream,config,roles,clockTxt,scoreBug};
+
+  /* ---------------- scenes (design pack: sx components) ---------------- */
+  const SCENE_GFX = [['score','bug'],['score','bug'],[],['score'],['stats','bug'],['ticker','bug']];
+  const LAYS = [['full','ملء الشاشة','l-full'],['sbs','جنب إلى جنب','l-sbs'],['pip','صورة داخل صورة','l-pip']];
+
+  function scenes(){
+    const cams = S.cams||[];
+    const prog = cams.find(c=>c.id===S.program)||cams[0]||{id:'—',name:{ar:'—',en:'—'},st:'off'};
+    const prev = cams.find(c=>c.id===S.preview)||cams[1]||prog;
+    const gfxOf = i => SCENE_GFX[i]||[];
+    const dead = cams.filter(c=>c.st==='off');
+    const savedAt = S.savedAt ? new Date(S.savedAt) : null;
+    const hh = savedAt ? String(savedAt.getHours()).padStart(2,'0')+':'+String(savedAt.getMinutes()).padStart(2,'0')+':'+String(savedAt.getSeconds()).padStart(2,'0') : '';
+
+    const strip = `<div class="sx-onair" id="strip">
+      <span class="lead">${S.onAir?`<span class="sx-chip live"><span class="dot"></span>${t('onair')}</span>`:`<span class="sx-chip"><span class="dot"></span>${t('offline')}</span>`}</span>
+      <span class="sep"></span>
+      <span class="grp"><span class="k">${t('prog_src')}</span><span class="v mono">${esc(prog.id)}</span><span class="k">${esc(nm(prog.name))}</span></span>
+      <span class="sep"></span>
+      <span class="grp"><span class="k">${t('layers_on')}</span><span class="v">${gfxOf(cams.indexOf(prog)).length?gfxOf(cams.indexOf(prog)).map(k=>t('layer_'+k)).join(' · '):t('scene_no_gfx')}</span></span>
+      <span class="sep"></span>
+      <span class="grp"><span class="k">${t('rec_lbl')}</span><span class="v mono">${cams.some(c=>c.iso)?'ON':'OFF'}</span></span>
+      <span class="sep"></span>
+      <span class="grp"><span class="k">${t('stream_lbl')}</span><span class="v mono">${(S.dests||[]).filter(d=>d.st==='on').length}/4</span></span>
+      <span class="spacer"></span>
+      <span class="grp"><span class="k">${t('scene_preview_is')}</span><span class="v">${esc(nm(prev.name))}</span></span>
+      <button type="button" class="sx-btn sm" data-act="undo">${t('undo_n')}<span class="sx-kbd">Ctrl+Z</span></button>
+    </div>`;
+
+    const banner = dead.length ? `<div class="sx-banner"><span class="acts">
+        <button type="button" class="sx-btn air sm" data-act="fallback">${t('fallback_lbl')}<span class="sx-kbd">B</span></button>
+      </span><span class="txt">${dead.map(c=>`<b class="mono">${esc(c.id)}</b>`).join(' · ')} — ${t('cam_off')}</span></div>` : '';
+
+    const grid = cams.map((c,i)=>{
+      const on = c.id===S.program, pv = c.id===S.preview, miss = c.st==='off';
+      const g = gfxOf(i);
+      const chipHtml = on?`<span class="sx-chip live"><span class="dot"></span>${t('scene_on_air')}</span>`
+        : miss?`<span class="sx-chip warn"><span class="dot"></span>${t('scene_src_missing')}</span>`
+        : `<span class="sx-chip ok"><span class="dot"></span>${t('scene_ready')}</span>`;
+      return `<article class="scene ${on?'on':''} ${miss&&!on?'miss':''}">
+        <div class="top"><h4>${esc(nm(c.name))}</h4>${chipHtml}</div>
+        <div class="meta"><span class="id">${esc(c.id)}</span><span>${t(S.transition)}</span><span>${g.length?g.map(k=>t('layer_'+k)).join(' + '):t('scene_no_gfx')}</span></div>
+        <div class="thumb ${miss?'dead':''}">
+          <span class="pitch"></span>
+          <span class="sig">${miss?`<svg viewBox="0 0 24 24"><path d="M3 7h4l2-2h6l2 2h4v12H3z"/><path d="M4 4l16 16"/></svg><span>${t('no_signal')}</span>`
+            :`<svg viewBox="0 0 24 24"><path d="M3 7h4l2-2h6l2 2h4v12H3z"/><circle cx="12" cy="13" r="3.2"/></svg><span>${t('signal')} · ${esc(c.id)}</span>`}</span>
+          <span class="sid mono">${esc(c.id)}</span>
+          <span class="badges">${g.length?g.map(k=>`<span class="gb">${t('layer_'+k)}</span>`).join(''):`<span class="gb none">${t('scene_no_gfx')}</span>`}</span>
+        </div>
+        <div class="acts">
+          ${on?`<span class="sx-chip"><span class="dot"></span>${t('scene_on_air')}</span>`
+            :`<button type="button" class="sx-btn pri sm" data-act="scene-take" data-id="${c.id}" ${miss?'disabled':''}>${t('scene_take')}<span class="sx-kbd">${i+1}</span></button>`}
+          <button type="button" class="sx-btn ${pv?'':'ghost'} sm" data-act="scene-preview" data-id="${c.id}">${pv?'✓ ':''}${t('scene_preview')}</button>
+          <button type="button" class="sx-btn ghost sm" data-act="scene-fallback" data-id="${c.id}" title="${t('scene_fallback_set')}">★</button>
+        </div>
+      </article>`;
+    }).join('');
+
+    const lays = LAYS.map(([id,nmAr,cls])=>`<div class="lay ${cls} ${S.layout===id?'on':''}">
+        <div class="dia"><i></i><i></i><i></i></div>
+        <div class="nm">${nmAr}${S.layout===id?` <span class="sx-chip ok"><span class="dot"></span>${t('scene_on_air')}</span>`:''}</div>
+        <button type="button" class="sx-btn sm" data-act="scene-layout" data-val="${id}">${t('scene_take')}</button>
+      </div>`).join('')
+      + ['1','2','3'].map(n=>`<div class="lay">
+        <div class="dia"><i></i><i></i><i></i></div>
+        <div class="nm">${t('scene_save_lay')} <span class="mono">Shift+${n}</span></div>
+        <div class="row" style="gap:6px">
+          <button type="button" class="sx-btn sm" data-act="layout-save" data-val="L${n}">${t('save')}</button>
+          <button type="button" class="sx-btn ghost sm" data-act="layout-apply" data-val="L${n}">${t('scene_take')}</button>
+        </div></div>`).join('');
+
+    return `<div class="sx-shell" id="scr-scenes">
+      <header class="sx-hd"><div><h1>${t('nav_scenes')}</h1><span class="sub">${t('sub_scenes')}</span></div>
+        <div class="tools">
+          <button type="button" class="sx-btn sm" data-act="confirm-air-toggle">${t('confirm_air_set')} <span class="sx-kbd">${S.confirmAir===false?'OFF':'ON'}</span></button>
+        </div></header>
+      ${strip}
+      ${banner}
+      <main class="sx-body">
+        <section class="sx-grid">${grid}</section>
+        <section class="sx-lays">${lays}</section>
+      </main>
+      <footer class="sx-ft">
+        <span>${savedAt?`${t('scene_saved_at')}: <b class="mono">${hh}</b>`:t('scene_never_saved')}</span>
+        <span class="sp"></span>
+        <span>${t('scene_delay')}</span>
+        <span>${t('scene_local')}</span>
+      </footer>
+    </div>`;
+  }
+
+  return {dash,scenes,director,cams,gfx,match,replay,audio,stream,config,roles,clockTxt,scoreBug};
 })();

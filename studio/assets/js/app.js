@@ -1,6 +1,6 @@
 /* app shell: nav, topbar, routing, clock, events */
 window.OA = (function(){
-  const NAV=[['dash','nav_dash','1'],['director','nav_director','2'],['cams','nav_cams','3'],['gfx','nav_gfx','4'],
+  const NAV=[['scenes','nav_scenes','s'],['dash','nav_dash','1'],['director','nav_director','2'],['cams','nav_cams','3'],['gfx','nav_gfx','4'],
     ['match','nav_match','5'],['replay','nav_replay','6'],['audio','nav_audio','7'],['stream','nav_stream','8'],
     ['config','nav_config','9'],['roles','nav_roles','0']];
   const {t,nm,esc,btn,chip,st} = U;
@@ -109,14 +109,15 @@ window.OA = (function(){
       cams:S.cams.map(c=>({id:c.id,st:c.st,iso:c.iso})),
       chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
       layouts:S.layouts||{}, lang:S.lang, notes:S.notes||'',
-      undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false, netDown:!!S.netDown
+      undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false, netDown:!!S.netDown,
+      savedAt:S.savedAt||null, layout:S.layout||'full', fallbackCam:S.fallbackCam||null
     };
   }
   let saveT=null;
   function persist(){
     clearTimeout(saveT);
     saveT=setTimeout(function(){
-      try{ localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); }catch(e){}
+      try{ S.savedAt = new Date().toISOString(); localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); }catch(e){}
     }, 120);
   }
   function restore(){
@@ -124,7 +125,7 @@ window.OA = (function(){
     if(!raw) return;
     let d=null; try{ d=JSON.parse(raw); }catch(e){ return; }
     if(!d) return;
-    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown'].forEach(function(k){
+    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown','savedAt','layout','fallbackCam'].forEach(function(k){
       if(d[k]!==undefined && d[k]!==null) S[k]=d[k];
     });
     if(Array.isArray(d.cams)) d.cams.forEach(function(c){
@@ -140,13 +141,13 @@ window.OA = (function(){
   /* ---- saved layouts: the whole look in one key ---- */
   function saveLayout(slot){
     S.layouts = S.layouts || {};
-    S.layouts[slot] = {program:S.program, preview:S.preview, gfx:Object.assign({},S.gfx)};
+    S.layouts[slot] = {program:S.program, preview:S.preview, gfx:Object.assign({},S.gfx), layout:S.layout};
     persist();
     return S.layouts[slot];
   }
   function applyLayout(slot){
     const L=(S.layouts||{})[slot]; if(!L) return false;
-    S.program=L.program; S.preview=L.preview; S.gfx=Object.assign({},L.gfx);
+    S.program=L.program; S.preview=L.preview; S.gfx=Object.assign({},L.gfx); if(L.layout) S.layout=L.layout;
     render(); persist();
     return true;
   }
