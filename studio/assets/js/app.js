@@ -26,7 +26,10 @@ window.OA = (function(){
   function shell(){
     root.innerHTML = `<div class="app">
       <aside class="side">
-        <div class="brand"><span class="mark">OA</span><span class="txt"><b>${t('app_name')}</b><span>${t('app_sub')}</span></span></div>
+        <div class="brand"><span class="mark"><svg viewBox="0 0 120 120" role="img" aria-label="OM AGARM SPORTS">
+<title>OM AGARM SPORTS — mark</title>
+<g fill="none" stroke="var(--acc)" stroke-width="8"><rect x="12" y="12" width="96" height="96"/></g><path d="M46 108 A62 62 0 0 1 108 46 L108 108 Z" fill="var(--acc)"/>
+</svg></span><span class="txt"><b>${t('app_name')}</b><span>${t('app_sub')}</span></span></div>
         <nav class="nav" aria-label="${t('app_name')}">${navHTML()}</nav>
         <div class="who"><span class="av">MA</span><span class="txt"><b>Mohamed A.</b><span>${t('onair')} · Studio 1</span></span></div>
       </aside>

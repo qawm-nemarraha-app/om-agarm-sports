@@ -7,6 +7,8 @@ html,body{height:100%;background:var(--n-07);font-family:var(--font-ar);color:va
 .rail{width:268px;flex:0 0 auto;border-inline-end:1px solid var(--line);background:var(--bg);
   display:flex;flex-direction:column;overflow:hidden}
 .rail .brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px}
+.brand-lockup{display:block;height:32px;text-decoration:none}
+.brand-lockup svg{height:32px;width:auto;display:block}
 .rail .brand .mk{width:30px;height:30px;border-radius:9px;background:var(--acc);display:flex;
   align-items:center;justify-content:center;color:var(--bg);font-family:var(--font-num);font-weight:700;font-size:14px}
 .rail .brand .t{font-family:var(--font-lat);font-size:11px;letter-spacing:.18em;font-weight:600}
