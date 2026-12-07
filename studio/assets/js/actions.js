@@ -104,6 +104,21 @@ window.ACT = (function(){
     'scene-layout': d => { S.layout = d.val; toast(`${t('scene_take')} · ${d.val}`); render(); },
     'layout-save': d => { if(window.OA.saveLayout(d.val)){ toast(t('preset_saved')); render(); } },
     'layout-apply': d => { const ok=window.OA.applyLayout(d.val); toast(ok?t('preset_saved'):t('undo_empty')); render(); },
+
+    /* sources (design pack screen) */
+    'src-sel': d => { S.srcSel = d.id; render(); },
+    'src-test': d => { toast(`${t('src_tested')} · ${d.id}`); logIt('ok','log_net'); render(); },
+    'src-retry': d => { const c=S.cams.find(x=>x.id===d.id); if(c){ c.st='live'; toast(`${t('src_retry_ok')} · ${d.id}`); } logIt('ok','log_net'); render(); },
+    'src-add-open': () => { S.srcAdd = true; render(); },
+    'src-add-cancel': () => { S.srcAdd = false; render(); },
+    'src-add-ok': () => {
+      const nEl=document.getElementById('src-name'); const name=((nEl&&nEl.value)||'').trim();
+      if(!name){ if(nEl) nEl.parentElement.classList.add('err'); return; }
+      const id = /^CAM/i.test(name) ? name.toUpperCase() : 'CAM '+name;
+      if(S.cams.some(c=>c.id===id)){ toast(id); return; }
+      S.cams.push({id, name:{ar:id,en:id}, st:'standby', res:'1080p50', iso:false});
+      S.srcAdd=false; S.srcSel=id; toast(`${t('src_added')} · ${id}`); render();
+    },
     fallback: () => {
       const pref = S.fallbackCam ? S.cams.find(x=>x.id===S.fallbackCam && x.st!=='off') : null;
       const c = pref || S.cams.find(x=>x.id!==S.program && x.st!=='off');

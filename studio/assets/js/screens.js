@@ -533,5 +533,82 @@ window.SCR = (function(){
     </div>`;
   }
 
-  return {dash,scenes,director,cams,gfx,match,replay,audio,stream,config,roles,clockTxt,scoreBug};
+
+  /* ---------------- sources (design pack: sx components) ---------------- */
+  const SRC_META = [['SDI','1080p50','50','0.4s'],['SDI','1080p50','50','0.4s'],['SDI','1080p50','50','0.5s'],
+    ['HDMI','1080p25','25','0.9s'],['SDI','1080p50','50','—'],['NDI','1080p50','50','—']];
+
+  function sources(){
+    const cams = S.cams||[];
+    const sel = cams.find(c=>c.id===(S.srcSel||S.preview))||cams[0];
+    const selI = cams.indexOf(sel);
+    const meta = SRC_META[selI]||['SDI','1080p50','50','—'];
+    const stChip = c => c.st==='off'?`<span class="sx-chip warn"><span class="dot"></span>${t('src_state_lost')}</span>`
+      : c.st==='standby'?`<span class="sx-chip"><span class="dot"></span>${t('src_state_standby')}</span>`
+      : `<span class="sx-chip ok"><span class="dot"></span>${t('src_state_ok')}</span>`;
+    const dead = cams.filter(c=>c.st==='off');
+
+    const rows = cams.map((c,i)=>{ const m=SRC_META[i]||['SDI','1080p50','50','—'];
+      return `<tr data-act="src-sel" data-id="${c.id}" class="${c.id===sel.id?'sel':''} ${c.st==='off'?'dead':''}">
+        <td><span class="id">${esc(c.id)}</span></td>
+        <td class="mono">${m[0]}</td>
+        <td>${stChip(c)} ${c.id===S.program&&S.onAir?`<span class="sx-chip live"><span class="dot"></span>${t('scene_on_air')}</span>`:''} ${c.id===S.fallbackCam?`<span class="sx-chip pri"><span class="dot"></span>${t('src_fallback_mark')}</span>`:''}</td>
+        <td class="num">${m[1]}</td>
+        <td class="num">${m[3]}</td>
+        <td><span class="acts">
+          <button type="button" class="sx-btn ghost sm" data-act="src-test" data-id="${c.id}">${t('src_test')}</button>
+          ${c.st==='off'?`<button type="button" class="sx-btn sm" data-act="src-retry" data-id="${c.id}">${t('src_retry')}</button>`:''}
+        </span></td></tr>`; }).join('');
+
+    const log = (S.log||[]).slice(0,40).map(l=>`<div class="li"><span class="t">${esc(l.t)}</span>
+      <span class="sx-chip ${l.k==='warn'?'warn':l.k==='err'?'live':'ok'}"><span class="dot"></span>${l.k==='warn'?'!':l.k==='err'?'×':'✓'}</span>
+      <span>${esc(l.m?nm(l.m):'')}</span></div>`).join('') || `<div class="li"><span>${t('scene_never_saved')}</span></div>`;
+
+    const addForm = S.srcAdd ? `<section class="sx-panel">
+      <div class="ph"><h3>${t('src_new')}</h3><span class="sp"></span>
+        <button type="button" class="sx-btn ghost sm" data-act="src-add-cancel">${t('cancel')}</button></div>
+      <div class="pb"><div class="frm">
+        <div class="fld"><label>${t('name')}</label><input id="src-name" placeholder="CAM 07"></div>
+        <div class="row"><div class="fld"><label>${t('type')}</label><select id="src-kind"><option>SDI</option><option>HDMI</option><option>NDI</option></select></div>
+          <div class="fld"><label>${t('resolution')}</label><select id="src-res"><option>1080p50</option><option>1080p25</option><option>720p50</option></select></div></div>
+        <button type="button" class="sx-btn pri" data-act="src-add-ok">${t('add')}</button>
+      </div></div></section>` : '';
+
+    return `<div class="sx-shell" id="scr-sources">
+      <header class="sx-hd"><div><h1>${t('nav_sources')}</h1><span class="sub">${t('sub_sources')}</span></div>
+        <div class="tools"><span class="sx-chip pri"><span class="dot"></span>${t('src_fallback_ready')}: ${esc(S.fallbackCam||'—')}</span>
+          <button type="button" class="sx-btn pri" data-act="src-add-open">${t('src_add')}</button></div></header>
+      ${dead.length?`<div class="sx-banner"><span class="acts">
+        <button type="button" class="sx-btn air sm" data-act="fallback">${t('fallback_lbl')}<span class="sx-kbd">B</span></button></span>
+        <span class="txt">${dead.map(c=>`<b class="mono">${esc(c.id)}</b>`).join(' · ')} — ${t('src_state_lost')}</span></div>`:''}
+      <main class="src-body">
+        <div class="src-main">
+          <section class="sx-panel grow"><div class="ph"><h3>${t('src_list')}</h3><span class="sp"></span>
+            <span class="sx-chip">${cams.length} ${t('src_count')}</span></div>
+            <div class="pb"><table class="src"><thead><tr><th>${t('sources')}</th><th>${t('type')}</th><th>${t('status')}</th>
+              <th>${t('resolution')}</th><th>${t('src_delay')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>
+          <section class="sx-panel log-panel"><div class="ph"><h3>${t('src_log')}</h3><span class="sp"></span>
+            <span class="sx-chip">${t('src_last40')}</span></div><div class="pb"><div class="log">${log}</div></div></section>
+        </div>
+        <aside class="src-side">
+          <section class="sx-panel"><div class="ph"><h3>${t('src_selected')}</h3></div>
+            <div class="pb"><dl class="dl">
+              <dt>${t('sources')}</dt><dd class="num">${esc(sel.id)}</dd>
+              <dt>${t('name')}</dt><dd>${esc(nm(sel.name))}</dd>
+              <dt>${t('type')}</dt><dd class="num">${meta[0]}</dd>
+              <dt>${t('resolution')}</dt><dd class="num">${meta[1]}</dd>
+              <dt>${t('fps')}</dt><dd class="num">${meta[2]}</dd>
+              <dt>${t('src_delay')}</dt><dd class="num">${meta[3]}</dd>
+              <dt>${t('status')}</dt><dd>${stChip(sel)}</dd></dl>
+              <div class="row" style="gap:6px;margin-top:8px">
+                <button type="button" class="sx-btn pri sm" data-act="cam-air" data-id="${sel.id}">${t('src_take')}</button>
+                <button type="button" class="sx-btn sm" data-act="scene-fallback" data-id="${sel.id}">${t('src_fallback_mark')}</button>
+              </div>
+              <div class="dl-foot">${t('scene_delay')} · ${t('src_pick_hint')}</div></div></section>
+          ${addForm}
+        </aside>
+      </main></div>`;
+  }
+
+  return {dash,scenes,sources,director,cams,gfx,match,replay,audio,stream,config,roles,clockTxt,scoreBug};
 })();

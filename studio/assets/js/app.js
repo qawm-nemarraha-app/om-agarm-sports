@@ -1,6 +1,6 @@
 /* app shell: nav, topbar, routing, clock, events */
 window.OA = (function(){
-  const NAV=[['scenes','nav_scenes','s'],['dash','nav_dash','1'],['director','nav_director','2'],['cams','nav_cams','3'],['gfx','nav_gfx','4'],
+  const NAV=[['scenes','nav_scenes','s'],['sources','nav_sources','o'],['dash','nav_dash','1'],['director','nav_director','2'],['cams','nav_cams','3'],['gfx','nav_gfx','4'],
     ['match','nav_match','5'],['replay','nav_replay','6'],['audio','nav_audio','7'],['stream','nav_stream','8'],
     ['config','nav_config','9'],['roles','nav_roles','0']];
   const {t,nm,esc,btn,chip,st} = U;
@@ -110,7 +110,7 @@ window.OA = (function(){
       chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
       layouts:S.layouts||{}, lang:S.lang, notes:S.notes||'',
       undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false, netDown:!!S.netDown,
-      savedAt:S.savedAt||null, layout:S.layout||'full', fallbackCam:S.fallbackCam||null
+      savedAt:S.savedAt||null, layout:S.layout||'full', fallbackCam:S.fallbackCam||null, srcSel:S.srcSel||null
     };
   }
   let saveT=null;
@@ -125,7 +125,7 @@ window.OA = (function(){
     if(!raw) return;
     let d=null; try{ d=JSON.parse(raw); }catch(e){ return; }
     if(!d) return;
-    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown','savedAt','layout','fallbackCam'].forEach(function(k){
+    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown','savedAt','layout','fallbackCam','srcSel'].forEach(function(k){
       if(d[k]!==undefined && d[k]!==null) S[k]=d[k];
     });
     if(Array.isArray(d.cams)) d.cams.forEach(function(c){
