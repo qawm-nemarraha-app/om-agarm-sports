@@ -1,7 +1,7 @@
 # عقد حقول الستور المشترك — OM AGARM SPORTS
 
 > ملف ثابت مش API. نفس الشكل اللي في `omag-store.js` (المفتاح `omag-store-v1`).
-> التصدير: `data/store-export.json` · تاريخ التوليد: 2026-12-07T15:07:54.472Z
+> التصدير: `data/store-export.json` · تاريخ التوليد: 2026-12-07T15:18:51.194Z
 
 ## المجموعات
 
@@ -139,7 +139,7 @@
 | `round` | number | 6 |
 | `homeTeamId` | string | TM-01 |
 | `awayTeamId` | string | TM-02 |
-| `kickoff` | string | 2026-12-07T19:30:00+02:00 |
+| `kickoff` | string | 2026-12-07T16:00:00+02:00 |
 | `venue` | string | ملعب مركز الزقازيق |
 | `status` | string | live |
 | `homeScore` | number | 2 |
@@ -181,7 +181,7 @@
 | `teamId` | string | TM-01 |
 | `playerId` | string | PL-01 |
 | `note` | string | تسديدة من داخل المنطقة |
-| `at` | string | 2026-12-07T19:53:00+02:00 |
+| `at` | string | 2026-12-07T16:23:00+02:00 |
 | `by` | string | US-03 |
 
 ### `users` (4)
@@ -229,7 +229,7 @@
 | `id` | string | VW-01 |
 | `userId` | string | US-01 |
 | `matchId` | string | MT-01 |
-| `at` | string | 2026-12-07T19:31:00+02:00 |
+| `at` | string | 2026-12-07T16:01:00+02:00 |
 | `minutesWatched` | number | 52 |
 
 ### `news` (2)
@@ -265,7 +265,7 @@
 | `type` | string | match_started |
 | `read` | boolean | false |
 | `link` | string | #/match?id=MT-01 |
-| `at` | string | 2026-12-07T19:30:00+02:00 |
+| `at` | string | 2026-12-07T16:00:00+02:00 |
 
 ### `ads` (3)
 
@@ -347,13 +347,13 @@
 | `position` | number | 1 |
 | `assetId` | string | AS-01 |
 | `sponsorId` | string | SP-041 |
-| `enteredAt` | string | 2026-12-07T19:28:10+02:00 |
-| `exitedAt` | string | 2026-12-07T19:28:40+02:00 |
+| `enteredAt` | string | 2026-12-07T15:58:10+02:00 |
+| `exitedAt` | string | 2026-12-07T15:58:40+02:00 |
 | `duration` | number | 30 |
 | `operator` | string | US-03 |
 | `verified` | boolean | true |
 | `verifiedBy` | string | US-02 |
-| `verifiedAt` | string | 2026-12-07T19:29:05+02:00 |
+| `verifiedAt` | string | 2026-12-07T15:59:05+02:00 |
 | `closedReason` | string | completed |
 
 ### `auditLog` (1)
@@ -361,20 +361,11 @@
 | الحقل | النوع | مثال |
 |---|---|---|
 | `id` | string | AU-01 |
-| `at` | string | 2026-12-07T19:28:10+02:00 |
+| `at` | string | 2026-12-07T15:58:10+02:00 |
 | `actor` | string | US-03 |
 | `action` | string | asRun.upsert |
 | `target` | string | AR-01 |
 | `note` | string | إدخال بانر نايل تيليكوم |
-
-
-## حقل `en` — الاسم الإنجليزي
-
-`leagues.en` · `groups.en` · `teams.en`: نص إنجليزي مكتوب بالإيد (نقل صوتي للأسماء المصرية، مش ترجمة آلية). تطبيق المشاهدين بيقراه في الوضع الإنجليزي.
-
-- `teams.name` عربي للعرض، `teams.en` إنجليزي للعرض، والاتنين لنفس السجل بنفس `id`.
-- مفيش أي اسم فريق مكتوب بالإيد في الشاشات: أي شاشة بتعرض فريق بتقرا من `teams` (بالـ`id`) وبتختار `name` أو `en` حسب اللغة.
-- لو اتضاف فريق جديد، لازم يتضاف معاه `en` في `omag-store.js` الأول.
 
 ## العلاقات
 

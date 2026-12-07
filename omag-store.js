@@ -77,7 +77,7 @@
        matches.streamStatus (off|on_air|paused|ended) move independently:
        starting a match is not starting the stream. */
     matches: [
-      { id: 'MT-01', leagueId: 'LG-01', seasonId: 'SN-01', stageId: 'ST-01', round: 6, homeTeamId: 'TM-01', awayTeamId: 'TM-02', kickoff: '2026-12-07T19:30:00+02:00', venue: 'ملعب مركز الزقازيق', status: 'live', homeScore: 2, awayScore: 1, minute: 67, half: 2, streamStatus: 'on_air', viewerCount: 1284, events: [] },
+      { id: 'MT-01', leagueId: 'LG-01', seasonId: 'SN-01', stageId: 'ST-01', round: 6, homeTeamId: 'TM-01', awayTeamId: 'TM-02', kickoff: '2026-12-07T16:00:00+02:00', venue: 'ملعب مركز الزقازيق', status: 'live', homeScore: 2, awayScore: 1, minute: 67, half: 2, streamStatus: 'on_air', viewerCount: 1284, events: [] },
       { id: 'MT-02', leagueId: 'LG-01', seasonId: 'SN-01', stageId: 'ST-01', round: 6, homeTeamId: 'TM-03', awayTeamId: 'TM-04', kickoff: '2026-12-07T21:00:00+02:00', venue: 'ملعب منيا القمح', status: 'scheduled', homeScore: 0, awayScore: 0, minute: 0, half: 0, streamStatus: 'off', viewerCount: 0, events: [] },
       { id: 'MT-03', leagueId: 'LG-02', seasonId: 'SN-02', stageId: 'ST-01', round: 4, homeTeamId: 'TM-05', awayTeamId: 'TM-06', kickoff: '2026-12-06T18:00:00+02:00', venue: 'ملعب ههيا', status: 'finished', homeScore: 1, awayScore: 1, minute: 90, half: 2, streamStatus: 'off', viewerCount: 0, events: [] }
     ],
@@ -90,11 +90,11 @@
     ],
 
     events: [
-      { id: 'EV-01', matchId: 'MT-01', kind: 'goal', minute: 23, half: 1, teamId: 'TM-01', playerId: 'PL-01', note: 'تسديدة من داخل المنطقة', at: '2026-12-07T19:53:00+02:00', by: 'US-03' },
-      { id: 'EV-02', matchId: 'MT-01', kind: 'goal', minute: 41, half: 1, teamId: 'TM-02', playerId: 'PL-04', note: 'ركلة جزاء', at: '2026-12-07T20:11:00+02:00', by: 'US-03' },
-      { id: 'EV-03', matchId: 'MT-01', kind: 'yellow', minute: 55, half: 2, teamId: 'TM-02', playerId: 'PL-05', note: 'إنذار', at: '2026-12-07T20:25:00+02:00', by: 'US-03' },
-      { id: 'EV-04', matchId: 'MT-01', kind: 'goal', minute: 62, half: 2, teamId: 'TM-01', playerId: 'PL-02', note: 'رأسية من ركلة ركنية', at: '2026-12-07T20:32:00+02:00', by: 'US-03' },
-      { id: 'EV-05', matchId: 'MT-01', kind: 'correction', minute: 62, half: 2, teamId: 'TM-01', playerId: 'PL-02', note: 'تصحيح: الهدف لصالح كفر الحاج علي', at: '2026-12-07T20:34:00+02:00', by: 'US-01' }
+      { id: 'EV-01', matchId: 'MT-01', kind: 'goal', minute: 23, half: 1, teamId: 'TM-01', playerId: 'PL-01', note: 'تسديدة من داخل المنطقة', at: '2026-12-07T16:23:00+02:00', by: 'US-03' },
+      { id: 'EV-02', matchId: 'MT-01', kind: 'goal', minute: 41, half: 1, teamId: 'TM-02', playerId: 'PL-04', note: 'ركلة جزاء', at: '2026-12-07T16:41:00+02:00', by: 'US-03' },
+      { id: 'EV-03', matchId: 'MT-01', kind: 'yellow', minute: 55, half: 2, teamId: 'TM-02', playerId: 'PL-05', note: 'إنذار', at: '2026-12-07T17:10:00+02:00', by: 'US-03' },
+      { id: 'EV-04', matchId: 'MT-01', kind: 'goal', minute: 62, half: 2, teamId: 'TM-01', playerId: 'PL-02', note: 'رأسية من ركلة ركنية', at: '2026-12-07T17:17:00+02:00', by: 'US-03' },
+      { id: 'EV-05', matchId: 'MT-01', kind: 'correction', minute: 62, half: 2, teamId: 'TM-01', playerId: 'PL-02', note: 'تصحيح: الهدف لصالح كفر الحاج علي', at: '2026-12-07T17:18:00+02:00', by: 'US-01' }
     ],
 
     users: [
@@ -124,7 +124,7 @@
     ],
 
     views: [
-      { id: 'VW-01', userId: 'US-01', matchId: 'MT-01', at: '2026-12-07T19:31:00+02:00', minutesWatched: 52 },
+      { id: 'VW-01', userId: 'US-01', matchId: 'MT-01', at: '2026-12-07T16:01:00+02:00', minutesWatched: 52 },
       { id: 'VW-02', userId: 'US-03', matchId: 'MT-03', at: '2026-12-06T18:02:00+02:00', minutesWatched: 88 }
     ],
 
@@ -139,7 +139,7 @@
     ],
 
     notifications: [
-      { id: 'NT-01', userId: 'US-01', type: 'match_started', read: false, link: '#/match?id=MT-01', at: '2026-12-07T19:30:00+02:00' },
+      { id: 'NT-01', userId: 'US-01', type: 'match_started', read: false, link: '#/match?id=MT-01', at: '2026-12-07T16:00:00+02:00' },
       { id: 'NT-02', userId: 'US-01', type: 'contract_expiring', read: false, link: '#/contract?id=CT-02', at: '2026-12-07T09:00:00+02:00' }
     ],
 
@@ -182,12 +182,12 @@
     ],
 
     asRun: [
-      { id: 'AR-01', matchId: 'MT-01', position: 1, assetId: 'AS-01', sponsorId: 'SP-041', enteredAt: '2026-12-07T19:28:10+02:00', exitedAt: '2026-12-07T19:28:40+02:00', duration: 30, operator: 'US-03', verified: true, verifiedBy: 'US-02', verifiedAt: '2026-12-07T19:29:05+02:00', closedReason: 'completed' },
-      { id: 'AR-02', matchId: 'MT-01', position: 2, assetId: 'AS-02', sponsorId: 'SP-042', enteredAt: '2026-12-07T19:45:00+02:00', exitedAt: '2026-12-07T19:45:15+02:00', duration: 15, operator: 'US-03', verified: false, verifiedBy: null, verifiedAt: null, closedReason: 'pending' }
+      { id: 'AR-01', matchId: 'MT-01', position: 1, assetId: 'AS-01', sponsorId: 'SP-041', enteredAt: '2026-12-07T15:58:10+02:00', exitedAt: '2026-12-07T15:58:40+02:00', duration: 30, operator: 'US-03', verified: true, verifiedBy: 'US-02', verifiedAt: '2026-12-07T15:59:05+02:00', closedReason: 'completed' },
+      { id: 'AR-02', matchId: 'MT-01', position: 2, assetId: 'AS-02', sponsorId: 'SP-042', enteredAt: '2026-12-07T16:15:00+02:00', exitedAt: '2026-12-07T16:15:15+02:00', duration: 15, operator: 'US-03', verified: false, verifiedBy: null, verifiedAt: null, closedReason: 'pending' }
     ],
 
     auditLog: [
-      { id: 'AU-01', at: '2026-12-07T19:28:10+02:00', actor: 'US-03', action: 'asRun.upsert', target: 'AR-01', note: 'إدخال بانر نايل تيليكوم' }
+      { id: 'AU-01', at: '2026-12-07T15:58:10+02:00', actor: 'US-03', action: 'asRun.upsert', target: 'AR-01', note: 'إدخال بانر نايل تيليكوم' }
     ]
   };
 
