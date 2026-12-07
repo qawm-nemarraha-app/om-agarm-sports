@@ -183,7 +183,12 @@ window.OA = (function(){
     if(e.key==='F5'){ e.preventDefault(); ACT.take({val:'swap'}); return; }
     if((e.ctrlKey||e.metaKey) && (e.key==='z'||e.key==='Z')){ e.preventDefault(); ACT.undo(); persist(); return; }
     if(e.key==='b'||e.key==='B'){ e.preventDefault(); ACT.fallback(); return; }
-    if(S.screen==='cams' && /^[1-6]$/.test(e.key)){ e.preventDefault(); ACT.cam({id:S.cams[+e.key-1].id}); persist(); return; }
+    if(S.screen==='cams' && /^[1-6]$/.test(e.key)){
+      const cam = S.cams[+e.key-1]; if(!cam) return;
+      e.preventDefault();
+      if(e.shiftKey){ ACT['cam-air']({id:cam.id}); return; }
+      S.preview = cam.id; U.toast(`${t('preview')} → ${cam.id}`); render(); persist(); return;
+    }
     if(e.shiftKey && /^[1-3]$/.test(e.key)){ e.preventDefault(); const ok=window.OA.applyLayout('L'+e.key); U.toast(ok?t('preset_saved'):t('preset_saved')); persist(); return; }
     const idx = NAV.findIndex(n=>n[2]===e.key);
     if(idx>-1){ go(NAV[idx][0]); }
