@@ -304,7 +304,10 @@ table.src tr{cursor:pointer}
 .view > .sx-shell .src-side .sx-panel{overflow:visible;height:auto}
 .view > .sx-shell .src-side .pb{overflow:visible}
 @media (max-width:1400px){
-  .view > .sx-shell .src-body{grid-template-columns:minmax(0,1fr) 290px}
-  .view > .sx-shell table.src th,.view > .sx-shell table.src td{padding-inline:6px;font-size:11.5px}
-  .view > .sx-shell table.src .sx-kbd{display:none}
+  .view > .sx-shell .src-body{grid-template-columns:minmax(0,1fr) 270px}
+  .view > .sx-shell table.src th,.view > .sx-shell table.src td{padding-inline:5px;font-size:10.5px}
+  .view > .sx-shell table.src .tiny{display:none}          /* second line in a cell */
+  .view > .sx-shell table.src .sx-chip{padding:1px 5px;font-size:9.5px}
+  .view > .sx-shell table.src .acts .btn{padding:2px 5px;font-size:9.5px}
+  .view > .sx-shell table.src th{letter-spacing:0}
 }
