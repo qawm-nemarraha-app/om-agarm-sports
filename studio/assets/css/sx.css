@@ -240,3 +240,8 @@ table.src tr{cursor:pointer}
 .view > .sx-shell .sx-lays{align-items:stretch}
 .view > .sx-shell .lay{height:100%}
 .view > .sx-shell .lay .dia{min-height:52px}
+
+/* the scenes body must grow with its cards instead of squeezing them into a fixed row */
+.view > .sx-shell .sx-body{grid-template-rows:auto auto;min-height:0}
+.view > .sx-shell .sx-grid{grid-auto-rows:minmax(210px,auto);align-items:stretch;overflow:visible}
+.view > .sx-shell .scene{min-height:210px;overflow:visible}
