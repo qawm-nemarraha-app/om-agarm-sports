@@ -245,3 +245,11 @@ table.src tr{cursor:pointer}
 .view > .sx-shell .sx-body{grid-template-rows:auto auto;min-height:0}
 .view > .sx-shell .sx-grid{grid-auto-rows:minmax(210px,auto);align-items:stretch;overflow:visible}
 .view > .sx-shell .scene{min-height:210px;overflow:visible}
+
+/* inside the studio the screens flow with the page instead of locking to 100vh */
+.view > .sx-shell{display:block;height:auto;max-height:none;overflow:visible}
+.view > .sx-shell .sx-body{display:block}
+.view > .sx-shell .sx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--sp-2);overflow:visible}
+.view > .sx-shell .sx-lays{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-2);margin-top:var(--sp-2)}
+.view > .sx-shell .scene,.view > .sx-shell .lay{min-height:0;overflow:visible}
+.view > .sx-shell .scene .thumb{min-height:110px}
