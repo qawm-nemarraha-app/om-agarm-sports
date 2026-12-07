@@ -200,12 +200,6 @@
   --live-a16:color-mix(in srgb, var(--live) 16%, transparent);
   --live-a35:color-mix(in srgb, var(--live) 35%, transparent);
   --live-a40:color-mix(in srgb, var(--live) 40%, transparent);
-  --n-01:color-mix(in srgb, var(--ink) 8%, transparent);
-  --n-02:color-mix(in srgb, var(--ink) 24%, transparent);
-  --n-03:color-mix(in srgb, var(--ink) 55%, transparent);
-  --n-04:color-mix(in srgb, var(--ink) 72%, transparent);
-  --n-05:color-mix(in srgb, var(--ink) 90%, transparent);
-  --n-06:var(--ink);
   --n-07:var(--bg);
   --n-08:color-mix(in srgb, var(--bg) 88%, var(--surface));
   --n-09:color-mix(in srgb, var(--bg) 76%, var(--surface));
@@ -214,21 +208,12 @@
   --n-12:var(--ink-3);
   --n-13:color-mix(in srgb, var(--ink) 62%, var(--bg));
   --n-14:color-mix(in srgb, var(--ink) 78%, var(--bg));
-  --n-15:var(--surface);
   --s1-a60:color-mix(in srgb, var(--surface) 60%, transparent);
   --s1-a72:color-mix(in srgb, var(--surface) 72%, transparent);
   --s1-a80:color-mix(in srgb, var(--surface) 80%, transparent);
   --s1-a85:color-mix(in srgb, var(--surface) 85%, transparent);
   --s2-a60:color-mix(in srgb, var(--surface-2) 60%, transparent);
   --s2-a70:color-mix(in srgb, var(--surface-2) 70%, transparent);
-  --shade-01:color-mix(in srgb, var(--ink) 2%, transparent);
-  --shade-02:color-mix(in srgb, var(--ink) 8%, transparent);
-  --shade-03:color-mix(in srgb, var(--ink) 10%, transparent);
-  --shade-04:color-mix(in srgb, var(--ink) 60%, transparent);
-  --shade-05:color-mix(in srgb, var(--ink) 62%, transparent);
-  --shade-06:color-mix(in srgb, var(--ink) 70%, transparent);
-  --shade-07:color-mix(in srgb, var(--ink) 80%, transparent);
-  --shade-08:color-mix(in srgb, var(--ink) 95%, transparent);
   --warn-a10:color-mix(in srgb, var(--warn) 10%, transparent);
   --warn-a35:color-mix(in srgb, var(--warn) 35%, transparent);
 }
@@ -244,4 +229,17 @@
   --acc-07:color-mix(in srgb, var(--primary) 21%, var(--bg));
   --acc-08:color-mix(in srgb, var(--primary) 24%, var(--bg));
   --acc-09:color-mix(in srgb, var(--primary) 27%, var(--bg));
+}
+
+/* ---- scrims and fixed neutrals: these sit over video, so they are the same
+   in both themes. Values live here and nowhere else. ---- */
+:root{
+  --n-01:rgba(0,0,0,.12); --n-02:rgba(0,0,0,.35); --n-03:rgba(0,0,0,.55);
+  --n-04:rgba(0,0,0,.72); --n-05:rgba(0,0,0,.90); --n-06:#000; --n-15:#fff;
+  --scrim-a5:rgba(0,0,0,.5); --scrim-a6:rgba(0,0,0,.6); --scrim-a72:rgba(0,0,0,.72);
+  --scrim-a92:rgba(0,0,0,.92); --scrim-a6x:rgba(0,0,0,.66);
+  --scrim-a66:rgba(0,0,0,.66);
+  --shade-01:rgba(0,0,0,.02); --shade-02:rgba(0,0,0,.08); --shade-03:rgba(0,0,0,.10);
+  --shade-04:rgba(0,0,0,.60); --shade-05:rgba(0,0,0,.62); --shade-06:rgba(0,0,0,.70);
+  --shade-07:rgba(0,0,0,.80); --shade-08:rgba(0,0,0,.95);
 }

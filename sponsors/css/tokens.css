@@ -219,12 +219,6 @@
   --live-a50:color-mix(in srgb, var(--live) 50%, transparent);
   --live-a60:color-mix(in srgb, var(--live) 60%, transparent);
   --live-a70:color-mix(in srgb, var(--live) 70%, transparent);
-  --n-01:color-mix(in srgb, var(--ink) 8%, transparent);
-  --n-02:color-mix(in srgb, var(--ink) 24%, transparent);
-  --n-03:color-mix(in srgb, var(--ink) 55%, transparent);
-  --n-04:color-mix(in srgb, var(--ink) 72%, transparent);
-  --n-05:color-mix(in srgb, var(--ink) 90%, transparent);
-  --n-06:var(--ink);
   --n-07:var(--bg);
   --n-08:color-mix(in srgb, var(--bg) 88%, var(--surface));
   --n-09:color-mix(in srgb, var(--bg) 76%, var(--surface));
@@ -234,10 +228,6 @@
   --n-13:color-mix(in srgb, var(--ink) 62%, var(--bg));
   --n-14:color-mix(in srgb, var(--ink) 78%, var(--bg));
   --s1-a40:color-mix(in srgb, var(--surface) 40%, transparent);
-  --shade-01:color-mix(in srgb, var(--ink) 2%, transparent);
-  --shade-02:color-mix(in srgb, var(--ink) 8%, transparent);
-  --shade-03:color-mix(in srgb, var(--ink) 10%, transparent);
-  --shade-04:color-mix(in srgb, var(--ink) 60%, transparent);
   --silver-a07:color-mix(in srgb, var(--primary) 7%, transparent);
   --silver-a26:color-mix(in srgb, var(--primary) 26%, transparent);
   --warn-a07:color-mix(in srgb, var(--warn) 7%, transparent);
@@ -267,4 +257,27 @@
   --live-03:color-mix(in srgb, var(--live) 60%, var(--surface));
   --live-04:color-mix(in srgb, var(--live) 80%, var(--surface));
   --warn-01:color-mix(in srgb, var(--warn) 20%, var(--surface));
+}
+
+/* ---- scrims and fixed neutrals: these sit over video, so they are the same
+   in both themes. Values live here and nowhere else. ---- */
+:root{
+  --n-01:rgba(0,0,0,.12); --n-02:rgba(0,0,0,.35); --n-03:rgba(0,0,0,.55);
+  --n-04:rgba(0,0,0,.72); --n-05:rgba(0,0,0,.90); --n-06:#000; --n-15:#fff;
+  --scrim-a5:rgba(0,0,0,.5); --scrim-a6:rgba(0,0,0,.6); --scrim-a72:rgba(0,0,0,.72);
+  --scrim-a92:rgba(0,0,0,.92); --scrim-a6x:rgba(0,0,0,.66);
+  --scrim-a66:rgba(0,0,0,.66);
+  --shade-01:rgba(0,0,0,.02); --shade-02:rgba(0,0,0,.08); --shade-03:rgba(0,0,0,.10);
+  --shade-04:rgba(0,0,0,.60); --shade-05:rgba(0,0,0,.62); --shade-06:rgba(0,0,0,.70);
+  --shade-07:rgba(0,0,0,.80); --shade-08:rgba(0,0,0,.95);
+}
+
+/* ---- chart categories (independent set: retune without touching the identity) ---- */
+:root{
+  --cat-1:var(--primary);
+  --cat-2:var(--ok);
+  --cat-3:var(--warn);
+  --cat-4:color-mix(in srgb, var(--primary) 55%, var(--surface));
+  --cat-5:var(--ink-2);
+  --cat-6:var(--ink-3);
 }

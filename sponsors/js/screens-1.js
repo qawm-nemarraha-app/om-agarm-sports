@@ -67,9 +67,9 @@ OMAG.screens = OMAG.screens || {};
         + '</div>';
 
       var cats = [
-        { l: T('اتصالات', 'Telecom'), v: 2, c: '#C8FF3D' }, { l: T('سيارات', 'Automotive'), v: 1, c: '#9FE8E0' },
-        { l: T('مشروبات وأغذية', 'Food & beverage'), v: 2, c: '#E7C56B' }, { l: T('طيران', 'Aviation'), v: 1, c: '#8FB6FF' },
-        { l: T('مال وبنوك', 'Finance'), v: 2, c: '#D08E5C' }, { l: T('أخرى', 'Other'), v: 4, c: '#5C6450' }
+        { l: T('اتصالات', 'Telecom'), v: 2, c: 'var(--cat-1)' }, { l: T('سيارات', 'Automotive'), v: 1, c: 'var(--cat-2)' },
+        { l: T('مشروبات وأغذية', 'Food & beverage'), v: 2, c: 'var(--cat-3)' }, { l: T('طيران', 'Aviation'), v: 1, c: 'var(--cat-4)' },
+        { l: T('مال وبنوك', 'Finance'), v: 2, c: 'var(--cat-5)' }, { l: T('أخرى', 'Other'), v: 4, c: 'var(--cat-6)' }
       ];
       var col2 = '<div class="dash-col">'
         + OMAG.card({ title: T('توزيع فئات الرعاة', 'Sponsor categories'), sub: T('12 راعي', '12 sponsors'),

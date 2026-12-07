@@ -159,9 +159,9 @@ window.OMAG = window.OMAG || {};
     sub: { ar: '«ظهور مسجّل» و«انطباعات متحققة» رقمين مختلفين — وممنوع يتدمجوا.', en: '"Recorded exposure" and "verified impressions" are different numbers — never merged.' },
     render: function () {
       var dist = [{ l: T('شريط البث', 'Lower bar'), v: 42 }, { l: T('لوحة LED', 'LED boards'), v: 31 }, { l: T('التطبيق', 'In-app'), v: 18 }, { l: T('استوديو', 'Studio'), v: 9 }];
-      var spark = '<svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8FF3D" stop-opacity=".35"/><stop offset="1" stop-color="#C8FF3D" stop-opacity="0"/></linearGradient></defs>'
+      var spark = '<svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--primary)" stop-opacity=".35"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>'
         + '<path d="M0 50 L30 44 L60 46 L90 34 L120 38 L150 26 L180 30 L210 20 L240 24 L270 14 L300 18 L300 64 L0 64 Z" fill="url(#g1)"/>'
-        + '<path d="M0 50 L30 44 L60 46 L90 34 L120 38 L150 26 L180 30 L210 20 L240 24 L270 14 L300 18" fill="none" stroke="#C8FF3D" stroke-width="1.6"/></svg>';
+        + '<path d="M0 50 L30 44 L60 46 L90 34 L120 38 L150 26 L180 30 L210 20 L240 24 L270 14 L300 18" fill="none" stroke="var(--primary)" stroke-width="1.6"/></svg>';
       return '<div class="page-hd"><div><h2>' + T('تحليلات الرعاة', 'Sponsor analytics') + '</h2><p>' + T('نايل تيليكوم · موسم 2026/27 · حتى 07 ديسمبر 2026', 'Nile Telecom · season 2026/27 · to 07 Dec 2026') + '</p></div>'
         + '<div class="row gap8"><select class="select-box"><option>' + T('نايل تيليكوم', 'Nile Telecom') + '</option><option>' + T('أوريكس موتورز', 'Oryx Motors') + '</option></select>'
         + OMAG.btn(T('تصدير', 'Export'), { v: 'ghost', icon: 'down', onclick: "OMAG.toast(OMAG.T('التصدير محاكاة','Export is simulated'),'warn')" }) + '</div></div>'
@@ -218,7 +218,7 @@ window.OMAG = window.OMAG || {};
           + '<div class="mp-b"></div><div class="mp-b w70"></div><div class="mp-b w45"></div>'
           + '<div class="mp-chart"><i style="height:40%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:78%"></i><i style="height:56%"></i><i style="height:90%"></i><i style="height:66%"></i></div>'
           + '<div class="mp-b"></div><div class="mp-b w70"></div>'
-          + '<div style="margin-top:auto;font-size:7px;color:#5C6450">' + T('بيانات عينة — مش أرقام إنتاج', 'Sample data — not production figures') + '</div></div>' })
+          + '<div style="margin-top:auto;font-size:7px;color:var(--ink-3)">' + T('بيانات عينة — مش أرقام إنتاج', 'Sample data — not production figures') + '</div></div>' })
         + OMAG.card({ title: T('تقارير مولّدة', 'Generated reports'), body: '<div class="list">'
           + [['تقرير نوفمبر 2026 — نايل تيليكوم', 'PDF · 1.2 MB'], ['تقرير الربع الرابع 2026 — أوريكس', 'PDF · 1.6 MB'], ['تقرير الموسم 2025/26 — دلتا', 'PDF · 2.1 MB']].map(function (r) {
             return '<div class="report-row"><span class="report-doc">' + OMAG.I('doc') + '</span><div class="grow"><b style="font-weight:600">' + r[0] + '</b><div class="note">' + r[1] + '</div></div>'

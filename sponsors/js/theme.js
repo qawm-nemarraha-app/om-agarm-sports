@@ -55,7 +55,7 @@
       'font-size:16px', 'line-height:1',
       'background:var(--surface)', 'color:var(--ink)',
       'border:1px solid var(--line-strong)',
-      'box-shadow:0 1px 3px rgba(0,0,0,.12)',
+      'box-shadow:0 1px 3px var(--shade-02)',
       'transition:background 120ms ease,color 120ms ease'
     ].join(';');
     btn.setAttribute('style', css);
