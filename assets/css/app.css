@@ -1,6 +1,6 @@
 /* Shell + responsive layout for the OM AGARM interactive prototype */
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;background:var(--n-07);font-family:var(--ff);color:var(--tx)}
+html,body{height:100%;background:var(--n-07);font-family:var(--font-ar);color:var(--tx)}
 .shell{display:flex;height:100vh;overflow:hidden}
 
 /* ---- rail ---- */
@@ -8,19 +8,19 @@ html,body{height:100%;background:var(--n-07);font-family:var(--ff);color:var(--t
   display:flex;flex-direction:column;overflow:hidden}
 .rail .brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px}
 .rail .brand .mk{width:30px;height:30px;border-radius:9px;background:var(--acc);display:flex;
-  align-items:center;justify-content:center;color:var(--bg);font-family:var(--ff-num);font-weight:700;font-size:14px}
-.rail .brand .t{font-family:var(--ff-lat);font-size:11px;letter-spacing:.18em;font-weight:600}
+  align-items:center;justify-content:center;color:var(--bg);font-family:var(--font-num);font-weight:700;font-size:14px}
+.rail .brand .t{font-family:var(--font-lat);font-size:11px;letter-spacing:.18em;font-weight:600}
 .rail .brand .s{font-size:9.5px;color:var(--tx2);margin-top:2px}
 .prod{display:flex;gap:6px;padding:0 14px 12px}
 .prod button{flex:1;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--acc-02);
-  color:var(--tx2);font-family:var(--ff);font-size:11px;font-weight:600;cursor:pointer}
+  color:var(--tx2);font-family:var(--font-ar);font-size:11px;font-weight:600;cursor:pointer}
 .prod button.on{background:var(--acc-a12);border-color:var(--acc-a45);color:var(--tx)}
 .navlist{flex:1;overflow-y:auto;padding:0 10px 14px}
 .navlist button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border-radius:8px;
-  background:transparent;border:0;color:var(--c-13);font-family:var(--ff);font-size:11.5px;text-align:start;cursor:pointer}
+  background:transparent;border:0;color:var(--c-13);font-family:var(--font-ar);font-size:11.5px;text-align:start;cursor:pointer}
 .navlist button:hover{background:var(--acc-03);color:var(--tx)}
 .navlist button.on{background:var(--acc-a10);color:var(--tx);box-shadow:inset 2px 0 0 var(--acc)}
-.navlist button .n{font-family:var(--ff-num);font-size:10px;color:var(--n-12);margin-inline-start:auto}
+.navlist button .n{font-family:var(--font-num);font-size:10px;color:var(--n-12);margin-inline-start:auto}
 
 /* ---- stage ---- */
 .stage{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -31,11 +31,11 @@ html,body{height:100%;background:var(--n-07);font-family:var(--ff);color:var(--t
 .stagebar .sp{flex:1}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{height:28px;padding:0 11px;background:var(--acc-02);border:0;border-inline-end:1px solid var(--line);
-  color:var(--tx2);font-family:var(--ff);font-size:10.5px;cursor:pointer}
+  color:var(--tx2);font-family:var(--font-ar);font-size:10.5px;cursor:pointer}
 .seg button:last-child{border-inline-end:0}
 .seg button.on{background:var(--acc-a14);color:var(--tx)}
 .lbtn{height:28px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--acc-02);
-  color:var(--tx);font-family:var(--ff);font-size:10.5px;font-weight:600;cursor:pointer;
+  color:var(--tx);font-family:var(--font-ar);font-size:10.5px;font-weight:600;cursor:pointer;
   display:flex;align-items:center;gap:6px}
 .canvas{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:20px}
 

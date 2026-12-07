@@ -18,6 +18,7 @@
   --s2:#1B232E;     /* surface 2 — inputs, table head, hover */
   --s3:#222C38;     /* surface 3 — menus, modals, selected row */
   --line:#232C38;   /* hairline on --bg / --s1 only. On s2/s3 use --line-strong */
+  --acc-2:color-mix(in srgb, var(--acc) 88%, #000); /* the pressed/darker accent step */
   --live:#FF4D4D;   /* live / cancelled / destructive. 5.88 on --bg */
   --warn:#FFB627;   /* same amber as --acc; warning vs action is icon+label, never a second orange */
 
