@@ -1,104 +1,156 @@
 /* ============================================================
-   OM AGARM SPORTS — design tokens (identity v3 "two moods")
-   The identity is two themes with one set of names. Nothing below the
-   theme blocks knows which mood is on: --bg, --surface, --ink, --primary
-   and --live resolve per theme, and every other colour is derived from
-   them with color-mix, so a theme switch repaints the whole page.
-   Values are the identity guide's, verbatim. Only structural neutrals
-   (borders, muted text, hover surfaces) are mixed, never invented.
+   OM AGARM SPORTS — design tokens
+   v2.0 · «مزاجين / Two moods» — chosen direction (3 of 3)
+   ------------------------------------------------------------
+   Two themes, one identity, one set of names:
+     light  → viewers + admin dashboard   (default)
+     dark   → studio control room only
+   The five locked colours are the ones the client approved.
+   Everything else is derived from them (mix of --ink into
+   --bg / --surface, or of --primary into --ink) — no new hues.
+   Contrast figures are WCAG 2.1, measured, not estimated.
    ============================================================ */
 
-/* ---- light: viewer + admin (default) ---- */
+/* ---------- theme-independent: type, scale, structure ---------- */
+:root {
+  /* families. Readex Pro covers Arabic and Latin in one family. */
+  --font-ar:  "Readex Pro", "Segoe UI", system-ui, sans-serif;
+  --font-lat: "Readex Pro", "Helvetica Neue", Arial, sans-serif;
+  --font-num: "Roboto Condensed", "Readex Pro", sans-serif;
+
+  --fw-ar-regular: 400;  --fw-ar-medium: 600;  --fw-ar-bold: 700;
+  --fw-lat-regular: 400; --fw-lat-bold: 700;
+  --fw-num-regular: 400; --fw-num-bold: 700;
+
+  /* scale (px) — unchanged from v1 so no screen re-flows */
+  --fs-display: 56px;  --lh-display: 60px;  --fw-display: 700;
+  --fs-h1:      38px;  --lh-h1:      44px;  --fw-h1:      700;
+  --fs-h2:      28px;  --lh-h2:      34px;  --fw-h2:      700;
+  --fs-h3:      22px;  --lh-h3:      28px;  --fw-h3:      700;
+  --fs-h4:      18px;  --lh-h4:      26px;  --fw-h4:      600;
+  --fs-body-l:  16px;  --lh-body-l:  28px;  --fw-body-l:  400;
+  --fs-body:    14px;  --lh-body:    24px;  --fw-body:    400;
+  --fs-body-s:  13px;  --lh-body-s:  22px;  --fw-body-s:  400;
+  --fs-label:   11px;  --lh-label:   16px;  --fw-label:   600;
+  --fs-caption: 12px;  --lh-caption: 18px;  --fw-caption: 400;
+  --fs-num-xl:  48px;  --lh-num-xl:  48px;
+  --fs-num-m:   18px;  --lh-num-m:   20px;
+
+  --ls-display: -.01em;
+  --ls-h1:      -.005em;
+  --ls-label:   .16em;   /* Latin + numeric labels, upper case */
+
+  /* structure */
+  --r-sm: 6px;   /* buttons, fields, chips, badges */
+  --r-md: 8px;   /* cards, panels, screens. Nothing larger. */
+  --bw:   1px;   /* every border. Shadows are not part of the system. */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+  --t-fast: 120ms;  --t-base: 180ms;  --t-slow: 240ms;
+  --ease: cubic-bezier(.2, .6, .2, 1);
+}
+
+/* ---------- colour: light — viewers + admin (default) ---------- */
 :root,
-[data-theme="light"]{
-  color-scheme: light;
-  --bg:#FAF9F6;
-  --surface:#FFFFFF;
-  --ink:#14181F;
-  --primary:#2B3AC7;
-  --live:#C6312B;
+[data-theme="light"] {
+  --bg: #FAF9F6;                              /* page background */
+  --surface: #FFFFFF;                         /* cards, panels, bars */
+  --surface-2: #F6F6F6;                       /* nested surface: inputs, table head, hover */
+  --ink: #14181F;                             /* text and icons (primary) */
+  --ink-2: #505257;                           /* secondary text: body copy, table cells */
+  --ink-3: #707275;                           /* tertiary text: labels, captions, placeholders */
+  --line: #DADAD8;                            /* hairline borders and dividers (decorative) */
+  --line-strong: #8C8D8F;                     /* borders that must be seen: inputs, focusable edges, row dividers */
+  --primary: #2B3AC7;                         /* primary action, links, selected state */
+  --primary-hover: #2836B3;                   /* primary, hover */
+  --primary-pressed: #25329F;                 /* primary, pressed */
+  --live: #C6312B;                            /* live, error, destructive */
+  --live-hover: #B12E2A;                      /* live, hover */
+  --live-pressed: #9B2B28;                    /* live, pressed */
+  --ok: #14795C;                              /* confirmed, saved, on air */
+  --warn: #A8460F;                            /* warning, needs attention */
+  --on-primary: #FFFFFF;                      /* text and icons on primary */
+  --on-live: #FFFFFF;                         /* text and icons on live */
+  --on-ok: #FFFFFF;                           /* text and icons on ok */
+  --primary-soft: #E6E7F8;                    /* selected row / soft fill */
+  --live-soft: #F8E6E6;                       /* live badge fill */
+  --ok-soft: #E3EFEB;                         /* ok badge fill */
+  --disabled-bg: #EFEFEF;                     /* disabled button fill */
+  --disabled-fg: #A1A3A5;                     /* disabled button text */
+  --focus: #2B3AC7;                           /* focus ring (2px, offset 2px) */
+  --text: var(--ink);                         /* alias — same value as --ink */
 }
 
-/* ---- dark: studio (default there) ---- */
-[data-theme="dark"]{
-  color-scheme: dark;
-  --bg:#0F1318;
-  --surface:#161B21;
-  --ink:#EDF0F4;
-  --primary:#8FA0FF;
-  --live:#FF6B6B;
+/* ---------- colour: dark — studio only ---------- */
+[data-theme="dark"] {
+  --bg: #0F1318;                              /* page background */
+  --surface: #161B21;                         /* cards, panels, bars */
+  --surface-2: #1F2429;                       /* nested surface: inputs, table head, hover */
+  --ink: #EDF0F4;                             /* text and icons (primary) */
+  --ink-2: #B3B7BB;                           /* secondary text: body copy, table cells */
+  --ink-3: #7E8286;                           /* tertiary text: labels, captions, placeholders */
+  --line: #2E3237;                            /* hairline borders and dividers (decorative) */
+  --line-strong: #63676C;                     /* borders that must be seen: inputs, focusable edges, row dividers */
+  --primary: #8FA0FF;                         /* primary action, links, selected state */
+  --primary-hover: #9AAAFE;                   /* primary, hover */
+  --primary-pressed: #A6B3FC;                 /* primary, pressed */
+  --live: #FF6B6B;                            /* live, error, destructive */
+  --live-hover: #FD7B7B;                      /* live, hover */
+  --live-pressed: #FB8B8C;                    /* live, pressed */
+  --ok: #4FC3A1;                              /* confirmed, saved, on air */
+  --warn: #E0913A;                            /* warning, needs attention */
+  --on-primary: #0F1318;                      /* text and icons on primary */
+  --on-live: #0F1318;                         /* text and icons on live */
+  --on-ok: #0F1318;                           /* text and icons on ok */
+  --primary-soft: #252B3C;                    /* selected row / soft fill */
+  --live-soft: #32252A;                       /* live badge fill */
+  --ok-soft: #1D2F30;                         /* ok badge fill */
+  --disabled-bg: #252A30;                     /* disabled button fill */
+  --disabled-fg: #6C7075;                     /* disabled button text */
+  --focus: #8FA0FF;                           /* focus ring (2px, offset 2px) */
+  --text: var(--ink);                         /* alias — same value as --ink */
 }
+/* ============================================================
+   How the themes are meant to be used
+   ------------------------------------------------------------
+   1. Default is light. <html data-theme="light"> on viewers and
+      on the admin dashboard; <html data-theme="dark"> on /studio/.
+   2. [data-theme] also works on any element, so a dark studio
+      panel can sit inside a light admin page and vice versa.
+      Everything below it inherits that theme.
+   3. The viewer's light/dark choice is a preference on top of the
+      default: read it from localStorage on boot, write
+      data-theme on <html>, and keep it across reloads. The studio
+      stays dark regardless — the studio is a room, not a mood.
+   4. Never carry meaning on colour alone: live / ok / warn always
+      ship with a word or an icon (see the 8 button states).
+   5. Numbers render in --font-num with tabular figures:
+        .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+   6. Arabic body text needs line-height 1.6–1.8; --lh-body is the floor.
+   7. --line is decorative. Anything that must be seen (input border,
+      row divider, focusable edge) uses --line-strong.
+   ============================================================ */
 
-/* ---- names every section already uses, resolved per theme ---- */
+/* ---- legacy names from earlier skins, mapped onto the identity ---- */
 :root{
   --acc:var(--primary);
-  --acc-2:color-mix(in srgb, var(--primary) 88%, var(--ink));
+  --acc-2:var(--primary-pressed);
   --tx:var(--ink);
   --s1:var(--surface);
-  --tx2:color-mix(in srgb, var(--ink) 80%, var(--bg));
-  --tx3:color-mix(in srgb, var(--ink) 58%, var(--bg));
-  --s2:color-mix(in srgb, var(--ink) 5%, var(--surface));
+  --tx2:var(--ink-2);
+  --tx3:var(--ink-3);
+  --s2:var(--surface-2);
   --s3:color-mix(in srgb, var(--ink) 9%, var(--surface));
-  --line:color-mix(in srgb, var(--ink) 12%, var(--bg));
-  --line-strong:color-mix(in srgb, var(--ink) 32%, var(--bg));
-  --warn:var(--live);            /* the identity carries one alert colour */
   --danger:var(--live);
-  --ok:var(--primary);           /* no separate success hue in the guide */
   --info:var(--primary);
-  --focus:var(--primary);
-  --on-acc:var(--surface);
-  --on-live:var(--surface);
-  --acc-soft:color-mix(in srgb, var(--primary) 12%, transparent);
-  --live-soft:color-mix(in srgb, var(--live) 12%, transparent);
-  --ok-soft:color-mix(in srgb, var(--primary) 12%, transparent);
-
-  /* chart categories: one hue family, separated by lightness only */
+  --on-acc:var(--on-primary);
+  --acc-soft:var(--primary-soft);
   --cat-1:var(--primary);
-  --cat-2:color-mix(in srgb, var(--primary) 70%, var(--ink));
-  --cat-3:color-mix(in srgb, var(--primary) 45%, var(--surface));
-  --cat-4:color-mix(in srgb, var(--live) 75%, var(--surface));
-  --cat-5:color-mix(in srgb, var(--ink) 55%, var(--surface));
-  --cat-6:color-mix(in srgb, var(--ink) 35%, var(--surface));
-
-  /* ---- type ---- */
-  --font-ar:'Readex Pro','Segoe UI',system-ui,sans-serif;
-  --font-lat:'Readex Pro','Helvetica Neue',Arial,sans-serif;
-  --font-num:'Roboto Condensed','Readex Pro',sans-serif;
-
-  --fw-ar-regular:400; --fw-ar-medium:600; --fw-ar-bold:700; --fw-ar-black:700; --fw-ar-display:700;
-  --fw-lat-regular:400; --fw-lat-medium:400; --fw-lat-bold:700; --fw-lat-black:700;
-  --fw-num-regular:400; --fw-num-medium:400; --fw-num-bold:700;
-
-  --fs-display:56px; --lh-display:60px; --fw-display:700;
-  --fs-h1:38px;      --lh-h1:44px;      --fw-h1:700;
-  --fs-h2:28px;      --lh-h2:34px;      --fw-h2:700;
-  --fs-h3:22px;      --lh-h3:28px;      --fw-h3:600;
-  --fs-h4:18px;      --lh-h4:26px;      --fw-h4:600;
-  --fs-body-l:16px;  --lh-body-l:28px;
-  --fs-body:14px;    --lh-body:24px;    --fw-body:400;
-  --fs-body-s:13px;  --lh-body-s:22px;
-  --fs-label:11px;   --lh-label:16px;   --fw-label:600;
-  --fs-caption:12px; --lh-caption:18px; --fw-caption:400;
-  --fs-num-xl:48px;  --lh-num-xl:48px;
-  --fs-num-m:18px;   --lh-num-m:20px;
-
-  --ls-display:-.02em; --ls-h1:-.01em; --ls-label:.12em; --ls-wordmark:.28em;
-
-  /* ---- structure ---- */
-  --r-sm:6px; --r-md:8px; --r-lg:10px; --r-xs:4px; --bw:1px;
-  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:64px;
-  --t-fast:120ms; --t-base:180ms; --t-slow:240ms; --ease:cubic-bezier(.2,.6,.2,1);
-
-  /* ---- generated from the theme (legacy names kept so nothing breaks) ---- */
-  --acc-01:color-mix(in srgb, var(--primary) 4%, var(--bg));
-  --acc-02:color-mix(in srgb, var(--primary) 5%, var(--bg));
-  --acc-03:color-mix(in srgb, var(--primary) 6%, var(--bg));
-  --acc-04:color-mix(in srgb, var(--primary) 8%, var(--bg));
-  --acc-05:color-mix(in srgb, var(--primary) 12%, var(--bg));
-  --acc-06:color-mix(in srgb, var(--primary) 15%, var(--bg));
-  --acc-07:color-mix(in srgb, var(--primary) 26%, var(--bg));
-  --acc-08:color-mix(in srgb, var(--primary) 28%, var(--bg));
-  --acc-09:color-mix(in srgb, var(--primary) 55%, var(--surface));
+  --cat-2:var(--ok);
+  --cat-3:var(--live);
+  --cat-4:var(--warn);
+  --cat-5:var(--ink-2);
+  --cat-6:var(--ink-3);
   --bg-a00:color-mix(in srgb, var(--bg) 0%, transparent);
   --bg-a06:color-mix(in srgb, var(--bg) 6%, transparent);
   --bg-a07:color-mix(in srgb, var(--bg) 7%, transparent);
@@ -110,19 +162,19 @@
   --bg-a90:color-mix(in srgb, var(--bg) 90%, transparent);
   --bg-a96:color-mix(in srgb, var(--bg) 96%, transparent);
   --bg-a97:color-mix(in srgb, var(--bg) 97%, transparent);
-  --c-01:color-mix(in srgb, var(--surface) 90%, transparent);
-  --c-02:color-mix(in srgb, var(--surface) 94%, transparent);
-  --c-03:var(--bg);
-  --c-04:var(--s2);
-  --c-05:var(--s2);
-  --c-06:var(--s2);
-  --c-07:var(--s2);
-  --c-08:var(--s3);
-  --c-09:var(--s3);
-  --c-10:var(--s3);
-  --c-11:var(--line-strong);
-  --c-12:var(--tx3);
-  --c-13:var(--tx2);
+  --c-01:var(--bg);
+  --c-02:var(--surface-2);
+  --c-03:var(--surface-2);
+  --c-04:var(--surface-2);
+  --c-05:var(--surface-2);
+  --c-06:color-mix(in srgb, var(--ink) 9%, var(--surface));
+  --c-07:color-mix(in srgb, var(--ink) 9%, var(--surface));
+  --c-08:color-mix(in srgb, var(--ink) 9%, var(--surface));
+  --c-09:var(--line-strong);
+  --c-10:var(--ink-3);
+  --c-11:var(--ink-3);
+  --c-12:var(--ink-2);
+  --c-13:var(--ink-2);
   --c-14:var(--ink);
   --tx-a35:color-mix(in srgb, var(--ink) 35%, transparent);
   --acc-a05:color-mix(in srgb, var(--primary) 5%, transparent);
@@ -143,7 +195,7 @@
   --line-a62:color-mix(in srgb, var(--line) 62%, transparent);
   --line-a80:color-mix(in srgb, var(--line) 80%, transparent);
   --line-a90:color-mix(in srgb, var(--line) 90%, transparent);
-  --live-01:color-mix(in srgb, var(--live) 70%, var(--surface));
+  --live-01:color-mix(in srgb, var(--live) 20%, var(--surface));
   --live-a10:color-mix(in srgb, var(--live) 10%, transparent);
   --live-a16:color-mix(in srgb, var(--live) 16%, transparent);
   --live-a35:color-mix(in srgb, var(--live) 35%, transparent);
@@ -159,16 +211,16 @@
   --n-09:color-mix(in srgb, var(--bg) 76%, var(--surface));
   --n-10:color-mix(in srgb, var(--bg) 64%, var(--surface));
   --n-11:color-mix(in srgb, var(--bg) 52%, var(--surface));
-  --n-12:var(--tx3);
+  --n-12:var(--ink-3);
   --n-13:color-mix(in srgb, var(--ink) 62%, var(--bg));
   --n-14:color-mix(in srgb, var(--ink) 78%, var(--bg));
   --n-15:var(--surface);
-  --s1-a60:color-mix(in srgb, var(--s1) 60%, transparent);
-  --s1-a72:color-mix(in srgb, var(--s1) 72%, transparent);
-  --s1-a80:color-mix(in srgb, var(--s1) 80%, transparent);
-  --s1-a85:color-mix(in srgb, var(--s1) 85%, transparent);
-  --s2-a60:color-mix(in srgb, var(--s2) 60%, transparent);
-  --s2-a70:color-mix(in srgb, var(--s2) 70%, transparent);
+  --s1-a60:color-mix(in srgb, var(--surface) 60%, transparent);
+  --s1-a72:color-mix(in srgb, var(--surface) 72%, transparent);
+  --s1-a80:color-mix(in srgb, var(--surface) 80%, transparent);
+  --s1-a85:color-mix(in srgb, var(--surface) 85%, transparent);
+  --s2-a60:color-mix(in srgb, var(--surface-2) 60%, transparent);
+  --s2-a70:color-mix(in srgb, var(--surface-2) 70%, transparent);
   --shade-01:color-mix(in srgb, var(--ink) 2%, transparent);
   --shade-02:color-mix(in srgb, var(--ink) 8%, transparent);
   --shade-03:color-mix(in srgb, var(--ink) 10%, transparent);
@@ -177,6 +229,19 @@
   --shade-06:color-mix(in srgb, var(--ink) 70%, transparent);
   --shade-07:color-mix(in srgb, var(--ink) 80%, transparent);
   --shade-08:color-mix(in srgb, var(--ink) 95%, transparent);
-  --warn-a10:color-mix(in srgb, var(--live) 10%, transparent);
-  --warn-a35:color-mix(in srgb, var(--live) 35%, transparent);
+  --warn-a10:color-mix(in srgb, var(--warn) 10%, transparent);
+  --warn-a35:color-mix(in srgb, var(--warn) 35%, transparent);
+}
+
+/* ---- remaining names referenced by this section ---- */
+:root{
+  --acc-01:color-mix(in srgb, var(--primary) 3%, var(--bg));
+  --acc-02:color-mix(in srgb, var(--primary) 6%, var(--bg));
+  --acc-03:color-mix(in srgb, var(--primary) 9%, var(--bg));
+  --acc-04:color-mix(in srgb, var(--primary) 12%, var(--bg));
+  --acc-05:color-mix(in srgb, var(--primary) 15%, var(--bg));
+  --acc-06:color-mix(in srgb, var(--primary) 18%, var(--bg));
+  --acc-07:color-mix(in srgb, var(--primary) 21%, var(--bg));
+  --acc-08:color-mix(in srgb, var(--primary) 24%, var(--bg));
+  --acc-09:color-mix(in srgb, var(--primary) 27%, var(--bg));
 }
