@@ -168,6 +168,7 @@ window.L = {
   q_confirm:['تأكيد قبل الهوا','Confirm before air'], q_autosave:['حفظ تلقائي','Auto-save'],
   q_undo:['عمق التراجع','Undo depth'], q_toast:['مدة ظهور الرسائل','Message duration'],
   q_muteall:['كتم كل المصادر','Mute every source'], q_on:['مفعّل','On'], q_off:['مقفول','Off'],
+  nav_diagnostics:['التشخيص','Diagnostics'], sub_diagnostics:['صحة الجهاز والإشارة قبل ما تبدأ البث','Device and signal health before you go live'],
   nav_diag:['التشخيص','Diagnostics'], sub_diag2:['صحة الجهاز والإشارة قبل ما تبدأ البث','Device and signal health before you go live'],
   diag_selftest:['اختبار ذاتي','Self test'], diag_self:['الاختبار الذاتي','Self test'], diag_errs:['سجل الأخطاء','Error log'],
   diag_clear:['تفريغ','Clear'], diag_ok:['سليم','OK'], diag_need:['محتاج تدخّل','Needs attention'],
