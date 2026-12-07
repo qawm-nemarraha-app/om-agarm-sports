@@ -18,7 +18,7 @@ svg{display:block;flex:0 0 auto;width:16px;height:16px}
 .state-ic svg{width:24px;height:24px}
 input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
-::selection{background:rgba(200,255,61,.28)}
+::selection{background:var(--acc-a28)}
 
 .num,.lat{font-family:var(--ff-num);letter-spacing:.01em;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .lat{font-family:var(--ff-lat)}
@@ -37,11 +37,11 @@ input,select,textarea{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* scrollbars */
-*{scrollbar-width:thin;scrollbar-color:#333B27 transparent}
+*{scrollbar-width:thin;scrollbar-color:var(--c-15) transparent}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:transparent}
-*::-webkit-scrollbar-thumb{background:#2E3524;border-radius:99px;border:3px solid var(--bg)}
-*::-webkit-scrollbar-thumb:hover{background:#3C4630}
+*::-webkit-scrollbar-thumb{background:var(--c-13);border-radius:99px;border:3px solid var(--bg)}
+*::-webkit-scrollbar-thumb:hover{background:var(--c-17)}
 
 /* typographic scale */
 .t-xs{font-size:11px}.t-sm{font-size:12.5px}.t-md{font-size:14px}.t-lg{font-size:16px}

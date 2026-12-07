@@ -5,7 +5,7 @@
 
 /* ---------------- sidebar ---------------- */
 .sidebar{
-  background:#0C0F08;border-inline-end:1px solid var(--line);
+  background:var(--n-08);border-inline-end:1px solid var(--line);
   display:flex;flex-direction:column;min-height:0;padding:16px 12px 10px;
   z-index:40;transition:transform .22s ease;
 }
@@ -13,14 +13,14 @@
 .sb-brand .bt{font-family:var(--ff-lat);font-weight:700;font-size:14px;letter-spacing:.06em;line-height:1.05}
 .sb-brand .bt small{display:block;font-size:9px;letter-spacing:.34em;color:var(--acc);font-weight:600;margin-top:3px}
 .sb-nav{flex:1;min-height:0;overflow-y:auto;padding-inline-end:2px;margin-inline-end:-4px}
-.sb-sec{font-size:10px;color:#5E6555;letter-spacing:.1em;padding:14px 8px 6px;font-weight:500}
+.sb-sec{font-size:10px;color:var(--n-11);letter-spacing:.1em;padding:14px 8px 6px;font-weight:500}
 .sb-item{
   display:flex;align-items:center;gap:9px;height:34px;border-radius:9px;padding:0 10px;
   font-size:13px;color:var(--dim);margin-bottom:2px;width:100%;text-align:start;
   transition:background .15s,color .15s;
 }
 .sb-item svg{width:15px;height:15px;opacity:.85}
-.sb-item:hover{background:#161A11;color:var(--tx)}
+.sb-item:hover{background:var(--c-09);color:var(--tx)}
 .sb-item.on{background:var(--s2);color:var(--tx);font-weight:600;box-shadow:inset -2.5px 0 0 var(--acc)}
 [dir=ltr] .sb-item.on{box-shadow:inset 2.5px 0 0 var(--acc)}
 .sb-item.on svg{color:var(--acc);opacity:1}
@@ -32,7 +32,7 @@
 .main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100vh;height:100dvh}
 .topbar{
   height:var(--top-h);flex:0 0 var(--top-h);display:flex;align-items:center;gap:12px;
-  padding:0 20px;border-bottom:1px solid var(--line);background:rgba(12,15,8,.92);
+  padding:0 20px;border-bottom:1px solid var(--line);background:var(--n-04);
   backdrop-filter:blur(8px);position:relative;z-index:30;
 }
 .topbar .tb-title{min-width:0}
@@ -59,7 +59,7 @@
 .fill{flex:1;min-height:0}
 
 /* mobile drawer */
-.sb-backdrop{position:fixed;inset:0;background:rgba(4,6,3,.66);backdrop-filter:blur(3px);z-index:35;opacity:0;pointer-events:none;transition:opacity .2s}
+.sb-backdrop{position:fixed;inset:0;background:var(--n-02);backdrop-filter:blur(3px);z-index:35;opacity:0;pointer-events:none;transition:opacity .2s}
 .sb-backdrop.on{opacity:1;pointer-events:auto}
 .menu-btn{display:none}
 
