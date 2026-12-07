@@ -116,7 +116,9 @@ window.ACT = (function(){
       if(!name){ if(nEl) nEl.parentElement.classList.add('err'); return; }
       const id = /^CAM/i.test(name) ? name.toUpperCase() : 'CAM '+name;
       if(S.cams.some(c=>c.id===id)){ toast(id); return; }
-      S.cams.push({id, name:{ar:id,en:id}, st:'standby', res:'1080p50', iso:false});
+      const cam = {id, name:{ar:id,en:id}, st:'standby', res:'1080p50', iso:false};
+      S.cams.push(cam);
+      S.camsExtra = (S.camsExtra||[]).filter(c=>c.id!==id).concat([cam]);
       S.srcAdd=false; S.srcSel=id; toast(`${t('src_added')} · ${id}`); render();
     },
     fallback: () => {

@@ -110,7 +110,7 @@ window.OA = (function(){
       chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
       layouts:S.layouts||{}, lang:S.lang, notes:S.notes||'',
       undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false, netDown:!!S.netDown,
-      savedAt:S.savedAt||null, layout:S.layout||'full', fallbackCam:S.fallbackCam||null, srcSel:S.srcSel||null
+      savedAt:S.savedAt||null, layout:S.layout||'full', fallbackCam:S.fallbackCam||null, srcSel:S.srcSel||null, camsExtra:S.camsExtra||[]
     };
   }
   let saveT=null;
@@ -125,8 +125,11 @@ window.OA = (function(){
     if(!raw) return;
     let d=null; try{ d=JSON.parse(raw); }catch(e){ return; }
     if(!d) return;
-    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown','savedAt','layout','fallbackCam','srcSel'].forEach(function(k){
+    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown','savedAt','layout','fallbackCam','srcSel','camsExtra'].forEach(function(k){
       if(d[k]!==undefined && d[k]!==null) S[k]=d[k];
+    });
+    if(Array.isArray(d.camsExtra)) d.camsExtra.forEach(function(c){
+      if(c && c.id && !S.cams.some(function(x){return x.id===c.id;})) S.cams.push(c);
     });
     if(Array.isArray(d.cams)) d.cams.forEach(function(c){
       const t=S.cams.find(function(x){return x.id===c.id;});
