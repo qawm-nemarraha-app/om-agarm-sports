@@ -18,7 +18,7 @@ window.ACT = (function(){
     const cap=S.undoDepth||10;
     while(S.undoStack.length>cap) S.undoStack.shift();
   }
-  const delayOf = id => { const i=(S.cams||[]).findIndex(c=>c.id===id); const m=(window.SRCINFO||[])[i]; return m&&m.delay?m.delay:'—'; };
+  const delayOf = id => { const i=(S.cams||[]).findIndex(c=>c.id===id); const m=(window.SRCINFO||[])[i]; return m&&m.delay?(m.delay+' ms'):'—'; };
   function airGuard(label, fn){
     if(S.confirmAir===false){ pushUndo(); fn(); return; }
     A._pending = fn;

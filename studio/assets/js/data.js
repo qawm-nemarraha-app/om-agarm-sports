@@ -1,6 +1,19 @@
 /* sample data + mutable state (all local, no network) */
-const AHL={ar:'شباب كفر الحاج علي',en:'Kafr El-Hag Ali Youth',short:'KHA',color:'#E30613'};
-const ZAM={ar:'اتحاد ميت راضي',en:'Mit Rady Union',short:'MRU',color:'#F5F7EE'};
+/* team names come from the shared store (teams collection) — no names written here.
+   the object below is only a shape fallback if the store is missing. */
+function teamOf(id, fb){
+  try{
+    const st = window.OMAG && window.OMAG.store;
+    const r = st && st.getById && st.getById('teams', id);
+    if(r && r.name){
+      const c = Array.isArray(r.colors) ? r.colors[0] : (typeof r.colors === 'string' ? r.colors : null);
+      return {ar:r.name, en:r.en || r.name, short:fb.short, color:c || fb.color};
+    }
+  }catch(e){}
+  return fb;
+}
+const AHL = teamOf('TM-01', {ar:'TM-01', en:'TM-01', short:'KHA', color:null});
+const ZAM = teamOf('TM-02', {ar:'TM-02', en:'TM-02', short:'MRU', color:null});
 const P={};
 P.p1={ar:'محمود عبد اللطيف',en:'Mahmoud Abdellatif'};
 P.p2={ar:'أحمد فتحي',en:'Ahmed Fathy'};
@@ -79,3 +92,16 @@ window.S = {
     [1,.5,0,0,0,0,0,1],[1,0,0,0,0,0,0,.5],
   ],
 };
+
+/* breadcrumb and venue follow the same team record */
+try{
+  const st = window.OMAG && window.OMAG.store;
+  const tm = st && st.getById && st.getById('teams','TM-01');
+  if(tm && window.L){
+    const lg = tm.leagueId && st.getById('leagues', tm.leagueId);
+    const gov = (lg && lg.governorate) || '';
+    window.L.breadcrumb = [`قرية ${tm.village} ← مركز ${tm.center}${gov?' ← محافظة '+gov:''}`,
+      `${tm.village} village ← ${tm.center} centre${gov?' ← '+gov+' governorate':''}`];
+    window.L.venue = [`ملعب ${tm.village}`, `${tm.village} pitch`];
+  }
+}catch(e){}

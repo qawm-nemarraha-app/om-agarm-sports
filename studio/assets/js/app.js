@@ -33,7 +33,7 @@ window.OA = (function(){
       <span class="ab-live"><span class="d"></span>${S.onAir?t('air_bar'):t('offline')}</span>
       <span class="ab-i">${t('prog_src')}: <b class="num">${esc(S.program||'—')}</b>${prog?` <span class="ab-sub">${esc(nm(prog))}</span>`:''}</span>
       <span class="ab-i">${t('layers_on')}: <b class="num">${on.length}</b>${on.length?`<span class="ab-tags">${on.map(k=>`<span class="ab-tag">${t('layer_'+k)}</span>`).join('')}</span>`:''}</span>
-      <span class="ab-i">${t('src_delay')}: <b class="num">${(((window.SRCINFO||[])[(S.cams||[]).findIndex(c=>c.id===S.program)]||{}).delay)||'—'}</b></span>
+      <span class="ab-i">${t('src_delay')}: <b class="num">${(((window.SRCINFO||[])[(S.cams||[]).findIndex(c=>c.id===S.program)]||{}).delay)||0} ms</b></span>
       <span class="ab-i">${t('rec_lbl')}: <b class="mono">${rec?'ON':'OFF'}</b></span>
       <span class="ab-i">${t('stream_lbl')}: <b class="num">${str}</b></span>
       <span class="ab-end">

@@ -550,15 +550,25 @@ window.SCR = (function(){
 
 
   /* ---------------- sources (design pack: sx components) ---------------- */
-  /* mobile cameras on the network: capture method is an option, never a claim */
+  /* phones on the network only — capture method is an option, never a claim */
+  const LIMITS = {delay:300, drop:0.5, batt:25, temp:42, wifi:2};
   const SRC_META = [
-    {cap:'NDI', phone:'iPhone 13', op:'أحمد س.', bitrate:'9.8 Mbps', drop:'0.2%', jitter:'12 ms', delay:'0.4s', batt:'82%', temp:'34°'},
-    {cap:'RTMP', phone:'iPhone 12', op:'محمود ع.', bitrate:'8.4 Mbps', drop:'0.4%', jitter:'18 ms', delay:'0.5s', batt:'61%', temp:'37°'},
-    {cap:'SRT', phone:'iPhone 14', op:'كريم م.', bitrate:'10.2 Mbps', drop:'0.1%', jitter:'9 ms', delay:'0.3s', batt:'74%', temp:'33°'},
-    {cap:'NDI', phone:'iPhone 11', op:'سيد ح.', bitrate:'7.6 Mbps', drop:'0.6%', jitter:'24 ms', delay:'0.9s', batt:'23%', temp:'41°'},
-    {cap:'RTMP', phone:'iPhone XR', op:'—', bitrate:'—', drop:'—', jitter:'—', delay:'—', batt:'—', temp:'—'},
-    {cap:'NDI', phone:'iPhone 13', op:'—', bitrate:'—', drop:'—', jitter:'—', delay:'—', batt:'—', temp:'—'}];
-  window.SRCINFO = SRC_META;
+    {cap:'SRT',  phone:'iPhone 13', op:'أحمد س.', res:'1080p50', delay:180, bitrate:'4.5', drop:0.1, wifi:4, batt:78, temp:41},
+    {cap:'RTMP', phone:'iPhone 11', op:'محمود ع.', res:'1080p25', delay:420, bitrate:'3.0', drop:0.4, wifi:3, batt:64, temp:44},
+    {cap:'SRT',  phone:'iPhone 14', op:'كريم م.',  res:'1080p50', delay:90,  bitrate:'6.0', drop:0.0, wifi:5, batt:88, temp:39},
+    {cap:'NDI',  phone:'iPhone 12', op:'سيد ح.',   res:'720p50',  delay:0,   bitrate:'—',   drop:0,   wifi:0, batt:41, temp:35},
+    {cap:'RTMP', phone:'iPhone XR', op:'—',        res:'720p50',  delay:0,   bitrate:'—',   drop:0,   wifi:0, batt:18, temp:0},
+    {cap:'SRT',  phone:'iPhone 13', op:'منى ط.',   res:'1080p50', delay:150, bitrate:'5.0', drop:0.1, wifi:5, batt:92, temp:38}];
+  window.SRCINFO = SRC_META; window.SRCLIMITS = LIMITS;
+  const srcWarn = m => {
+    const w=[];
+    if(m.delay>LIMITS.delay) w.push(t('w_delay'));
+    if(m.drop>LIMITS.drop) w.push(t('w_drop'));
+    if(m.batt && m.batt<LIMITS.batt) w.push(t('w_batt'));
+    if(m.temp>LIMITS.temp) w.push(t('w_temp'));
+    if(m.wifi && m.wifi<=LIMITS.wifi) w.push(t('w_wifi'));
+    return w;
+  };
 
   function sources(){
     const cams = S.cams||[];
@@ -575,10 +585,10 @@ window.SCR = (function(){
         <td><span class="id">${esc(c.id)}</span><span class="tiny mut"> · ${esc(nm(c.name))}</span></td>
         <td class="mono">${esc(m.cap)}</td>
         <td>${esc(m.phone)}<span class="tiny mut"> · ${esc(m.op)}</span></td>
-        <td>${stChip(c)} ${c.id===S.program&&S.onAir?`<span class="sx-chip live"><span class="dot"></span>${t('scene_on_air')}</span>`:''} ${c.id===S.fallbackCam?`<span class="sx-chip pri"><span class="dot"></span>${t('src_fallback_mark')}</span>`:''}</td>
-        <td class="num">${esc(m.delay)}</td>
-        <td class="num">${esc(m.bitrate)}</td>
-        <td class="num">${esc(m.drop)}</td>
+        <td>${stChip(c)} ${srcWarn(m).slice(0,2).map(w=>`<span class="sx-chip warn"><span class="dot"></span>${w}</span>`).join('')} ${c.id===S.program&&S.onAir?`<span class="sx-chip live"><span class="dot"></span>${t('scene_on_air')}</span>`:''} ${c.id===S.fallbackCam?`<span class="sx-chip pri"><span class="dot"></span>${t('src_fallback_mark')}</span>`:''}</td>
+        <td class="num">${m.delay?m.delay+' ms':'—'}</td>
+        <td class="num">${m.bitrate==='—'?'—':m.bitrate+' Mbps'}</td>
+        <td class="num">${m.drop?m.drop.toFixed(1)+'%':'0.0%'}</td>
         <td><span class="acts">
           <button type="button" class="sx-btn ghost sm" data-act="src-test" data-id="${c.id}">${t('src_test')}</button>
           ${c.st==='off'?`<button type="button" class="sx-btn sm" data-act="src-retry" data-id="${c.id}">${t('src_retry')}</button>`:''}
@@ -621,16 +631,17 @@ window.SCR = (function(){
               <dt>${t('name')}</dt><dd>${esc(nm(sel.name))}</dd>
               <dt>${t('cap_method')}</dt><dd class="mono">${esc(meta.cap)}</dd>
               <dt>${t('device_op')}</dt><dd>${esc(meta.phone)} · ${esc(meta.op)}</dd>
-              <dt>${t('src_bitrate')}</dt><dd class="num">${esc(meta.bitrate)}</dd>
-              <dt>${t('src_drop')}</dt><dd class="num">${esc(meta.drop)}</dd>
-              <dt>${t('src_jitter')}</dt><dd class="num">${esc(meta.jitter)}</dd>
-              <dt>${t('src_batt')}</dt><dd class="num">${esc(meta.batt||'—')} · ${esc(meta.temp||'—')}</dd>
+              <dt>${t('src_delay')}</dt><dd class="num">${meta.delay?meta.delay+' ms':'—'}</dd>
+              <dt>${t('src_bitrate')}</dt><dd class="num">${meta.bitrate==='—'?'—':meta.bitrate+' Mbps'}</dd>
+              <dt>${t('src_drop')}</dt><dd class="num">${(meta.drop||0).toFixed(1)}%</dd>
+              <dt>Wi-Fi</dt><dd class="num">${meta.wifi?meta.wifi+'/5':'—'}</dd>
+              <dt>${t('src_batt')}</dt><dd class="num">${meta.batt?meta.batt+'%':'—'} · ${meta.temp?meta.temp+'°':'—'}</dd>
               <dt>${t('status')}</dt><dd>${stChip(sel)}</dd></dl>
               <div class="row" style="gap:6px;margin-top:8px">
                 <button type="button" class="sx-btn pri sm" data-act="cam-air" data-id="${sel.id}">${t('src_take')}</button>
                 <button type="button" class="sx-btn sm" data-act="scene-fallback" data-id="${sel.id}">${t('src_fallback_mark')}</button>
               </div>
-              <div class="dl-foot">${t('scene_delay')} · ${t('src_pick_hint')}</div></div></section>
+              <div class="dl-foot">${t('diag_limits')}: ${LIMITS.delay}ms · ${LIMITS.drop}% · ${LIMITS.batt}% · ${LIMITS.temp}° · Wi-Fi ${LIMITS.wifi}/5</div></div></section>
           ${addForm}
         </aside>
       </main></div>`;
@@ -642,15 +653,22 @@ window.SCR = (function(){
     const cams=S.cams||[], dests=S.dests||[];
     const dead=cams.filter(c=>c.st==='off');
     const dWarn=dests.filter(d=>d.st!=='on');
-    const mets=[[t('diag_net'),'6.2 Mbps',false],[t('diag_jitter'),'18 ms',false],[t('src_drop'),'0.4%',false],
-      [t('diag_delay'),'0.4s',false],[t('nav_cams')+' — '+t('src_state_lost'),String(dead.length),dead.length>0],
+    const live=cams.filter(c=>c.st!=='off');
+    const delays=live.map(c=>(SRC_META[cams.indexOf(c)]||{}).delay||0);
+    const avg=delays.length?Math.round(delays.reduce((a,b)=>a+b,0)/delays.length):0;
+    const maxD=delays.length?Math.max.apply(null,delays):0;
+    const totalBit=live.reduce((a,c)=>{ const b=parseFloat((SRC_META[cams.indexOf(c)]||{}).bitrate)||0; return a+b; },0).toFixed(1);
+    const worstDrop=Math.max.apply(null,live.map(c=>(SRC_META[cams.indexOf(c)]||{}).drop||0).concat([0]));
+    const mets=[[t('diag_connected'),live.length+'/'+cams.length,live.length!==cams.length],
+      [t('diag_avg_delay'),avg+' ms',avg>300],[t('diag_max_delay'),maxD+' ms',maxD>300],
+      [t('src_drop'),worstDrop.toFixed(1)+'%',worstDrop>0.5],[t('diag_total_bit'),totalBit+' Mbps',false],
       [t('nav_stream'),dests.filter(d=>d.st==='on').length+'/'+dests.length,dWarn.length>0]];
     const checks=[];
-    cams.forEach(c=>{ const m=SRC_META[cams.indexOf(c)]||{}; checks.push({nm:`${c.id} — ${t('diag_net_link')}`,note:`${m.cap||'—'} · ${m.phone||'—'} · ${m.bitrate||'—'}`,ok:c.st!=='off',
-      res:c.st!=='off'?t('diag_ok'):t('no_signal')}); });
-    cams.forEach(c=>{ const m=SRC_META[cams.indexOf(c)]||{}; const b=parseInt(m.batt,10); const tp=parseInt(m.temp,10);
-      if(!isNaN(b)&&b<=25) checks.push({nm:`${c.id} — ${t('src_batt')}`,note:`${m.phone||'—'} · ${m.batt}`,ok:false,res:t('diag_need')});
-      if(!isNaN(tp)&&tp>=40) checks.push({nm:`${c.id} — ${t('src_temp')}`,note:`${m.phone||'—'} · ${m.temp}`,ok:false,res:t('diag_need')}); });
+    cams.forEach(c=>{ const m=SRC_META[cams.indexOf(c)]||{}; const w=srcWarn(m);
+      checks.push({nm:`${m.phone||c.id} · ${esc(nm(c.name))} — ${m.cap||'—'}`,note:`${m.res||'—'} · ${m.delay||0}ms · ${(m.drop||0).toFixed(1)}%`,ok:c.st!=='off'&&w.length===0,
+      res:c.st==='off'?t('no_signal'):(w[0]||t('diag_ok'))}); });
+    checks.push({nm:'Blackmagic Camera — نسخة التطبيق',note:'غير متحقق منه على الأجهزة',ok:true,res:t('diag_unverified')});
+    checks.push({nm:'Wi-Fi — قوة الشبكة',note:cams.map((c,i)=>((SRC_META[i]||{}).wifi||0)+'/5').join(' · '),ok:true,res:t('diag_ok')});
     checks.push({nm:'الصوت — ميكروفون المعلق',note:'82',ok:true,res:t('diag_ok')});
     checks.push({nm:'التسجيل — مساحة ومسار',note:'D:\\OMAGARM\\rec',ok:true,res:t('diag_ok')});
     dests.forEach(d=>checks.push({nm:t('stream_lbl')+' — '+nm(d.n),note:d.res,ok:d.st==='on',res:d.st==='on'?t('diag_ok'):t('unstable')}));
