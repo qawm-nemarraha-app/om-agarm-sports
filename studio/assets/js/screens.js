@@ -392,7 +392,7 @@ window.SCR = (function(){
             .map(([n,m],i)=>`<div class="profile ${i===0?'on':''}" data-act="profile" data-val="${i}" role="button" tabindex="0">
               <div class="row sp"><span class="tiny" style="font-weight:600">${n}</span>${i===0?st('ok',t('active')):''}</div>
               <div class="mono">${m}</div></div>`).join('')}</div>`})}
-        ${panel({title:t('sec_general'),body:`${kv('المركز / Center','ميت غمر — الدقهلية')}${kv('المستوى / Level',t('level_center'))}
+        ${panel({title:t('sec_general'),body:`${kv('المركز / Center', centerLine())}${kv('المستوى / Level',t('level_center'))}
           ${kv('اللغة','AR / EN')}${kv('البث التلقائي',st('ok','ON'))}`})}</div>`;
     }
   }
@@ -551,7 +551,16 @@ window.SCR = (function(){
 
   /* ---------------- sources (design pack: sx components) ---------------- */
   /* phones on the network only — capture method is an option, never a claim */
-  const LIMITS = {delay:300, drop:0.5, batt:25, temp:42, wifi:2};
+  /* centre + governorate come from the shared store (team TM-01 -> league) */
+function centerLine(){
+  try{
+    const st=window.OMAG&&window.OMAG.store, tm=st&&st.getById&&st.getById('teams','TM-01');
+    if(tm){const lg=tm.leagueId&&st.getById('leagues',tm.leagueId);
+      return `مركز ${tm.center}${lg&&lg.governorate?' — '+lg.governorate:''}`;}
+  }catch(e){}
+  return '—';
+}
+const LIMITS = {delay:300, drop:0.5, batt:25, temp:42, wifi:2};
   const SRC_META = [
     {cap:'SRT',  phone:'iPhone 13', op:'أحمد س.', res:'1080p50', delay:180, bitrate:'4.5', drop:0.1, wifi:4, batt:78, temp:41},
     {cap:'RTMP', phone:'iPhone 11', op:'محمود ع.', res:'1080p25', delay:420, bitrate:'3.0', drop:0.4, wifi:3, batt:64, temp:44},
@@ -635,7 +644,8 @@ window.SCR = (function(){
               <dt>${t('src_bitrate')}</dt><dd class="num">${meta.bitrate==='—'?'—':meta.bitrate+' Mbps'}</dd>
               <dt>${t('src_drop')}</dt><dd class="num">${(meta.drop||0).toFixed(1)}%</dd>
               <dt>Wi-Fi</dt><dd class="num">${meta.wifi?meta.wifi+'/5':'—'}</dd>
-              <dt>${t('src_batt')}</dt><dd class="num">${meta.batt?meta.batt+'%':'—'} · ${meta.temp?meta.temp+'°':'—'}</dd>
+              <dt>${t('src_batt')}</dt><dd class="num">${meta.batt?meta.batt+'%':'—'}</dd>
+              <dt>${t('src_temp')}</dt><dd class="num">${meta.temp?meta.temp+'°':'—'}</dd>
               <dt>${t('status')}</dt><dd>${stChip(sel)}</dd></dl>
               <div class="row" style="gap:6px;margin-top:8px">
                 <button type="button" class="sx-btn pri sm" data-act="cam-air" data-id="${sel.id}">${t('src_take')}</button>
