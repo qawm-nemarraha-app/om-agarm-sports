@@ -1,0 +1,436 @@
+/* screen renderers — pure functions of S */
+window.SCR = (function(){
+  const {t,nm,esc,icon,panel,kv,btn,chip,st,meter,mon,stateTabs,stateBody} = U;
+  const N = v => `<span class="num">${v}</span>`;
+  const teamNm = k => esc(nm(S[k]));
+  const halfLabel = () => S.half===2?t('half2'):t('half1');
+  const camSt = c => c.st==='live'?['ok',t('cam_live')]:c.st==='standby'?['warn',t('cam_standby')]:['idle',t('cam_off')];
+  const clockTxt = () => `${String(Math.floor(S.clock/60)).padStart(2,'0')}:${String(S.clock%60).padStart(2,'0')}`;
+
+  const mhead = (key, en, acts) => `<div class="mhead">
+      <h2>${t('nav_'+key)} <span class="en">${en}</span></h2>
+      <div class="acts">${acts||''}</div></div>`;
+
+  const simNote = txt => `<div class="sim-note"><span class="st sim">${t('sim_tag')}</span><span>${txt}</span></div>`;
+
+  const scoreBug = () => `<div class="sbwrap"><div class="sb">
+      <div class="tm"><span class="dot" style="background:${S.home.color}"></span>${teamNm('home')}</div>
+      <div class="mid js-clock">${clockTxt()}</div>
+      <div class="sc"><span>${S.score[0]}</span><span style="opacity:.45">-</span><span>${S.score[1]}</span></div>
+      <div class="tm">${teamNm('away')}<span class="dot" style="background:${S.away.color}"></span></div>
+    </div></div>`;
+
+  /* ---------------- dashboard ---------------- */
+  function dash(){
+    const match = panel({title:t('match_state'),hint:t('match_comp'),body:`
+      <div class="scorebox">
+        <div class="team"><span class="badge" style="color:${S.home.color}">${S.home.short}</span><span class="nm">${teamNm('home')}</span></div>
+        <div class="col" style="align-items:center;gap:2px">
+          <div class="bigscore">${S.score[0]} <span style="opacity:.4">-</span> ${S.score[1]}</div>
+          <div class="row" style="gap:6px">${chip(halfLabel())}${st(S.onAir?'air':'idle',S.onAir?t('live'):t('offline'))}</div>
+        </div>
+        <div class="team"><span class="badge" style="color:${S.away.color}">${S.away.short}</span><span class="nm">${teamNm('away')}</span></div>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <span class="tiny mut">${t('clock')}</span>
+        <span class="num js-clock" style="font-size:20px">${clockTxt()}</span>
+      </div>
+      <div class="row" style="gap:6px">
+        ${btn(S.running?t('pause'):t('resume'),{cls:'sm sec',act:'clock-toggle'})}
+        ${btn(t('nav_match'),{cls:'sm ghost',act:'goto',val:'match'})}
+      </div>
+      <div class="note">${t('breadcrumb')} · ${t('venue')}</div>`});
+
+    const sig = panel({title:t('signal'),hint:'RTMP · local',body:`
+      ${kv(t('uptime'),N('01:42:18'))}${kv(t('bitrate'),N('6.2 Mbps'))}${kv(t('dropped'),N('0.02%'))}
+      <div class="row" style="justify-content:space-between"><span class="tiny mut">${t('signal')}</span>${st('ok',t('active'))}</div>
+      ${meter([62,70,66,74,68,72,70,76,72,68,74,70,66,72,78,70])}`});
+
+    const outs = panel({title:t('outputs'),hint:'4',body:S.dests.map(d=>`
+      <div class="row sp" style="padding:4px 0">
+        <span class="row" style="gap:7px"><span class="mono" style="font-size:9.5px;color:#C8FF3D">${d.code}</span>${esc(nm(d.n))}</span>
+        ${st(d.st==='on'?'ok':d.st==='warn'?'warn':'idle', d.st==='on'?t('streaming'):d.st==='warn'?t('unstable'):t('stopped'))}
+      </div>`).join('') + `<div class="sim-note" style="margin-top:6px">${t('sim_stream')}</div>`});
+
+    const quick = panel({title:t('quick'),body:`<div class="quickgrid">
+      ${[['director','nav_director'],['cams','nav_cams'],['gfx','nav_gfx'],['match','nav_match'],['replay','nav_replay'],['stream','nav_stream']]
+        .map(([k,l])=>`<button type="button" data-act="goto" data-val="${k}"><span class="t">${t(l)}</span><span class="s">${t('sub_'+k)}</span></button>`).join('')}
+    </div>`});
+
+    const mv = panel({title:t('multiview'),hint:chip(t('live')),body:`
+      <div class="mv grow-body">
+        ${S.cams.map(c=>mon({cls:c.id===S.program?'pg':(c.id===S.preview?'pv':''),label:c.id,sim:true,act:'cam',id:c.id,
+          cap:[c.id, c.st==='off'?t('no_signal'):c.res]})).join('')}
+      </div>`});
+
+    const alerts = panel({title:t('alerts'),body:`
+      ${S.log.slice(0,3).map(l=>`<div class="logrow"><span class="t">${l.t}</span>
+        <span class="st ${l.k==='err'?'err':l.k==='warn'?'warn':'ok'}"><span class="d"></span></span>
+        <span class="grow">${esc(nm(l.m))}</span></div>`).join('')}
+      ${btn(t('signal_log'),{cls:'sm ghost block',act:'goto',val:'cams'})}`});
+
+    const audioMini = panel({title:t('channels'),hint:t('master'),body:S.chans.slice(0,4).map(c=>`
+      <div class="row sp" style="gap:10px;padding:3px 0">
+        <span class="tiny" style="min-width:70px">${esc(nm(c.n))}</span>
+        <div class="grow">${meter([c.mute?2:c.lvl*0.6,c.mute?2:c.lvl*0.8,c.mute?2:c.lvl*0.7,c.mute?2:c.lvl])}</div>
+        <span class="num tiny" style="min-width:38px;text-align:end">${c.mute?'—':c.db.toFixed(1)}</span>
+      </div>`).join('') + `<div class="sim-note" style="margin-top:4px">${t('sim_audio')}</div>`});
+
+    return `<div class="screen s-dash" id="scr-dash">
+      ${mhead('dash','DASHBOARD', chip(t('level')+': '+t('level_center'),{dot:'background:#C8FF3D'}) + chip(t('onair'),{dot:'background:#FF4D3D'}) + btn(t('about'),{cls:'ghost sm',act:'about'}))}
+      <div class="grid g3">${match}${sig}${outs}</div>
+      <div class="dash-mid">${quick}${mv}</div>
+      <div class="dash-bot">${alerts}${audioMini}
+        ${panel({title:t('notes'),body:`<textarea class="field" data-bind="notes" rows="3" style="height:auto;resize:none" placeholder="${t('note_ph')}">${esc(S.notes)}</textarea>
+          <div class="note">${t('audit')}: 20:41 — ${t('saved_note')}</div>`})}
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- director ---------------- */
+  function director(){
+    const pv = mon({cls:'pv',sim:true,label:S.preview,cap:[S.preview,`${t('preview')} · 1080p50`]});
+    const pg = mon({cls:'pg',sim:true,label:S.program,cap:[S.program,`${t('program')} · 1080p50`],body: S.gfx.score?scoreBug():''});
+    const trans = [['cut','cut','F1'],['wipe','wipe','F2 · 0.6s'],['fade','fade','F3 · 1.0s'],['swap','swap','F4']]
+      .map(([k,l,kd])=>`<button type="button" class="btn ${k==='cut'?'pri':'sec'}" data-act="take" data-val="${k}">
+        ${t(l)}<small>${kd}</small></button>`).join('');
+    return `<div class="screen s-director" id="scr-director">
+      ${mhead('director','LIVE DIRECTOR', chip(t('transition')+': '+t(S.transition)) + btn(t('trans_settings'),{cls:'ghost sm',act:'trans-settings'}))}
+      <div class="dir-mon">${pv}${pg}</div>
+      <div class="transbar">${trans}</div>
+      <div class="dir-bottom">
+        ${panel({title:t('multiview'),hint:chip(t('sources')),body:`<div class="mv grow-body">
+          ${S.cams.map(c=>mon({cls:c.id===S.program?'pg':(c.id===S.preview?'pv':''),label:c.id,sim:true,act:'cam',id:c.id,
+            cap:[c.id,c.st==='off'?t('no_signal'):c.res]})).join('')}
+        </div>`})}
+        <div class="col" style="gap:12px;min-height:0">
+          ${panel({title:t('shortcuts'),body:`<div class="keylist">
+            ${[[['F1'],t('cut')],[['F2'],t('wipe')],[['F3'],t('fade')],[['F4'],t('swap')],[['1-6'],t('sources')],[['Enter'],t('take')]]
+              .map(([k,l])=>`<div class="kv"><span class="mut">${l}</span><span class="hotrow">${k.map(x=>`<span class="keycap">${x}</span>`).join('')}</span></div>`).join('')}
+          </div>`})}
+          ${panel({title:t('transition'),body:`<div class="row sp"><span class="tiny mut">${t('type')}</span>${chip(t(S.transition))}</div>
+            <div class="row sp"><span class="tiny mut">${t('duration')}</span><span class="num">0.6s</span></div>
+            <div class="sim-note">${t('transition_note')}</div>`})}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- cameras ---------------- */
+  function cams(){
+    const tab = S.camTab||'sources';
+    const list = tab==='sources'
+      ? `<div class="camlist">${S.cams.map(c=>{const [k,l]=camSt(c);return `
+          <div class="camrow ${c.id===S.program?'on':''}" data-act="cam" data-id="${c.id}" role="button" tabindex="0">
+            <span class="id">${c.id}</span>
+            <span class="col"><span class="nm">${esc(nm(c.name))}</span><span class="meta">${c.res} · ${c.iso?t('iso'):'—'}</span></span>
+            ${st(k,l)}
+            <span class="acts">
+              <button type="button" class="btn sm ghost" data-act="cam-air" data-id="${c.id}">${t('take_air')}</button>
+              <button type="button" class="btn sm sec" data-act="cam" data-id="${c.id}">${t('details')}</button>
+            </span>
+          </div>`}).join('')}</div>`
+      : stateBody('log', S.log.map(l=>`<div class="logrow"><span class="t">${l.t}</span>
+          <span class="st ${l.k==='err'?'err':l.k==='warn'?'warn':'ok'}"><span class="d"></span></span>
+          <span class="grow">${esc(nm(l.m))}</span></div>`).join(''));
+
+    const cur = S.cams.find(c=>c.id===S.preview)||S.cams[0];
+    return `<div class="screen s-cams" id="scr-cams">
+      <div class="col" style="gap:12px;min-height:0">
+        ${mhead('cams','CAMERAS', `<div class="tabs" style="border:0">
+          <button type="button" data-act="cam-tab" data-val="sources" class="${tab==='sources'?'on':''}">${t('sources')}</button>
+          <button type="button" data-act="cam-tab" data-val="log" class="${tab==='log'?'on':''}">${t('signal_log')}</button></div>`)}
+        ${panel({cls:'grow-body',title:tab==='sources'?t('sources'):t('signal_log'),hint:tab==='sources'?chip(S.cams.filter(c=>c.st==='live').length+' / '+S.cams.length):btn(t('clear'),{cls:'sm ghost',act:'clear-log'}),
+          body:`${simNote(t('sim_cams'))}<div class="grow-body scroll">${list}</div>`})}
+      </div>
+      <div class="col" style="gap:12px;min-height:0">
+        ${panel({title:t('cam_detail'),hint:chip(S.preview),body:`
+          ${kv(t('name'),esc(nm(cur.name)))}
+          ${kv(t('resolution'),N('1920×1080'))}${kv(t('fps'),N('50'))}
+          ${kv(t('iso'),cur.iso?st('ok','ON'):st('idle','OFF'))}${kv(t('tally'),st(S.onAir?'air':'idle',S.onAir?t('live'):t('offline')))}
+          <div class="row" style="gap:6px;margin-top:6px">${btn(t('take_air'),{cls:'sm pri',act:'cam-air',id:S.preview})}${btn(t('save_preset'),{cls:'sm ghost',act:'preset'})}</div>`})}
+        ${panel({cls:'grow-body',title:t('signal'),body:`<div class="grow-body">${meter([40,52,48,60,55,62,58,66,60,64,58,62,55,60,64,58,62,66,60,58])}</div>
+          <div class="note">${t('sim_cams')}</div>`})}
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- graphics ---------------- */
+  function gfx(){
+    const layers=[['score','layer_score'],['ticker','layer_ticker'],['lineup','layer_lineup'],['stats','layer_stats'],['bug','layer_bug'],['next','layer_next'],['red','layer_red']];
+    return `<div class="screen s-gfx" id="scr-gfx">
+      ${panel({title:t('gfx_layers'),hint:chip(S.gfxTab==='score'?t('gfx_score'):S.gfxTab==='lineup'?t('lineup'):t('stats')),body:`
+        <div class="seg tiny" style="margin-bottom:4px">
+          ${[['score','gfx_score'],['lineup','lineup'],['stats','stats']].map(([k,l])=>
+            `<button type="button" data-act="gfx-tab" data-val="${k}" class="${S.gfxTab===k?'on':''}">${t(l)}</button>`).join('')}
+        </div>
+        ${layers.map(([k,l])=>`<div class="layer ${S.gfx[k]?'on':''}">
+          <span class="nm">${t(l)}</span>
+          <span class="st ${S.gfx[k]?'ok':'idle'}">${S.gfx[k]?t('on_screen'):t('hidden')}</span>
+          <button type="button" class="tgl ${S.gfx[k]?'on':''}" data-act="layer" data-id="${k}" aria-label="${t(l)}" aria-pressed="${!!S.gfx[k]}"></button>
+        </div>`).join('')}`})}
+      ${panel({title:t('program'),hint:chip(S.program),body:`
+        <div class="gfx-preview grow-body">${mon({cls:'pg',sim:true,label:'CAM 01',body:`
+          ${S.gfx.score?scoreBug():''}
+          ${S.gfx.bug?`<div style="position:absolute;inset-block-start:10px;inset-inline-start:10px;font-family:var(--f-num);font-size:13px;color:#C8FF3D;letter-spacing:.06em">OM AGARM</div>`:''}
+          ${S.gfx.next?`<div style="position:absolute;inset-block-end:36px;inset-inline-start:12px;background:rgba(18,21,14,.92);border:1px solid #2A3020;border-inline-start:3px solid #C8FF3D;border-radius:8px;padding:5px 9px;font-size:10px">${t('next_event')}: ${t('goal')} — ${esc(nm(P.p1))} 23'</div>`:''}
+          ${S.gfx.ticker?`<div class="tickerbar"><span style="color:#C8FF3D">NEWS</span> كفر الحاج علي يقدم شوطًا ثانيًا أفضل بعد تبديل كريم السيد …</div>`:''}`})}</div>
+        <div class="row" style="gap:6px">${btn(t('gfx_take'),{cls:'sm pri',act:'gfx-take'})}${btn(t('gfx_hide'),{cls:'sm ghost',act:'gfx-hide'})}</div>
+        <div class="note">${t('gfx_preview_note')}</div>`})}
+      ${panel({title:t('gfx_data'),body:`
+        <div><span class="lbl">${t('team_home')}</span><div class="field"><input value="${esc(nm(S.home))}" data-bind="home"></div></div>
+        <div><span class="lbl">${t('team_away')}</span><div class="field"><input value="${esc(nm(S.away))}" data-bind="away"></div></div>
+        <div class="row" style="gap:8px">
+          <div style="flex:1"><span class="lbl">${t('color_home')}</span><div class="field"><input class="mono" value="${S.home.color}" data-bind="homeColor"></div></div>
+          <div style="flex:1"><span class="lbl">${t('color_away')}</span><div class="field"><input class="mono" value="${S.away.color}" data-bind="awayColor"></div></div>
+        </div>
+        <div class="row sp"><span class="lbl" style="margin:0">${t('score')}</span>
+          <span class="row" style="gap:5px">
+            <button type="button" class="btn sm sec" data-act="score" data-id="home" data-val="-1">−</button>
+            <span class="num" style="font-size:18px">${S.score[0]} - ${S.score[1]}</span>
+            <button type="button" class="btn sm sec" data-act="score" data-id="away" data-val="1">+</button>
+          </span></div>
+        <div class="kv"><span class="mut">${t('clock')}</span><span class="num js-clock" style="font-size:14px">${clockTxt()}</span></div>
+        <div class="kv"><span class="mut">${t('next_event')}</span><b>${t('goal')} · ${esc(nm(P.p1))} 23'</b></div>
+        <div class="sim-note">${t('sim_line')}</div>`})}
+    </div>`;
+  }
+
+  /* ---------------- match ---------------- */
+  function match(){
+    const types=[['goal','goal','G'],['yellow','yellow','Y'],['red','red','R'],['sub','sub','S'],['pen','pen','P'],['var','var','VAR']];
+    const rows = S.events.map((e,i)=>`<tr>
+        <td class="mono">${e.m}</td>
+        <td>${st(e.type==='goal'?'ok':e.type==='yellow'?'warn':e.type==='red'?'err':'idle', t(e.type==='pen'?'pen':e.type==='var'?'var':e.type==='kick'?'kick':e.type))}</td>
+        <td>${esc(nm(S[e.team]))}</td>
+        <td>${e.p?esc(nm(e.p)):'—'}${e.inp?` <span class="mut">← ${esc(nm(e.inp))}</span>`:''}</td>
+        <td class="end"><button type="button" class="btn sm ghost" data-act="event-edit" data-val="${i}">${t('edit')}</button></td>
+      </tr>`).join('');
+    return `<div class="screen s-match" id="scr-match">
+      <div class="col" style="gap:12px;min-height:0">
+        ${panel({title:t('quick_log'),hint:chip(t('match_comp')),body:`<div class="eventbtns">
+          ${types.map(([k,l,c])=>`<button type="button" data-act="event" data-val="${k}">
+            <span class="t">${t(l)}</span><span class="s">${t('pick_player')}</span><span class="k">${c}</span></button>`).join('')}
+        </div>`})}
+        ${panel({cls:'grow-body',title:t('notes'),body:`<textarea class="field grow-body" data-bind="notes" style="height:auto;resize:none;min-height:70px" placeholder="${t('note_ph')}">${esc(S.notes)}</textarea>
+          <div class="note">${t('audit')}: 20:41 — ${esc(nm(P.p4))} 62' ${t('yellow')}</div>`})}
+      </div>
+      <div class="col" style="gap:12px;min-height:0">
+        ${panel({title:t('score'),hint:chip(halfLabel()),body:`
+          <div class="scorebox">
+            <div class="team"><span class="badge" style="color:${S.home.color}">${S.home.short}</span><span class="nm">${teamNm('home')}</span></div>
+            <div class="col" style="align-items:center"><div class="bigscore">${S.score[0]} <span style="opacity:.4">-</span> ${S.score[1]}</div>
+              <span class="num js-clock" style="font-size:15px">${clockTxt()}</span></div>
+            <div class="team"><span class="badge" style="color:${S.away.color}">${S.away.short}</span><span class="nm">${teamNm('away')}</span></div>
+          </div>
+          <div class="row" style="gap:6px;justify-content:center">${btn(S.running?t('pause'):t('resume'),{cls:'sm sec',act:'clock-toggle'})}${btn(t('undo'),{cls:'sm ghost',act:'undo'})}</div>`})}
+        ${panel({cls:'grow-body',title:t('events_log'),hint:stateTabs('events'),body:`
+          <div class="grow-body scroll">${stateBody('events', `<table class="tbl">
+            <thead><tr><th>${t('minute')}</th><th>${t('type')}</th><th>${t('team')}</th><th>${t('player')}</th><th class="end">${t('action')}</th></tr></thead>
+            <tbody>${rows}</tbody></table>`)}</div>`})}
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- replay ---------------- */
+  function replay(){
+    const clipsOk = `<table class="tbl"><thead><tr><th>${t('name')}</th><th>${t('duration')}</th><th>${t('sources')}</th><th>${t('status')}</th><th class="end">${t('action')}</th></tr></thead>
+      <tbody>${S.clips.map(c=>`<tr><td>${esc(nm(c.name))}</td><td class="mono">${c.dur}</td><td class="mono">${c.cam}</td>
+        <td>${st(c.st==='ok'?'ok':'idle', c.st==='ok'?t('saved'):t('loading'))}</td>
+        <td class="end"><button type="button" class="btn sm ghost" data-act="clip-del" data-id="${c.id}">${t('del')}</button></td></tr>`).join('')}</tbody></table>`;
+    return `<div class="screen s-replay" id="scr-replay">
+      <div class="col" style="gap:12px;min-height:0">
+        ${panel({title:S.preview,hint:chip('0.25×'),body:`<div class="rp-mon">${mon({cls:'pv',sim:true,label:S.preview,cap:[S.preview,'REPLAY']})}</div>`})}
+        ${panel({title:t('timeline'),body:`
+          <input type="range" min="0" max="60" value="34" data-bind="scrub" aria-label="${t('timeline')}">
+          <div class="row sp"><span class="mono xs">20:40:04</span><span class="mono xs">20:40:34</span><span class="mono xs">20:41:04</span></div>
+          <div class="row wrap" style="gap:6px;margin-top:4px">
+            ${btn(t('in_mark'),{cls:'sm sec',act:'toast',val:'saved'})}${btn(t('out_mark'),{cls:'sm sec',act:'toast',val:'saved'})}
+            <div class="seg tiny">${['0.25','0.5','1'].map(s=>`<button type="button" data-act="speed" data-val="${s}" class="${s==='0.25'?'on':''}">${s}×</button>`).join('')}</div>
+            ${btn(t('save_moment'),{cls:'sm pri',act:'save-clip'})}
+          </div>`})}
+        ${panel({cls:'grow-body',title:t('sources'),body:`<div class="presets">${['CAM 01','CAM 02','CAM 03','CAM 04','CAM 05'].map((c,i)=>
+          mon({cls:i===1?'pv':'',act:'cam',id:c,sim:true})).join('')}</div>`})}
+      </div>
+      <div class="col" style="gap:12px;min-height:0">
+        ${panel({cls:'grow-body',title:t('clips'),hint:stateTabs('clips'),body:`<div class="grow-body scroll">${stateBody('clips',clipsOk)}</div>`})}
+        ${panel({title:t('limits'),body:`<div class="note">${t('transition_note')}</div>
+          ${kv(t('sources'),N('4 / 6'))}${kv(t('speed'),N('0.25×')+' <span class="st warn">'+t('need_verify')+'</span>')}${kv(t('duration'),N('84 GB'))}`})}
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- audio ---------------- */
+  function audio(){
+    const strips = S.chans.map(c=>`<div class="strip ${c.mute?'off':''}">
+        <span class="nm">${esc(nm(c.n))}</span>
+        ${meter(Array.from({length:6},(_,i)=>c.mute?3:Math.max(6,c.lvl-(i*4))),'v')}
+        <span class="db">${c.db==null?'—':c.db.toFixed(1)}</span>
+        <input type="range" min="0" max="100" value="${c.vol}" data-bind="vol" data-id="${c.id}" aria-label="${esc(nm(c.n))}">
+        <div class="row" style="gap:4px">
+          <button type="button" class="btn sm ${c.mute?'dang':'sec'}" data-act="mute" data-id="${c.id}" aria-pressed="${c.mute}" style="height:22px;padding:0 6px;font-size:9px">M</button>
+          <button type="button" class="btn sm sec" data-act="solo" data-id="${c.id}" style="height:22px;padding:0 6px;font-size:9px">S</button>
+        </div>
+      </div>`).join('');
+    return `<div class="screen s-audio" id="scr-audio">
+      ${mhead('audio','AUDIO', chip(t('master')+': −6.2 dB') + btn(t('mute_all'),{cls:'ghost sm',act:'mute-all'}) + btn(t('save'),{cls:'pri sm',act:'toast',val:'scene_saved'}))}
+      <div class="strips">${strips}
+        <div class="strip master">
+          <span class="nm">${t('master')} · PROGRAM</span>
+          <div class="meter v" style="flex:1;width:22px;min-height:60px">
+            ${[60,72,66,80,88,70,76,64,72,68].map(v=>`<i class="${v>86?'r':'g'}" style="height:7px"></i>`).join('')}
+          </div>
+          <span class="num" style="font-size:20px">−6.2</span>
+          <input type="range" min="0" max="100" value="78" data-bind="master" aria-label="${t('master')}">
+          ${kv(t('bitrate'),N('128 kbps'))}${kv(t('status'),st('ok',t('saved')))}
+        </div>
+      </div>
+      <div class="audio-foot">
+        ${panel({title:t('sources'),hint:chip('CAM ← mic'),body:`<div class="row wrap" style="gap:14px">
+          ${[['CAM 01','تعليق ١'],['CAM 02','تعليق ١'],['CAM 03','تعليق ٢'],['CAM 04','استاد ١'],['CAM 05','—']].map(([c,m])=>
+            `<span class="tiny">${c} ← <b>${m}</b></span>`).join('')}</div>
+          <div class="sim-note">${t('sim_audio')}</div>`})}
+        ${panel({title:t('no_signal'),cls:'tint',body:`<div class="note">المصدر مختار في الواجهة لكن المكسر مش شايف إشارة. اتأكد من الكابل أو اختر مصدر بديل قبل ما تعتمد عليه في الهواء.</div>
+          <div class="row" style="gap:6px">${btn(t('retry'),{cls:'sm sec',act:'toast',val:'saved'})}</div>`})}
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- stream ---------------- */
+  function stream(){
+    const cards = S.dests.map(d=>`<div class="dest ${d.st==='warn'?'warn':d.st==='off'?'off':''}">
+        <div class="top"><span class="logo">${d.code}</span>
+          ${st(d.st==='on'?'ok':d.st==='warn'?'warn':'idle', d.st==='on'?t('streaming'):d.st==='warn'?t('unstable'):t('stopped'))}</div>
+        <div><div class="nm">${esc(nm(d.n))}</div><div class="meta">${d.res}</div></div>
+        <div class="kv" style="padding:2px 0"><span class="mut tiny">${t('bitrate')}</span><b class="mono">${d.br}</b></div>
+        <div class="row" style="gap:6px">
+          ${d.st==='off'
+            ? `<button type="button" class="btn sm sec" data-act="dest-on" data-id="${d.id}">${t('start')}</button>
+               <button type="button" class="btn sm ghost" data-act="toast" data-val="need_verify">${t('add')}</button>`
+            : `<button type="button" class="btn sm sec" data-act="dest-off" data-id="${d.id}">${t('stop')}</button>
+               <button type="button" class="btn sm ghost" data-act="toast" data-val="need_verify">${t('details')}</button>`}
+        </div></div>`).join('');
+
+    const connOk = `<div class="row" style="gap:10px;align-items:flex-start">
+        ${S.dests.filter(d=>d.st!=='off').map(d=>`<div class="grow"><div class="tiny mut">${esc(nm(d.n))}</div>
+          ${meter(Array.from({length:9},(_,i)=>d.st==='warn'?Math.max(8,42-i*4):64+((i*7)%14)))}</div>`).join('')}
+      </div>
+      <div class="rule"></div>
+      <div class="row sp" style="background:#12160C;border:1px solid #333a26;border-radius:10px;padding:8px 10px;flex-wrap:wrap;gap:8px">
+        <span class="row" style="gap:8px;flex-wrap:wrap">${st('ok',t('backup'))}<span class="tiny mut">${t('backup_note')}</span></span>
+        <button type="button" class="btn sm sec" data-act="toast" data-val="started">${t('run_manual')}</button>
+      </div>
+      <div class="grid g3" style="margin-top:4px">
+        ${kv(t('uptime'),N('01:42:18'))}${kv(t('dropped'),N('0.02%'))}${kv(t('retry'),N('2'))}
+      </div>
+      <div class="sim-note">${t('sim_stream')}</div>`;
+
+    return `<div class="screen s-stream" id="scr-stream">
+      ${mhead('stream','MULTISTREAM', chip(t('unstable')+': 1',{dot:'background:#FFB020'}) + btn(t('refresh'),{cls:'ghost sm',act:'toast',val:'saved'}))}
+      <div class="destcards">${cards}</div>
+      <div class="stream-bottom">
+        ${panel({cls:'grow-body',title:t('connection'),hint:stateTabs('conn'),body:`<div class="grow-body scroll">${stateBody('conn',connOk)}</div>`})}
+        ${panel({title:t('stream_keys'),hint:chip(t('hidden')),body:`
+          ${['app','yt','fb','tt'].map(k=>{const d=S.dests.find(x=>x.id===k);return `<div class="kv">
+            <span class="mut">${esc(nm(d.n))}</span>
+            <span class="row" style="gap:6px"><span class="mono">•••••••••• · ${t('hidden')}</span>
+            <button type="button" class="btn sm ghost" data-act="key">${t('reveal')}</button></span></div>`}).join('')}
+          <div class="note">${t('key_blocked_body')}</div>`})}
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- config ---------------- */
+  const SECS=[['general','sec_general'],['video','sec_video'],['audio','sec_audio'],['encode','sec_encode'],['dest','sec_dest'],
+    ['rec','sec_rec'],['cams','sec_cams'],['gfx','sec_gfx'],['keys','sec_keys'],['roles','sec_roles'],['logs','sec_logs'],['backup','sec_backup']];
+  function cfgBody(){
+    const f=(label,val)=>`<div><span class="lbl">${label}</span><div class="field">${val}</div></div>`;
+    switch(S.cfgSection){
+      case 'video': return `<div class="cfg-grid">
+        ${panel({title:t('sec_video'),body:`<div class="formgrid">
+          ${f(t('resolution'),'1920×1080')}${f(t('fps'),'50')}
+          ${f('مساحة اللون / Colour space','Rec.709')}${f('نسبة العرض / Aspect','16:9')}
+        </div><div class="note">${t('restart_note')}</div>`})}
+        ${panel({title:t('sec_encode'),body:`<div class="formgrid">
+          ${f('الكوديك / Codec','H.264')}${f(t('bitrate'),'6.0 Mbps')}
+          ${f('Keyframe','2s')}${f('المعالج / Encoder','GPU')}
+        </div>`})}</div>`;
+      case 'rec': return `<div class="cfg-grid">
+        ${panel({title:t('sec_rec'),body:`${kv('مسار التسجيل','<span class="mono">D:\\OMAGARM\\REC</span>')}
+          ${kv('الصيغة','MP4 · H.264')}${kv('تقسيم الملفات',N('30 min'))}${kv('المساحة',N('84 GB'))}`})}
+        ${panel({title:t('sec_backup'),body:`${kv(t('status'),st('ok',t('active')))}${kv('آخر نسخة','20:00')}
+          ${kv('الوجهة','NAS · 2 TB')}<div class="note">${t('sim_line')}</div>`})}</div>`;
+      case 'cams': return panel({title:t('sec_cams'),body:`<div class="scroll"><table class="tbl"><thead><tr><th>${t('name')}</th><th>${t('resolution')}</th><th>${t('iso')}</th><th>${t('status')}</th></tr></thead>
+        <tbody>${S.cams.map(c=>{const[k,l]=camSt(c);return `<tr><td class="mono">${c.id} · ${esc(nm(c.name))}</td><td class="mono">${c.res}</td>
+          <td>${c.iso?st('ok','ON'):'—'}</td><td>${st(k,l)}</td></tr>`}).join('')}</tbody></table></div>
+        <div class="sim-note">${t('sim_cams')}</div>`});
+      case 'keys': return panel({title:t('sec_keys'),body:`<div class="keylist">
+        ${[[['F1'],t('cut')],[['F2'],t('wipe')],[['F3'],t('fade')],[['1-6'],t('sources')],[['Space'],t('take')],[['M'],t('mute')]]
+          .map(([k,l])=>`<div class="kv"><span class="mut">${l}</span><span class="hotrow">${k.map(x=>`<span class="keycap">${x}</span>`).join('')}</span></div>`).join('')}</div>`});
+      case 'dest': return panel({title:t('sec_dest'),body:S.dests.map(d=>`<div class="kv"><span>${esc(nm(d.n))}</span>
+        <span class="row" style="gap:6px"><span class="mono">${d.res}</span>${st(d.st==='on'?'ok':d.st==='warn'?'warn':'idle',d.st==='on'?t('streaming'):d.st==='warn'?t('unstable'):t('stopped'))}</span></div>`).join('')+`<div class="sim-note">${t('sim_stream')}</div>`});
+      case 'gfx': return panel({title:t('sec_gfx'),body:Object.entries(S.gfx).map(([k,v])=>
+        `<div class="kv"><span>${t('layer_'+k)}</span><span class="row" style="gap:8px">${st(v?'ok':'idle',v?t('on_screen'):t('hidden'))}
+        <button type="button" class="tgl ${v?'on':''}" data-act="layer" data-id="${k}" aria-pressed="${v}"></button></span></div>`).join('')});
+      case 'audio': return panel({title:t('sec_audio'),body:S.chans.map(c=>`<div class="kv"><span>${esc(nm(c.n))}</span>
+        <span class="row" style="gap:8px"><span class="num">${c.mute?'—':c.db.toFixed(1)}</span><button type="button" class="tgl ${c.mute?'':'on'}" data-act="mute" data-id="${c.id}" aria-label="${esc(nm(c.n))}"></button></span></div>`).join('')});
+      case 'roles': return panel({title:t('sec_roles'),body:S.roles.map(r=>`<div class="kv"><span>${esc(nm(r))}</span><span class="mut tiny">${t('active')}</span></div>`).join('')});
+      case 'logs': return panel({title:t('sec_logs'),body:S.log.map(l=>`<div class="logrow"><span class="t">${l.t}</span><span class="grow">${esc(nm(l.m))}</span></div>`).join('')});
+      default: return `<div class="cfg-grid">
+        ${panel({title:t('profiles'),body:`<div class="profiles">
+          ${[[t('active'),'1080p50 · 6 Mbps'],[t('sec_backup'),'720p50 · 3 Mbps'],['Archive','1080p50 · record only']]
+            .map(([n,m],i)=>`<div class="profile ${i===0?'on':''}" data-act="profile" data-val="${i}" role="button" tabindex="0">
+              <div class="row sp"><span class="tiny" style="font-weight:600">${n}</span>${i===0?st('ok',t('active')):''}</div>
+              <div class="mono">${m}</div></div>`).join('')}</div>`})}
+        ${panel({title:t('sec_general'),body:`${kv('المركز / Center','ميت غمر — الدقهلية')}${kv('المستوى / Level',t('level_center'))}
+          ${kv('اللغة','AR / EN')}${kv('البث التلقائي',st('ok','ON'))}`})}</div>`;
+    }
+  }
+  function config(){
+    return `<div class="screen s-config" id="scr-config">
+      <div class="panel" style="padding:8px">
+        <div class="pt"><h4>${t('sections')}</h4></div>
+        <div class="cfg-nav">${SECS.map(([k,l])=>`<button type="button" data-act="cfg-sec" data-val="${k}" class="${S.cfgSection===k?'on':''}">
+          <span>${t(l)}</span>${S.cfgSection===k?'<span class="acc">•</span>':''}</button>`).join('')}</div>
+      </div>
+      <div class="cfg-body">
+        <div class="panel" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div class="col"><b style="font-size:13px">${t('sec_'+S.cfgSection)}</b>
+            <span class="tiny ${S.cfgDirty?'warn':'mut'}">${S.cfgDirty?t('unsaved'):t('active')}</span></div>
+          <div class="row" style="gap:6px">
+            <button type="button" class="btn sm ghost" data-act="cfg-reset">${t('cancel')}</button>
+            <button type="button" class="btn sm pri" data-act="cfg-save">${t('save_changes')}</button>
+          </div>
+        </div>
+        <div class="scroll" style="min-height:0">${cfgBody()}</div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- roles ---------------- */
+  function roles(){
+    const cell = (r,c) => { const v=S.perms[r][c]; const label = v===1?'✓':v===0.5?'◐':'—';
+      return `<button type="button" data-act="perm" data-id="${r}" data-val="${c}" data-v="${v}" aria-label="${esc(nm(S.roles[c]))} · ${esc(nm(S.permMods[r]))}">${label}</button>`; };
+    return `<div class="screen s-roles" id="scr-roles">
+      ${panel({title:t('roles_matrix'),hint:t('legend'),body:`<div class="grow-body scroll tbl-wrap"><table class="matrix">
+        <thead><tr><th>${t('module')}</th>${S.roles.map(r=>`<th>${esc(nm(r))}</th>`).join('')}</tr></thead>
+        <tbody>${S.permMods.map((m,r)=>`<tr><td>${esc(nm(m))}</td>${S.roles.map((_,c)=>`<td>${cell(r,c)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>`})}
+      <div class="col" style="gap:12px;min-height:0">
+        ${panel({title:t('role_detail'),hint:chip(S.roles[S.roleIdx]?nm(S.roles[S.roleIdx]):''),body:`
+          <div class="rolelist">${S.roles.map((r,i)=>`<button type="button" data-act="role" data-val="${i}" class="${i===S.roleIdx?'on':''}">${esc(nm(r))}</button>`).join('')}</div>
+          <div class="rule"></div>
+          ${kv(t('users'),N('2'))}${kv(t('last_login'),N('20:02'))}${kv(t('locked'),st('ok','ON'))}
+          ${btn(t('add_role'),{cls:'sm pri block',act:'add-role'})}`})}
+        ${panel({cls:'grow-body',title:t('rules'),body:`<ul class="dots">
+          <li>«مدير النظام» هو الوحيد اللي بيعدّل الأدوار والمفاتيح.</li>
+          <li>«مدير البث» بيمسك الهواء والانتقالات ومش بيمسك إدارة المستخدمين.</li>
+          <li>«مدير الإنتاج» بيقرأ كل حاجة وبيعدّل الإعدادات، ومش بيقطع على الهواء.</li>
+          <li>أي تصحيح في إدارة المباراة بيتسجل باسم صاحبه في أثر المراجعة.</li>
+        </ul>`})}
+      </div>
+    </div>`;
+  }
+
+  return {dash,director,cams,gfx,match,replay,audio,stream,config,roles,clockTxt,scoreBug};
+})();

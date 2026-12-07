@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OM AGARM SPORTS — تفاعل حقيقي / محاكاة</title>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/screens.css">
+<link rel="stylesheet" href="assets/css/responsive.css">
+<style>
+  body{overflow:auto}
+  .doc{max-width:940px;margin:0 auto;padding:28px 18px 60px;display:flex;flex-direction:column;gap:16px}
+  .doc h1{font-size:22px;font-weight:600}
+  .doc .lead{font-size:12.5px;color:var(--tx2);line-height:1.8}
+  table.doc-t{width:100%;border-collapse:collapse;font-size:12px}
+  table.doc-t th{font-size:10px;letter-spacing:.06em;color:var(--tx2);text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+  table.doc-t td{padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+  table.doc-t td:first-child{width:44%}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+  .tag.real{color:var(--acc);border-color:#3a441f;background:#1a2110}
+  .tag.sim{color:#b9c2ab;border-style:dashed}
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--acc);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="row sp wrap" style="gap:10px">
+    <h1>إيه اللي تفاعل حقيقي وإيه اللي محاكاة</h1>
+    <a class="back" href="index.html">← رجوع للنموذج</a>
+  </div>
+  <p class="lead">النموذج ده تصميم تفاعلي للواجهة، مش نظام إنتاج موصول بأجهزة. كل ما هو «محاكاة» مكتوب كذلك جوه الشاشة نفسها كمان.</p>
+  <table class="doc-t">
+    <thead><tr><th>البند</th><th>النوع</th><th>التفاصيل</th></tr></thead>
+    <tbody>
+      <tr><td>التنقل بين العشر شاشات (سايدبار / شريط سفلي على الموبايل)</td><td><span class="tag real">تفاعل حقيقي</span></td><td>بيغيّر الشاشة فعليًا، وبيتحدّث الـURL (hash) والـback/forward بيشتغلوا.</td></tr>
+      <tr><td>التابات جوه الشاشة (المصادر/سجل الإشارة، سكوربورد/تشكيلات/إحصائيات، أقسام الإعدادات)</td><td><span class="tag real">تفاعل حقيقي</span></td><td>بتبدّل المحتوى المعروض فورًا.</td></tr>
+      <tr><td>النوافذ المنبثقة والتأكيدات</td><td><span class="tag real">تفاعل حقيقي</span></td><td>إيقاف الهواء، تشغيل/إيقاف وجهة، حذف كليب، إضافة دور، تفاصيل كاميرا، عرض مفتاح البث.</td></tr>
+      <tr><td>تبديل عربي / إنجليزي</td><td><span class="tag real">تفاعل حقيقي</span></td><td>كل النصوص بتبدّل، والاتجاه بيتقلب RTL/LTR، وخط عربي/لاتيني حسب اللغة.</td></tr>
+      <tr><td>حالات فاضي / تحميل / خطأ</td><td><span class="tag real">تفاعل حقيقي</span></td><td>قابلة للتبديل في: سجل الأحداث، الكليبات، حالة الاتصال، سجل الإشارة.</td></tr>
+      <tr><td>تعديل النتيجة، تسجيل الأحداث، تراجع، تعديل الصلاحيات، إضافة دور</td><td><span class="tag real">تفاعل حقيقي</span></td><td>بيتغيّر في الصفحة نفسها وبينعكس على الشاشات المرتبطة. مفيش تخزين بعد إعادة التحميل.</td></tr>
+      <tr><td>ربط الشاشات</td><td><span class="tag real">تفاعل حقيقي</span></td><td>اختيار كاميرا بيغيّر المخرج، تشغيل الجرافيكس بيظهر على معاينة PROGRAM، النتيجة بتظهر في السكوربورد.</td></tr>
+      <tr><td>الكاميرات والفيديو</td><td><span class="tag sim">محاكاة</span></td><td>مفيش فيديو حقيقي ولا اتصال بأي كاميرا — الشاشات رسم بديل (placeholder).</td></tr>
+      <tr><td>البث المتعدد ومفاتيح البث</td><td><span class="tag sim">محاكاة</span></td><td>مفيش بث ولا اتصال بيوتيوب/فيسبوك/تيك توك. المفاتيح ظاهرة كـ«مخفي» وبتفتح رسالة توضيحية بس.</td></tr>
+      <tr><td>مقاييس الصوت</td><td><span class="tag sim">محاكاة</span></td><td>حركة بصرية بس — مفيش صوت داخل أو خارج.</td></tr>
+      <tr><td>بيانات العينة (فرق، لاعبين، دوري، ملعب)</td><td><span class="tag sim">محاكاة</span></td><td>أسماء محلية واقعية لكنها غير رسمية: دوري مركز ميت غمر — الدرجة الأولى.</td></tr>
+      <tr><td>الترتيب التنظيمي (قرية ← مركز ← محافظة)</td><td><span class="tag sim">مبدئي</span></td><td>معروض كـ«المستوى: دوري مركز» لحد ما يتأكد الترتيب النهائي.</td></tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

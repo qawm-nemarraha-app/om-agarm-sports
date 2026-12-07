@@ -1,0 +1,125 @@
+/* app shell: nav, topbar, routing, clock, events */
+window.OA = (function(){
+  const NAV=[['dash','nav_dash','1'],['director','nav_director','2'],['cams','nav_cams','3'],['gfx','nav_gfx','4'],
+    ['match','nav_match','5'],['replay','nav_replay','6'],['audio','nav_audio','7'],['stream','nav_stream','8'],
+    ['config','nav_config','9'],['roles','nav_roles','0']];
+  const {t,nm,esc,btn,chip,st} = U;
+  let root=null, timer=null;
+
+  const navHTML = () => NAV.map(([k,l,key])=>`<button type="button" data-act="goto" data-val="${k}" class="${S.screen===k?'on':''}">
+      ${U.icon(k,'ic')}<span class="lbl">${t(l)}</span><span class="kbd">${key}</span></button>`).join('');
+
+  const topbarHTML = () => `
+    <div class="tb-title" id="oa-title">
+      <b>${t('nav_'+S.screen)}</b><span>${t('sub_'+S.screen)}</span>
+    </div>
+    <span class="scorechip"><span class="mono" style="font-size:9.5px;color:#9AA38B">${esc(nm(S.home))}</span>
+      <span class="num">${S.score[0]}-${S.score[1]}</span>
+      <span class="mono" style="font-size:9.5px;color:#9AA38B">${esc(nm(S.away))}</span></span>
+    <span class="clock" id="tb-clock">${SCR.clockTxt()}</span>
+    <button type="button" class="livechip ${S.onAir?'on':''}" data-act="onair" aria-pressed="${S.onAir}">
+      <span class="d"></span>${S.onAir?t('onair'):t('offline')}</button>
+    <button type="button" class="langbtn" data-act="lang" aria-label="${t('switch_lang')}" title="${t('switch_lang')}">
+      ${U.icon('globe')} ${S.lang==='ar'?'EN':'AR'}</button>
+    <button type="button" class="iconbtn" data-act="about" aria-label="${t('about')}" title="${t('about')}">${U.icon('info')}</button>`;
+
+  function shell(){
+    root.innerHTML = `<div class="app">
+      <aside class="side">
+        <div class="brand"><span class="mark">OA</span><span class="txt"><b>${t('app_name')}</b><span>${t('app_sub')}</span></span></div>
+        <nav class="nav" aria-label="${t('app_name')}">${navHTML()}</nav>
+        <div class="who"><span class="av">MA</span><span class="txt"><b>Mohamed A.</b><span>${t('onair')} · Studio 1</span></span></div>
+      </aside>
+      <div class="main">
+        <header class="topbar">${topbarHTML()}</header>
+        <div class="view" id="oa-view"></div>
+      </div></div>`;
+  }
+
+  function render(){
+    if(!root) return;
+    const v = root.querySelector('#oa-view');
+    if(v) v.innerHTML = SCR[S.screen]();
+    const tb = root.querySelector('.topbar'); if(tb) tb.innerHTML = topbarHTML();
+    root.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.val===S.screen));
+    root.querySelectorAll('.js-clock').forEach(el=>el.textContent = SCR.clockTxt());
+  }
+  window.renderScreen = render;
+
+  function applyLang(){
+    const ar = S.lang==='ar';
+    root.setAttribute('dir', ar?'rtl':'ltr');
+    root.setAttribute('lang', S.lang);
+    document.documentElement.setAttribute('dir', ar?'rtl':'ltr');
+    document.documentElement.setAttribute('lang', S.lang);
+  }
+
+  function tick(){
+    if(S.running && S.onAir){ S.clock++; }
+    if(!root) return;
+    const tb=root.querySelector('#tb-clock'); if(tb) tb.textContent = SCR.clockTxt();
+    root.querySelectorAll('.js-clock').forEach(el=>el.textContent = SCR.clockTxt());
+  }
+
+  function go(screen){
+    if(!NAV.some(n=>n[0]===screen)) return;
+    S.screen = screen;
+    if(location.hash.slice(1)!==screen){ try{ history.replaceState(null,'','#'+screen); }catch(e){ location.hash=screen; } }
+    render();
+    const v=root.querySelector('#oa-view'); if(v) v.scrollTop=0;
+  }
+
+  function bind(){
+    root.addEventListener('click', e=>{
+      const el = e.target.closest('[data-act]');
+      if(!el || !root.contains(el)) return;
+      const act = el.dataset.act;
+      if(window.ACT[act]){ e.preventDefault(); window.ACT[act](el.dataset, el); }
+    });
+    root.addEventListener('input', e=>{
+      const el = e.target.closest('[data-bind]'); if(!el) return;
+      const k = el.dataset.bind, v = el.value;
+      if(k==='notes') S.notes = v;
+      else if(k==='vol'){ const c=S.chans.find(x=>x.id===el.dataset.id); if(c){ c.vol=+v; c.lvl=Math.round(+v*1.05); } }
+      else if(k==='master'){ /* visual only */ }
+      else if(k==='home'||k==='away'){ S[k][S.lang] = v; }
+      else if(k==='homeColor'){ S.home.color = v; }
+      else if(k==='awayColor'){ S.away.color = v; }
+      else if(k==='scrub'){ /* visual only */ }
+      else { S.cfgDirty = true; }
+    });
+    root.addEventListener('change', e=>{
+      const el = e.target.closest('[data-bind]'); if(!el) return;
+      if(['home','away','homeColor','awayColor'].includes(el.dataset.bind)) render();
+      if(el.tagName==='SELECT') S.cfgDirty = true;
+    });
+  }
+
+  document.addEventListener('keydown', e=>{
+    const tag = (e.target.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='textarea'||tag==='select') return;
+    if(e.key==='Escape'){ U.closeModal(); return; }
+    if(e.key==='F1'){ e.preventDefault(); ACT.take({val:'cut'}); return; }
+    if(e.key==='F2'){ e.preventDefault(); ACT.take({val:'wipe'}); return; }
+    if(e.key==='F3'){ e.preventDefault(); ACT.take({val:'fade'}); return; }
+    if(e.key==='F4'){ e.preventDefault(); ACT.take({val:'swap'}); return; }
+    const idx = NAV.findIndex(n=>n[2]===e.key);
+    if(idx>-1){ go(NAV[idx][0]); }
+  });
+
+  window.addEventListener('hashchange', ()=>{
+    const h=location.hash.slice(1);
+    if(NAV.some(n=>n[0]===h) && h!==S.screen){ S.screen=h; render(); }
+  });
+
+  function mount(el){
+    root = el; U.rootEl = el;
+    const h = (location.hash||'').slice(1);
+    if(NAV.some(n=>n[0]===h)) S.screen = h;
+    applyLang(); shell(); bind(); render();
+    if(timer) clearInterval(timer);
+    timer = setInterval(tick, 1000);
+    return {render, go};
+  }
+  return {mount, render, go, applyLang, shell};
+})();

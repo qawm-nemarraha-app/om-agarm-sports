@@ -1,0 +1,100 @@
+/* ============ breakpoints: desktop > tablet > phone ============ */
+
+/* ---- ≤1200px : icon rail ---- */
+@media (max-width:1200px){
+  :root{--side:72px}
+  .brand{padding-inline:4px;justify-content:center}
+  .brand .txt{display:none}
+  .nav button{justify-content:center;padding:10px 8px}
+  .nav .lbl,.nav .kbd{display:none}
+  .side .who{justify-content:center}
+  .side .who .txt{display:none}
+  .s-gfx{grid-template-columns:1fr 1.4fr}
+  .s-gfx > :nth-child(3){grid-column:1 / -1}
+  .dash-bot{grid-template-columns:1fr 1fr}
+  .dash-bot > :last-child{grid-column:1 / -1}
+  .destcards{grid-template-columns:repeat(2,1fr)}
+  .transbar{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ---- ≤1024px : tablet, single column, natural heights ---- */
+@media (max-width:1024px){
+  .app{height:auto;min-height:100dvh;overflow:visible}
+  .main{height:auto;min-height:0}
+  .view{overflow:visible;align-items:stretch}
+  .screen{height:auto;min-height:0}
+  .s-dash,.s-director,.s-cams,.s-gfx,.s-match,.s-replay,.s-audio,.s-stream,.s-config,.s-roles{
+    display:flex;flex-direction:column;gap:var(--gap)}
+  .dash-mid,.dash-bot,.dir-mon,.dir-bottom,.audio-foot,.stream-bottom,.cfg-grid{grid-template-columns:1fr}
+  .s-gfx > :nth-child(3){grid-column:auto}
+  .mv{grid-template-columns:repeat(3,1fr);grid-template-rows:auto;gap:6px}
+  .mv .mon{min-height:78px}
+  .dir-mon .mon{min-height:180px}
+  .gfx-preview{min-height:300px}
+  .rp-mon{min-height:220px}
+  .strips{grid-template-columns:repeat(3,1fr);grid-template-rows:auto}
+  .strip .meter{height:90px;flex:none}
+  .s-audio .strip.master{grid-column:1 / -1}
+  .profiles{grid-template-columns:1fr 1fr}
+  .cfg-nav{flex-direction:row;flex-wrap:wrap;overflow:visible}
+  .cfg-nav button{flex:0 0 auto}
+  .s-config{display:flex;flex-direction:column}
+  .camrow{grid-template-columns:46px 1fr auto}
+  .camrow .acts{grid-column:1 / -1;justify-content:flex-end}
+  .legend{grid-template-columns:1fr}
+}
+
+/* ---- ≤760px : phone ---- */
+@media (max-width:760px){
+  :root{--side:0px;--top:54px;--gap:10px;--r-card:16px}
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset-block-end:0;inset-inline:0;inset-block-start:auto;height:auto;
+    flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;
+    border-inline-end:0;border-top:1px solid #191d12;z-index:40;background:#0A0C08}
+  .brand,.side .who{display:none}
+  .nav{flex-direction:row;overflow-x:auto;gap:2px;padding-bottom:2px}
+  .nav button{flex-direction:column;gap:3px;min-width:62px;padding:6px 4px;font-size:9px;border-radius:9px}
+  .nav .lbl{display:block;font-size:9px}
+  .nav .ic{width:18px;height:18px}
+  .main{padding-block-end:62px}
+  .topbar{padding:0 10px;gap:7px}
+  .tb-title span{display:none}
+  .tb-title b{font-size:13px}
+  .clock{font-size:16px}
+  .scorechip{display:none}
+  .view{padding:10px 10px 12px;overflow:visible}
+  .screen{min-height:0}
+  .mhead h2{font-size:15px}
+  .mhead .acts{gap:6px}
+  .mhead .acts .btn{height:30px;padding:0 10px;font-size:11px}
+  .panel{padding:11px 12px;gap:8px}
+  .grid.g3,.grid.g4{grid-template-columns:1fr 1fr}
+  .quickgrid{grid-template-columns:1fr 1fr}
+  .destcards{grid-template-columns:1fr}
+  .transbar{grid-template-columns:1fr 1fr}
+  .transbar .btn{height:48px;font-size:12px}
+  .eventbtns{grid-template-columns:1fr 1fr}
+  .presets{grid-template-columns:repeat(5,1fr)}
+  .strips{grid-template-columns:repeat(2,1fr)}
+  .strip .meter{height:70px}
+  .matrix{font-size:9px}
+  .matrix button{width:22px;height:22px;font-size:10px}
+  .modal{width:100%;max-height:88vh;border-radius:18px 18px 0 0;align-self:end}
+  .backdrop{align-items:end;padding:0}
+  .toasts{inset-inline:12px;inset-block-end:74px}
+  .profiles{grid-template-columns:1fr}
+  .formgrid{grid-template-columns:1fr}
+  .keylist{grid-template-columns:1fr}
+  .legend{grid-template-columns:1fr}
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+
+/* ---- ≤430px : small phone ---- */
+@media (max-width:430px){
+  .nav button{min-width:56px}
+  .grid.g3,.grid.g4,.quickgrid,.eventbtns{grid-template-columns:1fr}
+  .destcards{grid-template-columns:1fr}
+  .strips{grid-template-columns:1fr 1fr}
+  .mhead .acts{width:100%}
+  .sb{transform:scale(.86);transform-origin:top center}
+}

@@ -1,0 +1,180 @@
+/* all interactions */
+window.ACT = (function(){
+  const {t,nm,esc,btn,chip,st,modal,closeModal,toast} = U;
+
+  const playerList = () => [P.p1,P.p2,P.p3,P.p4,P.p5,P.p6,P.p7,P.p8];
+  const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+  function render(){ window.renderScreen(); }
+
+  const A = {
+    goto: d => { location.hash = d.val; },
+
+    lang: () => { S.lang = S.lang==='ar'?'en':'ar'; window.OA.applyLang(); window.OA.shell(); render(); },
+
+    onair: () => {
+      if(S.onAir){
+        modal({title:t('off_air_warn'),sub:t('off_air_body'),
+          acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('confirm'),{cls:'dang',act:'onair-confirm'})}`});
+      } else { S.onAir=true; toast(t('went_on')); render(); }
+    },
+    'onair-confirm': () => { S.onAir=false; closeModal(); toast(t('went_off')); render(); },
+
+    about: () => {
+      const rows=[
+        ['التنقل بين العشر شاشات','real'],['التابات جوه كل شاشة','real'],['النوافذ المنبثقة والتأكيدات','real'],
+        ['تبديل عربي/إنجليزي واتجاه RTL/LTR','real'],['حالات فاضي/تحميل/خطأ','real'],
+        ['تعديل النتيجة والأحداث والصلاحيات','real'],['ربط الشاشات (كاميرا ← مخرج، جرافيكس ← معاينة)','real'],
+        ['الكاميرات والفيديو','sim'],['البث والوجهات ومفاتيح البث','sim'],['مقاييس الصوت','sim'],
+        ['أي بيانات حيّة من جهاز أو منصة','sim'],
+      ];
+      modal({title:t('real_sim_title'),sub:t('real_sim_sub'),body:`
+        <div class="legend">${rows.map(([n,k])=>`<div class="item">
+          <span class="tag ${k}">${k==='real'?t('state_data'):t('sim_tag')}</span><span>${n}</span></div>`).join('')}</div>
+        <div class="note" style="margin-top:12px">الحالة بتترجع لقيمها الأصلية عند إعادة تحميل الصفحة، ومفيش أي بيانات بتتسجل أو بتتبعت لأي جهاز أو منصة.</div>`,
+        acts:btn(t('close'),{cls:'pri',act:'close'})});
+    },
+
+    close: () => closeModal(),
+
+    state: d => { S.states[d.key]=d.val; render(); },
+
+    /* cameras */
+    cam: d => {
+      const c = S.cams.find(x=>x.id===d.id); if(!c) return;
+      const [k,l] = c.st==='live'?['ok',t('cam_live')]:c.st==='standby'?['warn',t('cam_standby')]:['idle',t('cam_off')];
+      modal({title:`${c.id} — ${nm(c.name)}`,sub:t('cam_detail'),body:`
+        ${U.kv(t('resolution'),'1920×1080')}${U.kv(t('fps'),'50')}${U.kv(t('iso'),c.iso?'ON':'OFF')}
+        ${U.kv(t('status'),`<span class="st ${k}"><span class="d"></span>${l}</span>`)}
+        <div class="sim-note" style="margin-top:8px">${t('sim_cams')}</div>`,
+        acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('take_air'),{cls:'pri',act:'cam-air',id:c.id})}`});
+    },
+    'cam-air': d => { S.program=d.id; S.preview=d.id; closeModal(); toast(`${d.id} — ${t('take_air')}`); render(); },
+    'cam-tab': d => { S.camTab=d.val; render(); },
+    'clear-log': () => { S.log=[]; toast(t('cleared')); render(); },
+    preset: () => toast(t('preset_saved')),
+
+    /* director */
+    take: d => {
+      const kind = d.val;
+      if(kind==='swap'){ const p=S.program; S.program=S.preview; S.preview=p; }
+      else { S.program=S.preview; const next=S.cams.find(c=>c.id!==S.program && c.st!=='off'); if(next) S.preview=next.id; }
+      S.transition = kind;
+      const pg = document.querySelector('#scr-director .mon.pg');
+      if(pg){ pg.classList.remove('flash'); void pg.offsetWidth; pg.classList.add('flash'); }
+      toast(`${t(kind)} → ${S.program}`);
+      render();
+    },
+    'trans-settings': () => modal({title:t('trans_settings'),sub:t('transition_note'),
+      body:`${U.kv(t('type'),chip(t(S.transition)))}${U.kv(t('duration'),'0.6s')}
+        <div class="seg" style="margin-top:8px">${['0.3s','0.6s','1.0s'].map((v,i)=>
+          `<button type="button" class="${i===1?'on':''}" data-act="toast" data-val="saved">${v}</button>`).join('')}</div>`,
+      acts:btn(t('close'),{cls:'sec',act:'close'})}),
+
+    /* graphics */
+    layer: d => { S.gfx[d.id]=!S.gfx[d.id]; toast(S.gfx[d.id]?t('taken_air'):t('hidden_ok')); render(); },
+    'gfx-tab': d => { S.gfxTab=d.val; render(); },
+    'gfx-take': () => { S.gfx.score=true; S.gfx.bug=true; toast(t('taken_air')); render(); },
+    'gfx-hide': () => { Object.keys(S.gfx).forEach(k=>S.gfx[k]=false); toast(t('hidden_ok')); render(); },
+    score: d => {
+      const i = d.id==='home'?0:1; const v = parseInt(d.val,10);
+      S.score[i] = Math.max(0, S.score[i]+v); render();
+    },
+
+    /* match */
+    event: d => {
+      const type = d.val;
+      const opts = playerList().map((p,i)=>`<option value="${i}">${esc(nm(p))}</option>`).join('');
+      modal({title:`${t('add_event')} — ${t(type)}`,sub:t('pick_player'),body:`
+        <div><span class="lbl">${t('player')}</span><div class="field"><select id="ev-p">${opts}</select></div></div>
+        <div style="margin-top:9px"><span class="lbl">${t('team')}</span><div class="field"><select id="ev-t">
+          <option value="home">${esc(nm(S.home))}</option><option value="away">${esc(nm(S.away))}</option></select></div></div>
+        <div class="note" style="margin-top:10px">${t('minute')}: ${fmt(S.clock)}</div>`,
+        acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('save'),{cls:'pri',act:'event-add',val:type})}`});
+    },
+    'event-add': d => {
+      const pi = parseInt(document.getElementById('ev-p').value,10);
+      const team = document.getElementById('ev-t').value;
+      const p = playerList()[pi];
+      S.events.unshift({m:fmt(S.clock),type:d.val,team,p});
+      if(d.val==='goal') S.score[team==='home'?0:1]++;
+      closeModal(); toast(t('event_added')); render();
+    },
+    'event-edit': d => {
+      const i = parseInt(d.val,10); const e = S.events[i]; if(!e) return;
+      modal({title:t('edit'),sub:`${e.m} · ${t(e.type)}`,body:`<div class="note">${esc(nm(e.p)||'—')}</div>`,
+        acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('del'),{cls:'dang',act:'event-del',val:i})}`});
+    },
+    'event-del': d => { S.events.splice(parseInt(d.val,10),1); closeModal(); render(); },
+    undo: () => {
+      const e = S.events.find(x=>x.type!=='kick'); if(!e) return;
+      S.events = S.events.filter(x=>x!==e);
+      if(e.type==='goal'){ const i=e.team==='home'?0:1; S.score[i]=Math.max(0,S.score[i]-1); }
+      toast(t('undid')); render();
+    },
+    'clock-toggle': () => { S.running=!S.running; toast(S.running?t('resume'):t('pause')); render(); },
+
+    /* replay */
+    speed: () => { toast(t('saved')); },
+    'save-clip': () => {
+      modal({title:t('save_moment'),sub:`${S.preview} · ${fmt(S.clock)}`,body:`
+        <div><span class="lbl">${t('clip_name')}</span><div class="field"><input id="clip-name" value="${t('goal')} — ${esc(nm(S.home))} ${Math.floor(S.clock/60)}'"></div></div>`,
+        acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('save'),{cls:'pri',act:'clip-add'})}`});
+    },
+    'clip-add': () => {
+      const name = (document.getElementById('clip-name')||{}).value || 'Clip';
+      S.clips.unshift({id:S.clipSeq++, name:{ar:name,en:name}, dur:'00:10.0', cam:S.preview, st:'ok'});
+      closeModal(); toast(t('clip_saved')); render();
+    },
+    'clip-del': d => {
+      modal({title:t('delete_clip'),sub:t('delete_clip_body'),
+        acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('del'),{cls:'dang',act:'clip-del-ok',val:d.id})}`});
+    },
+    'clip-del-ok': d => { S.clips = S.clips.filter(c=>String(c.id)!==String(d.id)); closeModal(); toast(t('deleted')); render(); },
+
+    /* audio */
+    mute: d => { const c=S.chans.find(x=>x.id===d.id); if(c){ c.mute=!c.mute; } render(); },
+    solo: d => { S.chans.forEach(c=>c.mute = c.id!==d.id); render(); },
+    'mute-all': () => { S.chans.forEach(c=>c.mute=true); toast(t('mute_all')); render(); },
+
+    /* stream */
+    'dest-on': d => {
+      const dest = S.dests.find(x=>x.id===d.id);
+      modal({title:t('start_stream'),sub:U.fill(t('start_stream_body'),{x:nm(dest.n)}),
+        acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('start'),{cls:'pri',act:'dest-on-ok',val:d.id})}`});
+    },
+    'dest-on-ok': d => { const x=S.dests.find(v=>v.id===d.id); if(x){x.st='on';} closeModal(); toast(t('started')); render(); },
+    'dest-off': d => {
+      modal({title:t('stop')+' — '+nm(S.dests.find(x=>x.id===d.id).n),sub:t('sim_line'),
+        acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('stop'),{cls:'dang',act:'dest-off-ok',val:d.id})}`});
+    },
+    'dest-off-ok': d => { const x=S.dests.find(v=>v.id===d.id); if(x){x.st='off';} closeModal(); toast(t('stopped_ok')); render(); },
+    key: () => modal({title:t('key_blocked'),sub:t('key_blocked_body'),acts:btn(t('close'),{cls:'sec',act:'close'})}),
+
+    /* config */
+    'cfg-sec': d => { S.cfgSection=d.val; render(); },
+    'cfg-save': () => { S.cfgDirty=false; toast(t('changes_saved')); render(); },
+    'cfg-reset': () => { S.cfgDirty=false; render(); },
+    profile: () => toast(t('saved')),
+
+    /* roles */
+    perm: d => {
+      const r=+d.id, c=+d.val; const cur=S.perms[r][c];
+      S.perms[r][c] = cur===1?0.5:(cur===0.5?0:1);
+      render();
+    },
+    role: d => { S.roleIdx=+d.val; render(); },
+    'add-role': () => modal({title:t('add_role'),body:`
+        <div><span class="lbl">${t('role_name')}</span><div class="field"><input id="role-name" placeholder="${t('role_name')}"></div></div>`,
+        acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('add'),{cls:'pri',act:'role-add'})}`}),
+    'role-add': () => {
+      const el=document.getElementById('role-name'); const v=(el&&el.value||'').trim();
+      if(!v){ if(el) el.parentElement.classList.add('err'); return; }
+      S.roles.push({ar:v,en:v}); S.perms.forEach(row=>row.push(0));
+      closeModal(); toast(t('role_added')); render();
+    },
+
+    toast: d => toast(t(d.val)),
+  };
+  return A;
+})();
