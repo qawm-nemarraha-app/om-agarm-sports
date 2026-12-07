@@ -5,8 +5,10 @@
 
 ## التشغيل
 
-1. افتح `index.html` في المتصفح مباشرة (دبل كليك) — بيشتغل من الملف نفسه.
-2. أو من تيرمنال: `cd om-agarm-app && python3 -m http.server 8000` وبعدين `http://localhost:8000`
+- `index.html` — صفحة البداية: تختار منها تطبيق المشاهدة أو لوحة الإدارة.
+- `app.html` — النموذج نفسه (شل واحد للمنتجين). بيقبل `?product=viewer|admin` و`?screen=<key>` و`?lang=en`.
+- محليًا: `cd om-agarm-app && python3 -m http.server 8000` ثم `http://localhost:8000`.
+- كل المسارات نسبية (بدون `/` في البداية وبدون `file://`)، فالمجلد يشتغل كموقع ثابت على أي استضافة بدون تعديل.
 
 ## الشريط العلوي
 
@@ -17,7 +19,8 @@
 ## الملفات
 
 ```
-index.html                       هيكل التطبيق (shell)
+index.html                       صفحة البداية (اختيار المنتج)
+app.html                         هيكل التطبيق (shell)
 assets/css/screens.css           ستايل الشاشات والمكوّنات
 assets/css/app.css               ستايل الشل + الاستجابة للمقاسات
 assets/css/fonts.css             تعريفات الخطوط

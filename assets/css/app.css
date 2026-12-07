@@ -94,3 +94,9 @@ html,body{height:100%;background:#06080A;font-family:var(--ar);color:var(--ink)}
   .seg button{padding:0 8px;font-size:10px}
   .lbtn{padding:0 9px;font-size:10px}
 }
+
+.admin-stage .admin-frame{margin:0}
+#admin-inner{width:1440px}
+
+#admin-stage{direction:ltr}
+#admin-stage .admin-frame{direction:rtl}

@@ -95,6 +95,7 @@
     } else {
       var s2 = Math.max(0.3, Math.min(1, av / 900, aw / 1440));
       adminInner.style.transform = "scale(" + s2.toFixed(3) + ")";
+      adminInner.style.width = "1440px";
       adminStage.style.width = Math.round(1440 * s2) + "px";
       adminStage.style.height = Math.round(900 * s2) + "px";
     }
@@ -192,6 +193,7 @@
 
   var qs = new URLSearchParams(location.search);
   if (qs.get("lang") === "en") setLang("en");
-  show(qs.get("screen") || "home");
+  var first = qs.get("screen") || (qs.get("product") === "admin" ? "a-ov" : "home");
+  show(first);
   setTimeout(fit, 80);
 })();
