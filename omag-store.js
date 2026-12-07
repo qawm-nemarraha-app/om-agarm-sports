@@ -30,9 +30,9 @@
     ],
 
     leagues: [
-      { id: 'LG-01', name: 'دوري مراكز الشرقية', level: 'مركز', center: 'الزقازيق', governorate: 'الشرقية', logo: null, color: '#FFB627', seasonId: 'SN-01' },
-      { id: 'LG-02', name: 'دوري قرى الزقازيق', level: 'قرية', center: 'الزقازيق', governorate: 'الشرقية', logo: null, color: '#17BFA6', seasonId: 'SN-02' },
-      { id: 'LG-03', name: 'دوري محافظة الشرقية', level: 'محافظة', center: 'الزقازيق', governorate: 'الشرقية', logo: null, color: '#5B8DEF', seasonId: 'SN-03' }
+      { id: 'LG-01', name: 'دوري مراكز الشرقية', en: 'Sharqia Centres League', level: 'مركز', center: 'الزقازيق', governorate: 'الشرقية', logo: null, color: '#FFB627', seasonId: 'SN-01' },
+      { id: 'LG-02', name: 'دوري قرى الزقازيق', en: 'Zagazig Villages League', level: 'قرية', center: 'الزقازيق', governorate: 'الشرقية', logo: null, color: '#17BFA6', seasonId: 'SN-02' },
+      { id: 'LG-03', name: 'دوري محافظة الشرقية', en: 'Sharqia Governorate League', level: 'محافظة', center: 'الزقازيق', governorate: 'الشرقية', logo: null, color: '#5B8DEF', seasonId: 'SN-03' }
     ],
 
     seasons: [
@@ -42,8 +42,8 @@
     ],
 
     groups: [
-      { id: 'GR-01', seasonId: 'SN-01', name: 'المجموعة أ', order: 1 },
-      { id: 'GR-02', seasonId: 'SN-01', name: 'المجموعة ب', order: 2 }
+      { id: 'GR-01', seasonId: 'SN-01', name: 'المجموعة أ', en: 'Group A', order: 1 },
+      { id: 'GR-02', seasonId: 'SN-01', name: 'المجموعة ب', en: 'Group B', order: 2 }
     ],
 
     stages: [
@@ -53,14 +53,14 @@
     ],
 
     teams: [
-      { id: 'TM-01', leagueId: 'LG-01', name: 'شباب كفر الحاج علي', crest: null, colors: ['#E30613', '#F5F1E8'], village: 'كفر الحاج علي', center: 'الزقازيق' },
-      { id: 'TM-02', leagueId: 'LG-01', name: 'اتحاد ميت راضي', crest: null, colors: ['#F5F1E8', '#0B0F14'], village: 'ميت راضي', center: 'الزقازيق' },
-      { id: 'TM-03', leagueId: 'LG-01', name: 'نجوم منيا القمح', crest: null, colors: ['#17BFA6', '#0B0F14'], village: 'منيا القمح', center: 'منيا القمح' },
-      { id: 'TM-04', leagueId: 'LG-01', name: 'أهلي أبو كبير', crest: null, colors: ['#FFB627', '#0B0F14'], village: 'أبو كبير', center: 'أبو كبير' },
-      { id: 'TM-05', leagueId: 'LG-02', name: 'شباب ههيا', crest: null, colors: ['#5B8DEF', '#F5F1E8'], village: 'ههيا', center: 'ههيا' },
-      { id: 'TM-06', leagueId: 'LG-02', name: 'اتحاد ديرب نجم', crest: null, colors: ['#8FB6FF', '#0B0F14'], village: 'ديرب نجم', center: 'ديرب نجم' },
-      { id: 'TM-07', leagueId: 'LG-02', name: 'أولاد أبو حماد', crest: null, colors: ['#C9A227', '#0B0F14'], village: 'أبو حماد', center: 'أبو حماد' },
-      { id: 'TM-08', leagueId: 'LG-03', name: 'منتخب فاقوس', crest: null, colors: ['#B9C4D4', '#0B0F14'], village: 'فاقوس', center: 'فاقوس' }
+      { id: 'TM-01', leagueId: 'LG-01', name: 'شباب كفر الحاج علي', en: 'Shabab Kafr El-Hag Ali', crest: null, colors: ['#E30613', '#F5F1E8'], village: 'كفر الحاج علي', center: 'الزقازيق' },
+      { id: 'TM-02', leagueId: 'LG-01', name: 'اتحاد ميت راضي', en: 'Ittihad Mit Rady', crest: null, colors: ['#F5F1E8', '#0B0F14'], village: 'ميت راضي', center: 'الزقازيق' },
+      { id: 'TM-03', leagueId: 'LG-01', name: 'نجوم منيا القمح', en: 'Nogoom Minya El-Qamh', crest: null, colors: ['#17BFA6', '#0B0F14'], village: 'منيا القمح', center: 'منيا القمح' },
+      { id: 'TM-04', leagueId: 'LG-01', name: 'أهلي أبو كبير', en: 'Ahly Abu Kebir', crest: null, colors: ['#FFB627', '#0B0F14'], village: 'أبو كبير', center: 'أبو كبير' },
+      { id: 'TM-05', leagueId: 'LG-02', name: 'شباب ههيا', en: 'Shabab Hehya', crest: null, colors: ['#5B8DEF', '#F5F1E8'], village: 'ههيا', center: 'ههيا' },
+      { id: 'TM-06', leagueId: 'LG-02', name: 'اتحاد ديرب نجم', en: 'Ittihad Diarb Negm', crest: null, colors: ['#8FB6FF', '#0B0F14'], village: 'ديرب نجم', center: 'ديرب نجم' },
+      { id: 'TM-07', leagueId: 'LG-02', name: 'أولاد أبو حماد', en: 'Awlad Abu Hammad', crest: null, colors: ['#C9A227', '#0B0F14'], village: 'أبو حماد', center: 'أبو حماد' },
+      { id: 'TM-08', leagueId: 'LG-03', name: 'منتخب فاقوس', en: 'Faqous Select', crest: null, colors: ['#B9C4D4', '#0B0F14'], village: 'فاقوس', center: 'فاقوس' }
     ],
 
     players: [

@@ -1,7 +1,7 @@
 # عقد حقول الستور المشترك — OM AGARM SPORTS
 
 > ملف ثابت مش API. نفس الشكل اللي في `omag-store.js` (المفتاح `omag-store-v1`).
-> التصدير: `data/store-export.json` · تاريخ التوليد: 2026-12-07T15:04:27.282Z
+> التصدير: `data/store-export.json` · تاريخ التوليد: 2026-12-07T15:07:54.472Z
 
 ## المجموعات
 
@@ -64,6 +64,7 @@
 |---|---|---|
 | `id` | string | LG-01 |
 | `name` | string | دوري مراكز الشرقية |
+| `en` | string | Sharqia Centres League |
 | `level` | string | مركز |
 | `center` | string | الزقازيق |
 | `governorate` | string | الشرقية |
@@ -88,6 +89,7 @@
 | `id` | string | GR-01 |
 | `seasonId` | string | SN-01 |
 | `name` | string | المجموعة أ |
+| `en` | string | Group A |
 | `order` | number | 1 |
 
 ### `stages` (3)
@@ -106,6 +108,7 @@
 | `id` | string | TM-01 |
 | `leagueId` | string | LG-01 |
 | `name` | string | شباب كفر الحاج علي |
+| `en` | string | Shabab Kafr El-Hag Ali |
 | `crest` | null | null |
 | `colors` | array<string> | ["#E30613","#F5F1E8"] |
 | `village` | string | كفر الحاج علي |
@@ -364,22 +367,23 @@
 | `target` | string | AR-01 |
 | `note` | string | إدخال بانر نايل تيليكوم |
 
-## العلاقات (متحققة من التصدير نفسه)
 
-- `leagues.seasonId` → `seasons.id`
+## حقل `en` — الاسم الإنجليزي
+
+`leagues.en` · `groups.en` · `teams.en`: نص إنجليزي مكتوب بالإيد (نقل صوتي للأسماء المصرية، مش ترجمة آلية). تطبيق المشاهدين بيقراه في الوضع الإنجليزي.
+
+- `teams.name` عربي للعرض، `teams.en` إنجليزي للعرض، والاتنين لنفس السجل بنفس `id`.
+- مفيش أي اسم فريق مكتوب بالإيد في الشاشات: أي شاشة بتعرض فريق بتقرا من `teams` (بالـ`id`) وبتختار `name` أو `en` حسب اللغة.
+- لو اتضاف فريق جديد، لازم يتضاف معاه `en` في `omag-store.js` الأول.
+
+## العلاقات
+
 - `seasons.leagueId` → `leagues.id`
-- `groups.seasonId` → `seasons.id`
-- `stages.seasonId` → `seasons.id`
-- `teams.leagueId` → `leagues.id` · `teams.village` / `teams.center` نصوص جاهزة للعرض
-- `players.teamId` → `teams.id` · `players.seasonId` → `seasons.id`
-- `matches.leagueId` → `leagues.id` · `matches.seasonId` → `seasons.id` · `matches.stageId` → `stages.id`
-- `matches.homeTeamId` / `matches.awayTeamId` → `teams.id` · `matches.events` مصفوفة أحداث المباراة
-- `matchStats.matchId` → `matches.id`
+- `groups.leagueId` → `leagues.id`
+- `teams.groupId` → `groups.id`
+- `matches.leagueId` → `leagues.id`
+- `matches.homeTeamId` / `matches.awayTeamId` → `teams.id`
+- `matches.stageId` → `stages.id`
+- `players.teamId` → `teams.id`
 
-## اللي مش موجود ومحتاج قرار
-
-- مفيش مجموعة اسمها `venues` (الملعب نص جوه `matches.venue`).
-- مفيش `standings` محسوبة — أي جدول ترتيب بيتحسب من `matches`.
-- مفيش `lineups` — التشكيلات مش في الستور.
-
-أي حقل جديد يتحط في `omag-store.js` الأول وبعدها يظهر في التصدير.
+_أي علاقة مش موجودة في التصدير تتأكد من `omag-store.js` قبل الاستخدام._
