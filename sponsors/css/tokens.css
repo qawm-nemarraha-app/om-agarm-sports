@@ -1,0 +1,51 @@
+/* ============================================================
+   OM AGARM SPORTS — design tokens
+   ثابتة من ملف الهوية. ممنوع تغييرها داخل الشاشات.
+   ============================================================ */
+@font-face{font-family:'PlexA';src:url('../assets/fonts/IBM_Plex_Sans_Arabic-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'PlexA';src:url('../assets/fonts/IBM_Plex_Sans_Arabic-500.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'PlexA';src:url('../assets/fonts/IBM_Plex_Sans_Arabic-600.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:'PlexA';src:url('../assets/fonts/IBM_Plex_Sans_Arabic-700.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/Inter-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/Inter-500.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/Inter-600.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:'Inter';src:url('../assets/fonts/Inter-700.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Barlow';src:url('../assets/fonts/Barlow_Condensed-500.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Barlow';src:url('../assets/fonts/Barlow_Condensed-600.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:'Barlow';src:url('../assets/fonts/Barlow_Condensed-700.ttf') format('truetype');font-weight:700;font-display:swap}
+
+:root{
+  --bg:#0A0C07;
+  --s1:#14170F;
+  --s2:#1C2016;
+  --s3:#232819;
+  --line:#2A3020;
+  --line-soft:rgba(42,48,32,.55);
+  --acc:#C8FF3D;
+  --live:#FF4D3D;
+  --warn:#FFB020;
+  --tx:#F5F7EE;
+  --dim:#9AA38B;
+  --mut:#6E7563;
+  --gate:#8FB6FF;
+  --gold:#E7C56B;
+  --silver:#C6CDD4;
+  --bronze:#D08E5C;
+
+  --r-lg:24px;
+  --r:20px;
+  --r-md:16px;
+  --r-sm:10px;
+  --r-xs:8px;
+
+  --nav-w:248px;
+  --top-h:64px;
+  --gap:16px;
+
+  --ff:'PlexA','Inter',system-ui,sans-serif;
+  --ff-num:'Barlow','Inter',sans-serif;
+  --ff-lat:'Inter','PlexA',sans-serif;
+
+  --shadow:0 24px 60px rgba(0,0,0,.55);
+  --ring:0 0 0 2px rgba(200,255,61,.35);
+}
