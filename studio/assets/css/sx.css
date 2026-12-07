@@ -236,3 +236,7 @@ table.src tr{cursor:pointer}
 .log .li .m{flex:1;min-width:0;color:var(--ink-2)}
 .log .li.warn .m{color:var(--warn)}
 .log .li.ok .m{color:var(--ok)}
+
+.view > .sx-shell .sx-lays{align-items:stretch}
+.view > .sx-shell .lay{height:100%}
+.view > .sx-shell .lay .dia{min-height:52px}
