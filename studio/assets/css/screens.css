@@ -124,9 +124,9 @@
   border:1px solid transparent;border-radius:10px;padding:8px 10px;font-size:var(--fs-11_5);color:var(--n-17);cursor:pointer;text-align:start}
 .cfg-nav button:hover{background:var(--s1);color:var(--tx)}
 .cfg-nav button.on{background:var(--s2);border-color:var(--acc);color:var(--tx)}
-.cfg-body{display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gap);min-height:0}
+.cfg-body{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:var(--gap);min-height:0;overflow:hidden}
 .cfg-body > .scroll{display:flex;flex-direction:column;min-height:0}
-.cfg-body > .scroll > *{flex:1;min-height:0}
+.cfg-body > .scroll > *{flex:0 0 auto;min-height:0}
 .cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);min-height:0}
 .profiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .profile{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer}
