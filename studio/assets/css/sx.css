@@ -308,6 +308,13 @@ table.src tr{cursor:pointer}
   .view > .sx-shell table.src th,.view > .sx-shell table.src td{padding-inline:5px;font-size:10.5px}
   .view > .sx-shell table.src .tiny{display:inline;font-size:9.5px}
   .view > .sx-shell table.src .sx-chip{padding:1px 5px;font-size:9.5px}
-  .view > .sx-shell table.src .acts .btn{padding:2px 5px;font-size:9.5px}
-  .view > .sx-shell table.src th{letter-spacing:0}
+  .view > .sx-shell table.src{table-layout:fixed;width:100%}
+  .view > .sx-shell table.src th:nth-child(1){width:23%}
+  .view > .sx-shell table.src th:nth-child(2){width:21%}
+  .view > .sx-shell table.src th:nth-child(3){width:19%}
+  .view > .sx-shell table.src th:nth-child(4){width:11%}
+  .view > .sx-shell table.src th:nth-child(5){width:12%}
+  .view > .sx-shell table.src th:nth-child(6){width:14%}
+  .view > .sx-shell table.src td{white-space:normal}
+  .view > .sx-shell table.src th{letter-spacing:0;white-space:normal}
 }

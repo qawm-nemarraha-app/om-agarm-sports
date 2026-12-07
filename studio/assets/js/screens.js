@@ -596,11 +596,7 @@ const LIMITS = {delay:300, drop:0.5, batt:25, temp:42, wifi:2};
         <td>${stChip(c)} ${c.id===S.program&&S.onAir?`<span class="sx-chip live"><span class="dot"></span>${t('scene_on_air')}</span>`:''} ${c.id===S.fallbackCam?`<span class="sx-chip pri"><span class="dot"></span>${t('src_fallback_mark')}</span>`:''}</td>
         <td class="num">${m.delay?m.delay+' ms':'—'}</td>
         <td class="num">${m.bitrate==='—'?'—':m.bitrate}<span class="tiny mut"> · ${(m.drop||0).toFixed(1)}%</span></td>
-        <td>${srcWarn(m).slice(0,2).map(w=>`<span class="sx-chip warn"><span class="dot"></span>${w}</span>`).join(' ')}</td>
-        <td><span class="acts">
-          <button type="button" class="sx-btn ghost sm" data-act="src-test" data-id="${c.id}">${t('src_test')}</button>
-          ${c.st==='off'?`<button type="button" class="sx-btn sm" data-act="src-retry" data-id="${c.id}">${t('src_retry')}</button>`:''}
-        </span></td></tr>`; }).join('');
+        <td>${srcWarn(m).slice(0,2).map(w=>`<span class="sx-chip warn"><span class="dot"></span>${w}</span>`).join(' ')}</td></tr>`; }).join('');
 
     const log = (S.log||[]).slice(0,40).map(l=>`<div class="li"><span class="t">${esc(l.t)}</span>
       <span class="sx-chip ${l.k==='warn'?'warn':l.k==='err'?'live':'ok'}"><span class="dot"></span>${l.k==='warn'?'!':l.k==='err'?'×':'✓'}</span>
@@ -628,7 +624,7 @@ const LIMITS = {delay:300, drop:0.5, batt:25, temp:42, wifi:2};
           <section class="sx-panel grow"><div class="ph"><h3>${t('src_list')}</h3><span class="sp"></span>
             <span class="sx-chip">${cams.length} ${t('src_count')}</span></div>
             <div class="pb"><table class="src"><thead><tr><th>${t('sources')}</th><th>${t('device_op')}</th><th>${t('status')}</th>
-              <th>${t('src_delay')}</th><th>${t('src_quality')}</th><th>${t('src_alerts')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>
+              <th>${t('src_delay')}</th><th>${t('src_quality')}</th><th>${t('src_alerts')}</th></tr></thead><tbody>${rows}</tbody></table></div></section>
           <section class="sx-panel log-panel"><div class="ph"><h3>${t('src_log')}</h3><span class="sp"></span>
             <span class="sx-chip">${t('src_last40')}</span></div><div class="pb"><div class="log">${log}</div></div></section>
         </div>
@@ -649,6 +645,8 @@ const LIMITS = {delay:300, drop:0.5, batt:25, temp:42, wifi:2};
               <div class="row" style="gap:6px;margin-top:8px">
                 <button type="button" class="sx-btn pri sm" data-act="cam-air" data-id="${sel.id}">${t('src_take')}</button>
                 <button type="button" class="sx-btn sm" data-act="scene-fallback" data-id="${sel.id}">${t('src_fallback_mark')}</button>
+                <button type="button" class="sx-btn ghost sm" data-act="src-test" data-id="${sel.id}">${t('src_test')}</button>
+                ${sel.st==='off'?`<button type="button" class="sx-btn sm" data-act="src-retry" data-id="${sel.id}">${t('src_retry')}</button>`:''}
               </div>
               <div class="dl-foot">${t('diag_limits')}: ${LIMITS.delay}ms · ${LIMITS.drop}% · ${LIMITS.batt}% · ${LIMITS.temp}° · Wi-Fi ${LIMITS.wifi}/5</div></div></section>
           ${addForm}
