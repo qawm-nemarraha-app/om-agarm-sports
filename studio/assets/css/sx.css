@@ -292,3 +292,8 @@ table.src tr{cursor:pointer}
   font-size:var(--fs-caption);color:var(--ink-3)}
 #self-panel .pb{display:flex;flex-direction:column}
 #self-panel > .pb,#err-panel > .pb{flex:1;min-height:0}
+
+/* sources table: keep every column readable on 1280 */
+.view > .sx-shell table.src th{white-space:nowrap}
+.view > .sx-shell table.src td{white-space:nowrap}
+.view > .sx-shell #list-panel .pb,#list-panel .pb{overflow-x:auto}
