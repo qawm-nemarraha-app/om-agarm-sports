@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OM AGARM — تطبيق المشاهدين</title>
+<meta name="description" content="تطبيق المشاهدين لـ OM AGARM SPORTS — جدول المباريات، النتيجة اللحظية، الفريقين والتشكيل، آخر الأحداث، الرعاة.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2B3AC7">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="OM AGARM">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/viewer.css">
+</head>
+<body>
+<a class="skip" href="#/matches">تخطَّ إلى المحتوى</a>
+
+<div class="app">
+  <header class="hdr">
+    <div class="brand" aria-hidden="true">
+      <svg viewBox="0 0 120 120" role="img" aria-label="OM AGARM">
+        <circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="12"></circle>
+        <path d="M60 17 A43 43 0 0 1 60 103 Z" fill="currentColor"></path>
+      </svg>
+    </div>
+    <div class="hdr-txt">
+      <div class="hdr-t">OM AGARM</div>
+      <div class="hdr-s" id="hdr-sub">تطبيق المشاهدين</div>
+    </div>
+    <button class="iconbtn" id="btn-more" type="button" aria-label="بيانات التطبيق والإعدادات" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle>
+      </svg>
+    </button>
+  </header>
+
+  <div class="srcbar" id="srcbar" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="srcbar-txt">بيتحمّل بيانات الستور…</span>
+  </div>
+
+  <main class="view" id="view" tabindex="-1"></main>
+
+  <nav class="tabbar" id="tabbar" aria-label="أقسام التطبيق"></nav>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-card" role="document">
+    <div class="sheet-hd">
+      <div class="sheet-t" id="sheet-title">التطبيق والبيانات</div>
+      <button class="iconbtn" id="sheet-close" type="button" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="sheet-bd" id="sheet-body"></div>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
