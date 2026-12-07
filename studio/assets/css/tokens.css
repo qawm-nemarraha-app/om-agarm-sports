@@ -1,9 +1,9 @@
 /* OM AGARM SPORTS — design tokens (fixed brand values) */
 :root{
-  --bg:#0A0C07; --s1:#14170F; --s2:#1C2016; --line:#2A3020; --line2:#1d2216;
+  --bg:#0A0C07; --s1:#14170F; --s2:#1C2016; --line:#2A3020; --line-2:#1d2216;
   --acc:#C8FF3D; --acc-d:#A8DC1E; --live:#FF4D3D; --warn:#FFB020;
   --tx:#F5F7EE; --tx2:#9AA38B; --tx3:#6d7563;
-  --f-ar:'IBM Plex Sans Arabic'; --f-lat:'Inter'; --f-num:'Barlow Condensed'; --f-score:var(--f-num);
+  --ff:'IBM Plex Sans Arabic'; --ff-lat:'Inter'; --ff-num:'Barlow Condensed'; --ff-score:var(--ff-num);
   --r-card:20px; --r-btn:11px; --r-chip:999px;
   --side:224px; --top:58px; --gap:12px;
   --shadow:0 24px 60px rgba(0,0,0,.55);

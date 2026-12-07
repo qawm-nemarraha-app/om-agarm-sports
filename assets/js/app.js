@@ -162,7 +162,7 @@
     "<div class='state loading'><div class='sk' style='width:70%'></div><div class='sk' style='width:90%'></div>" +
     "<div class='sk' style='width:55%'></div><div class='sk' style='width:80%'></div>" +
     "<div class='tt' style='margin-top:8px'>جاري تحميل البيانات…</div></div>" +
-    "<div class='state empty'><div style='color:var(--muted)'>◷</div><div class='tt'>مفيش حاجة هنا</div>" +
+    "<div class='state empty'><div style='color:var(--tx2)'>◷</div><div class='tt'>مفيش حاجة هنا</div>" +
     "<div class='dd'>مفيش مباريات في اليوم المختار. جرّب يوم تاني أو شيل الفلتر.</div>" +
     "<button class='chip on' style='height:32px' data-go='live'>شوف المباريات</button></div>" +
     "<div class='state error'><div style='color:var(--live)'>⚡</div><div class='tt'>تعذّر تحميل البيانات</div>" +

@@ -40,7 +40,7 @@ window.OMAG = window.OMAG || {};
     render: function () {
       var places = D.placements.slice(0, 6).map(function (p, i) {
         return '<label class="check' + (i < 3 ? ' on' : '') + '" onclick="this.classList.toggle(\'on\');return false">'
-          + '<span class="box">' + OMAG.I('check') + '</span><span>' + OMAG.L(p.name) + '<i style="font-style:normal;color:var(--mut);display:block;font-size:10.5px">' + OMAG.L(p.type) + ' · ' + (p.exclusive ? T('حصري', 'exclusive') : T('مشترك', 'shared')) + '</i></span></label>';
+          + '<span class="box">' + OMAG.I('check') + '</span><span>' + OMAG.L(p.name) + '<i style="font-style:normal;color:var(--tx3);display:block;font-size:10.5px">' + OMAG.L(p.type) + ' · ' + (p.exclusive ? T('حصري', 'exclusive') : T('مشترك', 'shared')) + '</i></span></label>';
       }).join('');
       var dels = ['لوحة LED — 8 مباريات', 'شريط البث — 12 ظهور', 'خلفية مؤتمر — 4 فعاليات', 'شارة التطبيق — شهر'].map(function (d, i) {
         return '<label class="check' + (i < 2 ? ' on' : '') + '" onclick="this.classList.toggle(\'on\');return false"><span class="box">' + OMAG.I('check') + '</span><span>' + d + '</span></label>';

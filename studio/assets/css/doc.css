@@ -5,7 +5,7 @@ body{overflow:auto}
 .doc .lead{font-size:var(--fs-12_5);color:var(--tx2);line-height:1.8}
 table.doc-t{width:100%;border-collapse:collapse;font-size:var(--fs-12)}
 table.doc-t th{font-size:var(--fs-10);letter-spacing:.06em;color:var(--tx2);text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
-table.doc-t td{padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.doc-t td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
 table.doc-t td:first-child{width:44%}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-9_5);padding:2px 8px;border-radius:var(--r-chip);border:1px solid var(--line);white-space:nowrap}
 .tag.real{color:var(--acc);border-color:var(--acc-14);background:var(--acc-08)}

@@ -172,7 +172,7 @@ window.SCR = (function(){
       ${panel({title:t('program'),hint:chip(S.program),body:`
         <div class="gfx-preview grow-body">${mon({cls:'pg',sim:true,label:'CAM 01',body:`
           ${S.gfx.score?scoreBug():''}
-          ${S.gfx.bug?`<div style="position:absolute;inset-block-start:10px;inset-inline-start:10px;font-family:var(--f-num);font-size:var(--fs-13);color:var(--acc);letter-spacing:.06em">OM AGARM</div>`:''}
+          ${S.gfx.bug?`<div style="position:absolute;inset-block-start:10px;inset-inline-start:10px;font-family:var(--ff-num);font-size:var(--fs-13);color:var(--acc);letter-spacing:.06em">OM AGARM</div>`:''}
           ${S.gfx.next?`<div style="position:absolute;inset-block-end:36px;inset-inline-start:12px;background:var(--acc-a92);border:1px solid var(--line);border-inline-start:3px solid var(--acc);border-radius:8px;padding:5px 9px;font-size:var(--fs-10)">${t('next_event')}: ${t('goal')} — ${esc(nm(P.p1))} 23'</div>`:''}
           ${S.gfx.ticker?`<div class="tickerbar"><span style="color:var(--acc)">NEWS</span> كفر الحاج علي يقدم شوطًا ثانيًا أفضل بعد تبديل كريم السيد …</div>`:''}`})}</div>
         <div class="row" style="gap:6px">${btn(t('gfx_take'),{cls:'sm pri',act:'gfx-take'})}${btn(t('gfx_hide'),{cls:'sm ghost',act:'gfx-hide'})}</div>
