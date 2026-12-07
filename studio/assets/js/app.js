@@ -57,11 +57,63 @@ window.OA = (function(){
     document.documentElement.setAttribute('lang', S.lang);
   }
 
+
+  /* ---- session persistence: the room comes back the way it was left ---- */
+  const STORE_KEY='omag-studio-v1';
+  function snapshot(){
+    return {
+      screen:S.screen, onAir:S.onAir, running:S.running, clock:S.clock, half:S.half,
+      score:S.score, program:S.program, preview:S.preview, gfx:S.gfx, events:S.events,
+      cams:S.cams.map(c=>({id:c.id,st:c.st,iso:c.iso})),
+      chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
+      layouts:S.layouts||{}, lang:S.lang, notes:S.notes||''
+    };
+  }
+  let saveT=null;
+  function persist(){
+    clearTimeout(saveT);
+    saveT=setTimeout(function(){
+      try{ localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); }catch(e){}
+    }, 120);
+  }
+  function restore(){
+    let raw=null; try{ raw=localStorage.getItem(STORE_KEY); }catch(e){ return; }
+    if(!raw) return;
+    let d=null; try{ d=JSON.parse(raw); }catch(e){ return; }
+    if(!d) return;
+    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts'].forEach(function(k){
+      if(d[k]!==undefined && d[k]!==null) S[k]=d[k];
+    });
+    if(Array.isArray(d.cams)) d.cams.forEach(function(c){
+      const t=S.cams.find(function(x){return x.id===c.id;});
+      if(t){ t.st=c.st; t.iso=c.iso; }
+    });
+    if(Array.isArray(d.chans)&&S.chans) d.chans.forEach(function(c){
+      const t=S.chans.find(function(x){return x.id===c.id;});
+      if(t){ t.vol=c.vol; t.mute=c.mute; }
+    });
+  }
+
+  /* ---- saved layouts: the whole look in one key ---- */
+  function saveLayout(slot){
+    S.layouts = S.layouts || {};
+    S.layouts[slot] = {program:S.program, preview:S.preview, gfx:Object.assign({},S.gfx)};
+    persist();
+    return S.layouts[slot];
+  }
+  function applyLayout(slot){
+    const L=(S.layouts||{})[slot]; if(!L) return false;
+    S.program=L.program; S.preview=L.preview; S.gfx=Object.assign({},L.gfx);
+    render(); persist();
+    return true;
+  }
+
   function tick(){
     if(S.running && S.onAir){ S.clock++; }
     if(!root) return;
     const tb=root.querySelector('#tb-clock'); if(tb) tb.textContent = SCR.clockTxt();
     root.querySelectorAll('.js-clock').forEach(el=>el.textContent = SCR.clockTxt());
+    if(S.running && S.onAir) persist();
   }
 
   function go(screen){
@@ -77,7 +129,7 @@ window.OA = (function(){
       const el = e.target.closest('[data-act]');
       if(!el || !root.contains(el)) return;
       const act = el.dataset.act;
-      if(window.ACT[act]){ e.preventDefault(); window.ACT[act](el.dataset, el); }
+      if(window.ACT[act]){ e.preventDefault(); window.ACT[act](el.dataset, el); persist(); }
     });
     root.addEventListener('input', e=>{
       const el = e.target.closest('[data-bind]'); if(!el) return;
@@ -106,6 +158,8 @@ window.OA = (function(){
     if(e.key==='F2'){ e.preventDefault(); ACT.take({val:'wipe'}); return; }
     if(e.key==='F3'){ e.preventDefault(); ACT.take({val:'fade'}); return; }
     if(e.key==='F4'){ e.preventDefault(); ACT.take({val:'swap'}); return; }
+    if(S.screen==='cams' && /^[1-6]$/.test(e.key)){ e.preventDefault(); ACT.cam({id:S.cams[+e.key-1].id}); persist(); return; }
+    if(e.shiftKey && /^[1-3]$/.test(e.key)){ e.preventDefault(); const ok=window.OA.applyLayout('L'+e.key); U.toast(ok?t('preset_saved'):t('preset_saved')); persist(); return; }
     const idx = NAV.findIndex(n=>n[2]===e.key);
     if(idx>-1){ go(NAV[idx][0]); }
   });
@@ -119,10 +173,10 @@ window.OA = (function(){
     root = el; U.rootEl = el;
     const h = (location.hash||'').slice(1);
     if(NAV.some(n=>n[0]===h)) S.screen = h;
-    applyLang(); shell(); bind(); render();
+    restore(); applyLang(); shell(); bind(); render();
     if(timer) clearInterval(timer);
     timer = setInterval(tick, 1000);
     return {render, go};
   }
-  return {mount, render, go, applyLang, shell};
+  return {mount, render, go, applyLang, shell, saveLayout, applyLayout, persist};
 })();
