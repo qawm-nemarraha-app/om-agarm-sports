@@ -225,7 +225,12 @@ window.OA = (function(){
     root = el; U.rootEl = el;
     const h = (location.hash||'').slice(1);
     if(NAV.some(n=>n[0]===h)) S.screen = h;
-    restore(); applyLang(); shell(); bind(); render();
+    restore();
+    if(!S.fallbackCam && S.cams && S.cams.length){
+      const alive = S.cams.filter(c=>c.st!=='off' && c.id!==S.program);
+      if(alive.length) S.fallbackCam = alive[alive.length-1].id;
+    }
+    applyLang(); shell(); bind(); render();
     window.addEventListener('offline', onNet);
     window.addEventListener('online', onNet);
     onNet();
