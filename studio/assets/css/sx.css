@@ -171,7 +171,9 @@
 .scene .thumb.dead .sig{color:var(--warn)}
 
 /* inside the studio viewport the scenes screen scrolls with the app shell */
-.view .sx-shell{height:auto;max-height:none;overflow:visible;padding-bottom:8px}
+.view > .sx-shell{flex:1 1 100%;width:100%;min-width:0;height:auto;max-height:none;overflow:visible;padding-bottom:8px}
+.view > .sx-shell .src-body{grid-template-columns:minmax(0,1fr) 360px}
+.view > .sx-shell .sx-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 
 /* sources screen (design pack, token-only) */
 /* ============================================================
