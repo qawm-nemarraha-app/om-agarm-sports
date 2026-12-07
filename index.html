@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OM AGARM SPORTS — نموذج تفاعلي</title>
+  <link rel="stylesheet" href="assets/css/screens.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><div class="mk">OA</div>
+      <div><div class="t">OM AGARM</div><div class="s">نموذج تفاعلي · بيانات عينة</div></div></div>
+    <div class="prod">
+      <button data-prod="viewer" class="on">تطبيق المشاهدة</button>
+      <button data-prod="admin">لوحة الإدارة</button>
+    </div>
+    <nav class="navlist" id="navlist"></nav>
+  </aside>
+
+  <main class="stage">
+    <div class="stagebar">
+      <div><div class="ttl" id="cur-title">الرئيسية</div><div class="sub" id="cur-sub">تطبيق المشاهدة · 390×844</div></div>
+      <div class="sp"></div>
+      <div class="seg" id="state-seg">
+        <button data-setstate="normal" class="on">عادي</button>
+        <button data-setstate="loading">تحميل</button>
+        <button data-setstate="empty">فاضي</button>
+        <button data-setstate="error">خطأ</button>
+      </div>
+      <button class="lbtn" id="langbtn">English</button>
+    </div>
+
+    <div class="canvas" id="canvas">
+      <div class="phone-stage" id="phone-stage">
+        <div class="device">
+          <div class="phone" id="phone" dir="rtl" data-state="normal">
+            <div class='statusbar'><span>9:41</span><div class='sb-r'><svg width='17' height='11' viewBox='0 0 17 11' fill='currentColor'><rect x='0' y='7' width='3' height='4' rx='1'/><rect x='4.5' y='5' width='3' height='6' rx='1'/><rect x='9' y='2.6' width='3' height='8.4' rx='1'/><rect x='13.5' y='0' width='3' height='11' rx='1'/></svg><svg width='16' height='11' viewBox='0 0 16 11' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round'><path d='M1 3.6a10 10 0 0 1 14 0M3.4 6.2a6.4 6.4 0 0 1 9.2 0M6 8.7a2.9 2.9 0 0 1 4 0'/><circle cx='8' cy='10.4' r='.9' fill='currentColor' stroke='none'/></svg><svg width='24' height='12' viewBox='0 0 24 12' fill='none'><rect x='.6' y='.6' width='19' height='10.8' rx='3' stroke='currentColor' stroke-opacity='.45'/><rect x='2.4' y='2.4' width='14.4' height='7.2' rx='1.8' fill='currentColor'/><path d='M21.6 4.2v3.6' stroke='currentColor' stroke-opacity='.45' stroke-width='1.6' stroke-linecap='round'/></svg></div></div><div class='island'></div>
+          </div>
+        </div>
+        <div class="hintbar">التابات تحت شغالة · زرار الجودة بيفتح نافذة · زرار الجرس بيفتح الإشعارات</div>
+      </div>
+      <div class="admin-stage" id="admin-stage" style="display:none">
+        <div id="admin-inner" style="transform-origin:top left"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="modal-quality"><div class="box">
+  <button class="close" data-close>✕</button>
+  <h4>جودة البث</h4><div class="hint">الجودة تتكيف تلقائيًا مع سرعة الإنترنت</div>
+  <div id="qlist">
+    <div class="qopt sel"><span style="color:var(--lime);font-weight:600">تلقائي (موصى به)</span><span class="num muted" style="font-size:11px">1080p</span></div>
+    <div class="qopt"><span>1080p</span><span class="num muted" style="font-size:11px">5.2 Mbps</span></div>
+    <div class="qopt"><span>720p</span><span class="num muted" style="font-size:11px">2.8 Mbps</span></div>
+    <div class="qopt"><span>480p</span><span class="num muted" style="font-size:11px">1.2 Mbps</span></div>
+    <div class="qopt"><span>صوت فقط</span><span></span></div>
+  </div>
+</div></div>
+
+<div class="modal" id="modal-notifs"><div class="box">
+  <button class="close" data-close>✕</button>
+  <h4>الإشعارات</h4><div class="hint">2 جديدة</div>
+  <div style="font-size:11.5px;line-height:1.7">
+    <div style="padding:9px 0;border-bottom:1px solid rgba(42,48,32,.6)"><b>هدف!</b> الأهلي 2-1 الزمالك — الدقيقة 62<div style="font-size:10px;color:var(--muted);margin-top:3px">الآن</div></div>
+    <div style="padding:9px 0;border-bottom:1px solid rgba(42,48,32,.6)"><b>مباراة بيراميدز</b> تبدأ بعد 15 دقيقة<div style="font-size:10px;color:var(--muted);margin-top:3px">منذ 40 دقيقة</div></div>
+    <div style="padding:9px 0">ملخص جديد متاح: الأهلي × الزمالك<div style="font-size:10px;color:var(--muted);margin-top:3px">منذ ساعتين</div></div>
+  </div>
+</div></div>
+
+<script src="assets/js/screens.mobile.ar.js"></script>
+<script src="assets/js/screens.mobile.en.js"></script>
+<script src="assets/js/screens.admin.js"></script>
+<script src="assets/js/app.js?v=3"></script>
+</body>
+</html>
