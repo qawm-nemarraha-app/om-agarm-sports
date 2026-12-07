@@ -107,6 +107,9 @@ window.ACT = (function(){
     'layout-apply': d => { const ok=window.OA.applyLayout(d.val); toast(ok?t('preset_saved'):t('undo_empty')); render(); },
 
     /* sources (design pack screen) */
+    'diag-selftest': () => { logIt('ok','log_net'); toast(t('diag_selftest')); render(); },
+    'diag-retry': () => { (S.dests||[]).forEach(d=>{ if(d.st!=='on') d.st='on'; }); toast(t('src_retry_ok')); logIt('ok','log_net'); render(); },
+    'diag-clear': () => { S.log=[]; toast(t('cleared')); render(); },
     'src-sel': d => { S.srcSel = d.id; render(); },
     'src-test': d => { toast(`${t('src_tested')} · ${d.id}`); logIt('ok','log_net'); render(); },
     'src-retry': d => { const c=S.cams.find(x=>x.id===d.id); if(c){ c.st='live'; toast(`${t('src_retry_ok')} · ${d.id}`); } logIt('ok','log_net'); render(); },

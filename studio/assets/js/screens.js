@@ -400,7 +400,7 @@ window.SCR = (function(){
     const tgl = (on,act,label)=>`<button type="button" class="tgl ${on?'on':''}" data-act="${act}" aria-pressed="${on}" aria-label="${label}"></button>`;
     const seg = (key,opts,cur)=>`<div class="seg">${opts.map(v=>`<button type="button" class="${String(cur)===String(v)?'on':''}" data-act="q-set" data-key="${key}" data-val="${v}">${v}${key==='toastMs'?'s':''}</button>`).join('')}</div>`;
     return `<div class="panel" style="padding:10px 12px;gap:8px">
-      <div class="row sp"><b style="font-size:var(--fs-12)">${t('quick_set')}</b><span class="tiny mut">${t('scene_local')}</span></div>
+      <div class="row sp"><b style="font-size:var(--fs-12)">${t('quick_set')}</b><span class="sx-chip ok"><span class="dot"></span>${t('active')}</span></div>
       <div class="qgrid">
         <div class="qitem"><span class="tiny mut">${t('q_confirm')}</span>${tgl(S.confirmAir!==false,'confirm-air-toggle',t('q_confirm'))}</div>
         <div class="qitem"><span class="tiny mut">${t('q_autosave')}</span>${tgl(S.autosave!==false,'q-autosave',t('q_autosave'))}</div>
@@ -625,5 +625,49 @@ window.SCR = (function(){
       </main></div>`;
   }
 
-  return {dash,scenes,sources,director,cams,gfx,match,replay,audio,stream,config,roles,clockTxt,scoreBug};
+
+  /* ---------------- diagnostics (design pack: sx components) ---------------- */
+  function diagnostics(){
+    const cams=S.cams||[], dests=S.dests||[];
+    const dead=cams.filter(c=>c.st==='off');
+    const dWarn=dests.filter(d=>d.st!=='on');
+    const mets=[['الاتصال','6.2 Mbps',false],['الإطارات المفقودة','0.4%',false],['مساحة القرص','84.2 GB',false],
+      ['زمن الاستجابة','38 ms',false],[t('nav_cams')+' — '+t('src_state_lost'),String(dead.length),dead.length>0],
+      [t('nav_stream'),dests.filter(d=>d.st==='on').length+'/'+dests.length,dWarn.length>0]];
+    const checks=[];
+    cams.forEach(c=>checks.push({nm:`${c.id} — ${t('signal')}`,note:`${c.res}`,ok:c.st!=='off',
+      res:c.st!=='off'?t('diag_ok'):t('no_signal')}));
+    checks.push({nm:'الصوت — ميكروفون المعلق',note:'82',ok:true,res:t('diag_ok')});
+    checks.push({nm:'التسجيل — مساحة ومسار',note:'D:\\OMAGARM\\rec',ok:true,res:t('diag_ok')});
+    dests.forEach(d=>checks.push({nm:t('stream_lbl')+' — '+nm(d.n),note:d.res,ok:d.st==='on',res:d.st==='on'?t('diag_ok'):t('unstable')}));
+    checks.push({nm:'الساعة والوقت',note:'NTP',ok:true,res:t('diag_ok')});
+    checks.push({nm:'النسخة',note:t('diag_ver'),ok:true,res:t('diag_ok')});
+    const bad=checks.filter(c=>!c.ok).length;
+    const errs=(S.log||[]).filter(l=>l.k!=='ok').slice(0,20);
+
+    return `<div class="sx-shell" id="scr-diag">
+      <header class="sx-hd"><div><h1>${t('nav_diag')}</h1><span class="sub">${t('sub_diag2')}</span></div>
+        <div class="tools"><span class="sx-chip">${t('diag_ver')}</span>
+          <button type="button" class="sx-btn pri" data-act="diag-selftest">${t('diag_selftest')}</button></div></header>
+      <section class="mets">${mets.map(([k,v,bad])=>`<div class="met ${bad?'bad':''}"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</section>
+      <main class="diag-body">
+        <section class="sx-panel"><div class="ph"><h3>${t('diag_self')}</h3><span class="sp"></span>
+          ${bad?`<span class="sx-chip warn"><span class="dot"></span>${bad} ${t('diag_n_need')}</span>`:`<span class="sx-chip ok"><span class="dot"></span>${t('diag_all_ok')}</span>`}</div>
+          <div class="pb">${checks.map(c=>`<div class="selfrow"><span class="nm">${esc(c.nm)} <span class="note">· ${esc(c.note)}</span></span>
+            ${c.ok?`<span class="sx-chip ok"><span class="dot"></span>${t('diag_ok')}</span>`:`<span class="sx-chip warn"><span class="dot"></span>${t('diag_need')}</span>`}
+            <span class="res">${esc(c.res)}</span></div>`).join('')}
+            <div class="fixes">${dead.length?`<div class="fx"><span class="nm">${dead.map(c=>c.id).join(' · ')} — ${t('fallback_lbl')}</span>
+              <button type="button" class="sx-btn air sm" data-act="fallback">${t('fallback_lbl')}</button></div>`:''}
+              ${dWarn.length?`<div class="fx"><span class="nm">${t('nav_stream')} — ${t('diag_need')}</span>
+              <button type="button" class="sx-btn sm" data-act="diag-retry">${t('src_retry')}</button></div>`:''}</div>
+          </div></section>
+        <section class="sx-panel"><div class="ph"><h3>${t('diag_errs')}</h3><span class="sp"></span>
+          <button type="button" class="sx-btn ghost sm" data-act="diag-clear">${t('diag_clear')}</button></div>
+          <div class="pb"><div class="errs">${errs.length?errs.map(l=>`<div class="e"><span class="t">${esc(l.t)}</span>
+            <span class="lvl"><span class="sx-chip ${l.k==='err'?'live':'warn'}"><span class="dot"></span>${l.k==='err'?'×':'!'}</span></span>
+            <span class="m">${esc(l.m?nm(l.m):'')}</span></div>`).join(''):`<div class="e"><span class="m">${t('diag_all_ok')}</span></div>`}</div></div></section>
+      </main></div>`;
+  }
+
+  return {dash,scenes,sources,diagnostics,director,cams,gfx,match,replay,audio,stream,config,roles,clockTxt,scoreBug};
 })();

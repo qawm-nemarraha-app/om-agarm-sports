@@ -1,6 +1,6 @@
 /* app shell: nav, topbar, routing, clock, events */
 window.OA = (function(){
-  const NAV=[['scenes','nav_scenes','s'],['sources','nav_sources','o'],['dash','nav_dash','1'],['director','nav_director','2'],['cams','nav_cams','3'],['gfx','nav_gfx','4'],
+  const NAV=[['scenes','nav_scenes','s'],['sources','nav_sources','o'],['diagnostics','nav_diag','d'],['dash','nav_dash','1'],['director','nav_director','2'],['cams','nav_cams','3'],['gfx','nav_gfx','4'],
     ['match','nav_match','5'],['replay','nav_replay','6'],['audio','nav_audio','7'],['stream','nav_stream','8'],
     ['config','nav_config','9'],['roles','nav_roles','0']];
   const {t,nm,esc,btn,chip,st} = U;

@@ -129,7 +129,7 @@
 .cfg-body > .scroll{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column}
 .cfg-body > .scroll{display:flex;flex-direction:column;min-height:0}
 .cfg-body > .scroll > *{flex:0 0 auto;min-height:0}
-.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);min-height:0}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);min-height:0;align-items:start}
 .profiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .profile{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer}
 .profile.on{border-color:var(--acc);background:var(--s2)}
