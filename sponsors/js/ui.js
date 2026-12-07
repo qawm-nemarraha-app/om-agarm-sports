@@ -44,10 +44,7 @@ window.OMAG = window.OMAG || {};
     return '<svg class="' + (cls || '') + '" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
   };
 
-  OMAG.LOGO = '<svg viewBox="0 0 120 120" width="24" height="24" role="img" aria-label="OM AGARM SPORTS">
-<title>OM AGARM SPORTS — mark</title>
-<g fill="none" stroke="var(--acc)" stroke-width="8"><rect x="12" y="12" width="96" height="96"/></g><path d="M46 108 A62 62 0 0 1 108 46 L108 108 Z" fill="var(--acc)"/>
-</svg>';
+  OMAG.LOGO = '<svg viewBox="0 0 120 120" width="24" height="24" role="img" aria-label="OM AGARM SPORTS"> <title>OM AGARM SPORTS — mark</title> <g fill="none" stroke="var(--acc)" stroke-width="8"><rect x="12" y="12" width="96" height="96"/></g><path d="M46 108 A62 62 0 0 1 108 46 L108 108 Z" fill="var(--acc)"/> </svg>';
 
   /* ---------- language ---------- */
   OMAG.T = function (ar, en) { return (OMAG.state && OMAG.state.lang === 'en') ? en : ar; };
