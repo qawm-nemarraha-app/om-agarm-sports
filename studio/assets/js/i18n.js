@@ -179,7 +179,7 @@ window.L = {
   st_ok_w:['سليم','OK'], st_bad_w:['محتاج تدخّل','Needs attention'], st_rec_on:['شغال','On'], st_rec_off:['واقف','Off'],
   st_saved:['محفوظ','Saved'], st_unsaved:['غير محفوظ','Unsaved'], st_elsewhere:['من موديول الرعاية','From the sponsorship module'],
   cap_method:['طريقة الالتقاط','Capture method'], device_op:['الجهاز / المشغّل','Device / operator'],
-  src_bitrate:['الـbitrate','Bitrate'], src_drop:['فريمات مفقودة','Dropped frames'], src_quality:['الجودة (Mbps · %)','Quality (Mbps · %)'], src_alerts:['تنبيهات الهاتف','Phone alerts'], src_jitter:['تذبذب الاتصال','Jitter'],
+  src_bitrate:['الـbitrate','Bitrate'], src_drop:['فريمات مفقودة','Dropped frames'], cfg_ops:['عمليات المشغّل','Operator'], cfg_offline:['الأوفلاين','Offline'], cfg_ui:['الواجهة','Interface'], src_quality:['الجودة (Mbps · %)','Quality (Mbps · %)'], src_alerts:['تنبيهات الهاتف','Phone alerts'], src_jitter:['تذبذب الاتصال','Jitter'],
   diag_net:['الشبكة','Network'], diag_jitter:['تذبذب الاتصال','Jitter'], diag_delay:['التأخير','Delay'],
   diag_net_link:['رابط الشبكة','Network link'],
   src_batt:['البطارية','Battery'], src_temp:['الحرارة','Temperature'], src_phone:['هاتف','Phone'],

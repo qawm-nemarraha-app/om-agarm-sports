@@ -351,10 +351,56 @@ window.SCR = (function(){
   }
 
   /* ---------------- config ---------------- */
-  const SECS=[['general','sec_general'],['video','sec_video'],['audio','sec_audio'],['encode','sec_encode'],['dest','sec_dest'],
-    ['rec','sec_rec'],['cams','sec_cams'],['gfx','sec_gfx'],['keys','sec_keys'],['roles','sec_roles'],['logs','sec_logs'],['backup','sec_backup']];
+  const SECS=[['general','sec_general'],['ops','cfg_ops'],['gfx','sec_gfx'],['video','sec_video'],['audio','sec_audio'],['encode','sec_encode'],
+    ['dest','sec_dest'],['rec','sec_rec'],['offline','cfg_offline'],['ui','cfg_ui'],['cams','sec_cams'],['keys','sec_keys'],
+    ['roles','sec_roles'],['logs','sec_logs'],['backup','sec_backup']];
+  /* pack P1 tabs: operator comfort, offline plan, interface */
+  const L2=(a,b)=>S.lang==='en'?b:a;
+  const CFG_TABS={
+    ops:{title:['عمليات المشغّل','Operator'],note:['كل حاجة بترىّح المشغّل وقت البث','Everything that makes the shift easier'],fields:[
+      {k:'gfxSize',t:['حجم خط الجرافيك','Graphics text size'],type:'seg',opts:['صغير 12','متوسط 14','كبير 16','أكبر 18'],def:'متوسط 14'},
+      {k:'gfxDur',t:['مدة ظهور العنصر','Element on-screen time'],type:'seg',opts:['3 ثواني','5 ثواني','7 ثواني','10 ثواني'],def:'5 ثواني'},
+      {k:'confirmAir',t:['تأكيد قبل الهواء','Confirm before air'],type:'toggle',own:true,hint:['مودال بيوضّح المصدر والطبقات قبل أي تحويل','A dialog shows the source and layers before anything goes live']},
+      {k:'undoDepth',t:['عدد خطوات التراجع','Undo steps'],type:'seg',opts:[5,10,20],own:true},
+      {k:'autosave',t:['حفظ تلقائي للحالة','Autosave state'],type:'toggle',own:true,hint:['بيسترجع المشهد والتخطيطات بعد الريلود','Restores the scene and layouts after a reload']},
+      {k:'recAuto',t:['تسجيل تلقائي مع بدء البث','Record when the stream starts'],type:'toggle',def:true},
+      {k:'streamDelay',t:['تأخير البث','Stream delay'],type:'ro',val:['قراءة فقط — التحكم في طبقة التوزيع','Read only — controlled by the distribution layer']}]},
+    offline:{title:['الأوفلاين','Offline'],note:['لو الإنترنت وقع','If the internet drops'],fields:[
+      {k:'offPlan',t:['خطة الأوفلاين','Offline plan'],type:'toggle',def:true,hint:['التسجيل بيكمل محليًا، والبث بيرجع لوحده لما الشبكة ترجع','Recording continues locally and the stream reconnects on its own']},
+      {k:'offBuf',t:['مدة الاحتفاظ بالمحلي','Local retention'],type:'seg',opts:['ساعة','3 ساعات','طول المباراة'],def:'طول المباراة'},
+      {k:'offNote',t:['',''],type:'note',val:['لو الإنترنت وقع: البث بيتوقف عند المشاهدين، التسجيل بيكمل، والاستوديو بيفضل شغال. أول ما الشبكة ترجع بيتم إعادة الاتصال تلقائيًا.','If the internet drops: viewers lose the stream, recording continues, the studio keeps running, and it reconnects automatically when the network returns.']}]},
+    ui:{title:['الواجهة','Interface'],note:['اللغة والكثافة','Language and density'],fields:[
+      {k:'lang',t:['اللغة','Language'],type:'seg',opts:['عربي','English'],own:true,def:'عربي'},
+      {k:'density',t:['كثافة العرض','Density'],type:'seg',opts:['مريح','مضغوط'],def:'مريح'},
+      {k:'showKeys',t:['إظهار الاختصارات على الأزرار','Show shortcuts on buttons'],type:'toggle',def:true},
+      {k:'theme',t:['الثيم','Theme'],type:'ro',val:['الاستوديو غامق، والمشاهدين فاتح','Studio is dark, viewer app is light']}]}};
+  function cfgVal(f){
+    if(f.type==='ro') return null;
+    if(f.own){ if(f.k==='lang') return S.lang==='en'?'English':'عربي'; return S[f.k]; }
+    const v=(S.cfgVals||{})[f.k];
+    return v===undefined?f.def:v;
+  }
+  function cfgTab(sec){
+    const sp=CFG_TABS[sec]; if(!sp) return '';
+    const rows=sp.fields.map(f=>{
+      if(f.type==='note') return `<div class="note">${esc(L2(f.val[0],f.val[1]))}</div>`;
+      const cur=cfgVal(f);
+      let ctl='';
+      if(f.type==='toggle'){
+        const on = cur!==false && cur!==undefined;
+        ctl=`<button type="button" class="tgl ${on?'on':''}" data-act="cfg-set" data-key="${f.k}" data-val="${on?'false':'true'}" aria-pressed="${on}" aria-label="${esc(L2(f.t[0],f.t[1]))}"></button>`;
+      } else if(f.type==='seg'){
+        ctl=`<div class="seg">${f.opts.map(o=>`<button type="button" class="${String(cur)===String(o)?'on':''}" data-act="cfg-set" data-key="${f.k}" data-val="${esc(String(o))}">${esc(String(o))}</button>`).join('')}</div>`;
+      } else if(f.type==='ro'){
+        ctl=`<span class="mono mut">${esc(L2(f.val[0],f.val[1]))}</span>`;
+      }
+      return `<div class="kv"><span>${esc(L2(f.t[0],f.t[1]))}${f.hint?`<span class="tiny mut" style="display:block">${esc(L2(f.hint[0],f.hint[1]))}</span>`:''}</span>${ctl}</div>`;
+    }).join('');
+    return panel({title:L2(sp.title[0],sp.title[1]),hint:L2(sp.note[0],sp.note[1]),body:rows});
+  }
   function cfgBody(){
     const f=(label,val)=>`<div><span class="lbl">${label}</span><div class="field">${val}</div></div>`;
+    if(CFG_TABS[S.cfgSection]) return cfgTab(S.cfgSection);
     switch(S.cfgSection){
       case 'video': return `<div class="cfg-grid">
         ${panel({title:t('sec_video'),body:`<div class="formgrid">
@@ -420,7 +466,7 @@ window.SCR = (function(){
       <div class="cfg-body">
         ${quickPanel()}
         <div class="panel" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <div class="col"><b style="font-size:var(--fs-13)">${t('sec_'+S.cfgSection)}</b>
+          <div class="col"><b style="font-size:var(--fs-13)">${CFG_TABS[S.cfgSection]?L2(CFG_TABS[S.cfgSection].title[0],CFG_TABS[S.cfgSection].title[1]):t('sec_'+S.cfgSection)}</b>
             <span class="tiny ${S.cfgDirty?'warn':'mut'}">${S.cfgDirty?t('unsaved'):t('active')}</span></div>
           <div class="row" style="gap:6px">
             <button type="button" class="btn sm ghost" data-act="cfg-reset">${t('cancel')}</button>

@@ -228,6 +228,15 @@ window.ACT = (function(){
 
     /* config */
     'cfg-sec': d => { S.cfgSection=d.val; render(); },
+    'cfg-set': d => {
+      const raw=d.val, v = raw==='true'?true : raw==='false'?false : (/^-?\d+$/.test(raw)?+raw:raw);
+      if(d.key==='confirmAir') S.confirmAir=v;
+      else if(d.key==='autosave') S.autosave=v;
+      else if(d.key==='undoDepth') S.undoDepth=v;
+      else if(d.key==='lang') S.lang = (v==='English'?'en':'ar');
+      else { S.cfgVals=S.cfgVals||{}; S.cfgVals[d.key]=v; }
+      S.cfgDirty=true; render();
+    },
     'q-autosave': () => { S.autosave = S.autosave===false; toast(S.autosave!==false?t('q_on'):t('q_off')); render(); },
     'q-set': d => {
       if(d.key==='undoDepth') S.undoDepth = parseInt(d.val,10)||10;

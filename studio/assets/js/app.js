@@ -132,7 +132,7 @@ window.OA = (function(){
       chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
       layouts:S.layouts||{}, lang:S.lang, notes:S.notes||'',
       undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false, netDown:!!S.netDown,
-      savedAt:S.savedAt||null, autosave:S.autosave!==false, undoDepth:S.undoDepth||10, toastMs:S.toastMs||2600, layout:S.layout||'full', fallbackCam:S.fallbackCam||null, srcSel:S.srcSel||null, camsExtra:S.camsExtra||[]
+      cfgVals:S.cfgVals||{}, savedAt:S.savedAt||null, autosave:S.autosave!==false, undoDepth:S.undoDepth||10, toastMs:S.toastMs||2600, layout:S.layout||'full', fallbackCam:S.fallbackCam||null, srcSel:S.srcSel||null, camsExtra:S.camsExtra||[]
     };
   }
   let saveT=null;
