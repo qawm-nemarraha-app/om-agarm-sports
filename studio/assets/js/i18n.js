@@ -182,6 +182,7 @@ window.L = {
   src_bitrate:['الـbitrate','Bitrate'], src_drop:['فريمات مفقودة','Dropped frames'], src_jitter:['تذبذب الاتصال','Jitter'],
   diag_net:['الشبكة','Network'], diag_jitter:['تذبذب الاتصال','Jitter'], diag_delay:['التأخير','Delay'],
   diag_net_link:['رابط الشبكة','Network link'],
+  src_batt:['البطارية','Battery'], src_temp:['الحرارة','Temperature'], src_phone:['هاتف','Phone'],
   notes:['ملاحظات المشغّل','Operator notes'], note_ph:['اكتب ملاحظة…','Write a note…'],
   audit:['أثر المراجعة','Audit trail'],
   status:['الحالة','Status'], name:['الاسم','Name'], type:['النوع','Type'],

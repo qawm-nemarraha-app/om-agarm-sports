@@ -552,12 +552,13 @@ window.SCR = (function(){
   /* ---------------- sources (design pack: sx components) ---------------- */
   /* mobile cameras on the network: capture method is an option, never a claim */
   const SRC_META = [
-    {cap:'NDI', phone:'iPhone 13', op:'أحمد س.', bitrate:'9.8 Mbps', drop:'0.2%', jitter:'12 ms'},
-    {cap:'RTMP', phone:'iPhone 12', op:'محمود ع.', bitrate:'8.4 Mbps', drop:'0.4%', jitter:'18 ms'},
-    {cap:'SRT', phone:'iPhone 14', op:'كريم م.', bitrate:'10.2 Mbps', drop:'0.1%', jitter:'9 ms'},
-    {cap:'NDI', phone:'iPhone 11', op:'سيد ح.', bitrate:'7.6 Mbps', drop:'0.6%', jitter:'24 ms'},
-    {cap:'RTMP', phone:'iPhone XR', op:'—', bitrate:'—', drop:'—', jitter:'—'},
-    {cap:'HDMI capture', phone:'كاميرا احتياطية', op:'—', bitrate:'—', drop:'—', jitter:'—'}];
+    {cap:'NDI', phone:'iPhone 13', op:'أحمد س.', bitrate:'9.8 Mbps', drop:'0.2%', jitter:'12 ms', delay:'0.4s', batt:'82%', temp:'34°'},
+    {cap:'RTMP', phone:'iPhone 12', op:'محمود ع.', bitrate:'8.4 Mbps', drop:'0.4%', jitter:'18 ms', delay:'0.5s', batt:'61%', temp:'37°'},
+    {cap:'SRT', phone:'iPhone 14', op:'كريم م.', bitrate:'10.2 Mbps', drop:'0.1%', jitter:'9 ms', delay:'0.3s', batt:'74%', temp:'33°'},
+    {cap:'NDI', phone:'iPhone 11', op:'سيد ح.', bitrate:'7.6 Mbps', drop:'0.6%', jitter:'24 ms', delay:'0.9s', batt:'23%', temp:'41°'},
+    {cap:'RTMP', phone:'iPhone XR', op:'—', bitrate:'—', drop:'—', jitter:'—', delay:'—', batt:'—', temp:'—'},
+    {cap:'NDI', phone:'iPhone 13', op:'—', bitrate:'—', drop:'—', jitter:'—', delay:'—', batt:'—', temp:'—'}];
+  window.SRCINFO = SRC_META;
 
   function sources(){
     const cams = S.cams||[];
@@ -575,6 +576,7 @@ window.SCR = (function(){
         <td class="mono">${esc(m.cap)}</td>
         <td>${esc(m.phone)}<span class="tiny mut"> · ${esc(m.op)}</span></td>
         <td>${stChip(c)} ${c.id===S.program&&S.onAir?`<span class="sx-chip live"><span class="dot"></span>${t('scene_on_air')}</span>`:''} ${c.id===S.fallbackCam?`<span class="sx-chip pri"><span class="dot"></span>${t('src_fallback_mark')}</span>`:''}</td>
+        <td class="num">${esc(m.delay)}</td>
         <td class="num">${esc(m.bitrate)}</td>
         <td class="num">${esc(m.drop)}</td>
         <td><span class="acts">
@@ -591,7 +593,7 @@ window.SCR = (function(){
         <button type="button" class="sx-btn ghost sm" data-act="src-add-cancel">${t('cancel')}</button></div>
       <div class="pb"><div class="frm">
         <div class="fld"><label>${t('name')}</label><input id="src-name" placeholder="CAM 07"></div>
-        <div class="row"><div class="fld"><label>${t('cap_method')}</label><select id="src-kind"><option>NDI</option><option>RTMP</option><option>SRT</option><option>HDMI capture</option></select></div>
+        <div class="row"><div class="fld"><label>${t('cap_method')}</label><select id="src-kind"><option>NDI</option><option>RTMP</option><option>SRT</option></select></div>
           <div class="fld"><label>${t('device_op')}</label><input id="src-phone" placeholder="iPhone 13 · اسم المشغّل"></div></div>
         <button type="button" class="sx-btn pri" data-act="src-add-ok">${t('add')}</button>
       </div></div></section>` : '';
@@ -608,7 +610,7 @@ window.SCR = (function(){
           <section class="sx-panel grow"><div class="ph"><h3>${t('src_list')}</h3><span class="sp"></span>
             <span class="sx-chip">${cams.length} ${t('src_count')}</span></div>
             <div class="pb"><table class="src"><thead><tr><th>${t('sources')}</th><th>${t('cap_method')}</th><th>${t('device_op')}</th><th>${t('status')}</th>
-              <th>${t('src_bitrate')}</th><th>${t('src_drop')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>
+              <th>${t('src_delay')}</th><th>${t('src_bitrate')}</th><th>${t('src_drop')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>
           <section class="sx-panel log-panel"><div class="ph"><h3>${t('src_log')}</h3><span class="sp"></span>
             <span class="sx-chip">${t('src_last40')}</span></div><div class="pb"><div class="log">${log}</div></div></section>
         </div>
@@ -622,6 +624,7 @@ window.SCR = (function(){
               <dt>${t('src_bitrate')}</dt><dd class="num">${esc(meta.bitrate)}</dd>
               <dt>${t('src_drop')}</dt><dd class="num">${esc(meta.drop)}</dd>
               <dt>${t('src_jitter')}</dt><dd class="num">${esc(meta.jitter)}</dd>
+              <dt>${t('src_batt')}</dt><dd class="num">${esc(meta.batt||'—')} · ${esc(meta.temp||'—')}</dd>
               <dt>${t('status')}</dt><dd>${stChip(sel)}</dd></dl>
               <div class="row" style="gap:6px;margin-top:8px">
                 <button type="button" class="sx-btn pri sm" data-act="cam-air" data-id="${sel.id}">${t('src_take')}</button>
@@ -645,6 +648,9 @@ window.SCR = (function(){
     const checks=[];
     cams.forEach(c=>{ const m=SRC_META[cams.indexOf(c)]||{}; checks.push({nm:`${c.id} — ${t('diag_net_link')}`,note:`${m.cap||'—'} · ${m.phone||'—'} · ${m.bitrate||'—'}`,ok:c.st!=='off',
       res:c.st!=='off'?t('diag_ok'):t('no_signal')}); });
+    cams.forEach(c=>{ const m=SRC_META[cams.indexOf(c)]||{}; const b=parseInt(m.batt,10); const tp=parseInt(m.temp,10);
+      if(!isNaN(b)&&b<=25) checks.push({nm:`${c.id} — ${t('src_batt')}`,note:`${m.phone||'—'} · ${m.batt}`,ok:false,res:t('diag_need')});
+      if(!isNaN(tp)&&tp>=40) checks.push({nm:`${c.id} — ${t('src_temp')}`,note:`${m.phone||'—'} · ${m.temp}`,ok:false,res:t('diag_need')}); });
     checks.push({nm:'الصوت — ميكروفون المعلق',note:'82',ok:true,res:t('diag_ok')});
     checks.push({nm:'التسجيل — مساحة ومسار',note:'D:\\OMAGARM\\rec',ok:true,res:t('diag_ok')});
     dests.forEach(d=>checks.push({nm:t('stream_lbl')+' — '+nm(d.n),note:d.res,ok:d.st==='on',res:d.st==='on'?t('diag_ok'):t('unstable')}));

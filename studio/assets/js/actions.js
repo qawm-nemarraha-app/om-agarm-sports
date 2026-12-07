@@ -18,10 +18,11 @@ window.ACT = (function(){
     const cap=S.undoDepth||10;
     while(S.undoStack.length>cap) S.undoStack.shift();
   }
+  const delayOf = id => { const i=(S.cams||[]).findIndex(c=>c.id===id); const m=(window.SRCINFO||[])[i]; return m&&m.delay?m.delay:'—'; };
   function airGuard(label, fn){
     if(S.confirmAir===false){ pushUndo(); fn(); return; }
     A._pending = fn;
-    modal({title:t('take_air_title'), sub:`${label} · ${t('take_air_body')}`,
+    modal({title:t('take_air_title'), sub:`${label} · ${t('src_delay')} ${delayOf(S.preview)} · ${t('take_air_body')}`,
       acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('air_confirm_yes'),{cls:'pri',act:'air-go'})}`});
   }
 
