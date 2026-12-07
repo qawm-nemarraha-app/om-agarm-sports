@@ -42,6 +42,25 @@ window.OA = (function(){
       </span></div>`;
   };
 
+
+  function logIt(kind, msg){
+    S.log = S.log || [];
+    S.log.unshift({t:SCR.clockTxt(), k:kind, m:msg});
+    if(S.log.length>60) S.log.length=60;
+    persist();
+  }
+  const netHTML = () => S.netDown ? `<div class="netwarn" role="status"><span class="d"></span><b>${t('net_down')}</b></div>` : '';
+  function onNet(){
+    const down = (typeof navigator!=='undefined' && navigator.onLine===false);
+    if(down === !!S.netDown) return;
+    S.netDown = down;
+    const k = down ? 'log_net' : 'net_back';
+    logIt(down?'warn':'ok', {ar:L[k][0], en:L[k][1]});
+    if(U && U.toast) U.toast(t(down?'net_down':'net_back'));
+    if(root){ const n=root.querySelector('#oa-net'); if(n) n.innerHTML = netHTML(); }
+    persist();
+  }
+
   function shell(){
     root.innerHTML = `<div class="app">
       <aside class="side">
@@ -55,6 +74,7 @@ window.OA = (function(){
       <div class="main">
         <header class="topbar">${topbarHTML()}</header>
         ${airbarHTML()}
+        <div id="oa-net">${netHTML()}</div>
         <div class="view" id="oa-view"></div>
       </div></div>`;
   }
@@ -65,6 +85,7 @@ window.OA = (function(){
     if(v) v.innerHTML = SCR[S.screen]();
     const tb = root.querySelector('.topbar'); if(tb) tb.innerHTML = topbarHTML();
     const ab = root.querySelector('#oa-airbar'); if(ab) ab.outerHTML = airbarHTML();
+    const nt = root.querySelector('#oa-net'); if(nt) nt.innerHTML = netHTML();
     root.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.val===S.screen));
     root.querySelectorAll('.js-clock').forEach(el=>el.textContent = SCR.clockTxt());
   }
@@ -88,7 +109,7 @@ window.OA = (function(){
       cams:S.cams.map(c=>({id:c.id,st:c.st,iso:c.iso})),
       chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
       layouts:S.layouts||{}, lang:S.lang, notes:S.notes||'',
-      undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false
+      undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false, netDown:!!S.netDown
     };
   }
   let saveT=null;
@@ -103,7 +124,7 @@ window.OA = (function(){
     if(!raw) return;
     let d=null; try{ d=JSON.parse(raw); }catch(e){ return; }
     if(!d) return;
-    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir'].forEach(function(k){
+    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir','netDown'].forEach(function(k){
       if(d[k]!==undefined && d[k]!==null) S[k]=d[k];
     });
     if(Array.isArray(d.cams)) d.cams.forEach(function(c){
@@ -204,9 +225,12 @@ window.OA = (function(){
     const h = (location.hash||'').slice(1);
     if(NAV.some(n=>n[0]===h)) S.screen = h;
     restore(); applyLang(); shell(); bind(); render();
+    window.addEventListener('offline', onNet);
+    window.addEventListener('online', onNet);
+    onNet();
     if(timer) clearInterval(timer);
     timer = setInterval(tick, 1000);
     return {render, go};
   }
-  return {mount, render, go, applyLang, shell, saveLayout, applyLayout, persist};
+  return {mount, render, go, applyLang, shell, saveLayout, applyLayout, persist, log:logIt, onNet};
 })();

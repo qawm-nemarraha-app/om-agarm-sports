@@ -73,7 +73,7 @@
   .destcards{grid-template-columns:1fr}
   .transbar{flex-wrap:wrap}
   .transbar .btn{height:48px;font-size:var(--fs-12)}
-  .transbar .take-go{flex:1 1 100%}
+  .transbar .take-go{width:100%;flex:1 1 100%}
   .eventbtns{grid-template-columns:1fr 1fr}
   .presets{grid-template-columns:repeat(5,1fr)}
   .strips{grid-template-columns:repeat(2,1fr)}

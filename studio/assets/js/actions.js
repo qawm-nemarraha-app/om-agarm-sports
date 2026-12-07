@@ -6,6 +6,7 @@ window.ACT = (function(){
   const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 
   function render(){ window.renderScreen(); }
+  const logIt = (kind,key) => { try{ window.OA.log(kind,{ar:L[key][0],en:L[key][1]}); }catch(e){} };
 
 
   /* ---- air guard + undo stack: nothing reaches air unconfirmed or unrecoverable ---- */
@@ -80,15 +81,16 @@ window.ACT = (function(){
         const pg = document.querySelector('#scr-director .mon.pg');
         if(pg){ pg.classList.remove('flash'); void pg.offsetWidth; pg.classList.add('flash'); }
         toast(`${t(tr)} → ${S.program}`);
+        logIt('ok','log_take');
         render();
       });
     },
     'air-go': () => { const f=A._pending; A._pending=null; closeModal(); if(f){ pushUndo(); f(); } },
-    'confirm-air-toggle': () => { S.confirmAir = S.confirmAir===false; toast(S.confirmAir?t('confirm_air_on'):t('confirm_air_off')); render(); },
+    'confirm-air-toggle': () => { S.confirmAir = S.confirmAir===false; toast(S.confirmAir?t('confirm_air_on'):t('confirm_air_off')); logIt('ok','log_confirm'); render(); },
     fallback: () => {
       const c = S.cams.find(x=>x.id!==S.program && x.st!=='off');
       if(!c){ toast(t('fallback_none')); return; }
-      airGuard(`${t('fallback_lbl')} → ${c.id}`, ()=>{ S.preview=c.id; S.program=c.id; toast(`${t('fallback_lbl')} → ${c.id}`); render(); });
+      airGuard(`${t('fallback_lbl')} → ${c.id}`, ()=>{ S.preview=c.id; S.program=c.id; toast(`${t('fallback_lbl')} → ${c.id}`); logIt('warn','log_fallback'); render(); });
     },
     'trans-settings': () => modal({title:t('trans_settings'),sub:t('transition_note'),
       body:`${U.kv(t('type'),chip(t(S.transition)))}${U.kv(t('duration'),'0.6s')}
@@ -103,8 +105,8 @@ window.ACT = (function(){
       if(on) airGuard(`${t('layer_'+d.id)}`, doIt); else { pushUndo(); doIt(); }
     },
     'gfx-tab': d => { S.gfxTab=d.val; render(); },
-    'gfx-take': () => airGuard(`${t('layer_score')} + ${t('layer_bug')}`, ()=>{ S.gfx.score=true; S.gfx.bug=true; toast(t('taken_air')); render(); }),
-    'gfx-hide': () => { pushUndo(); Object.keys(S.gfx).forEach(k=>S.gfx[k]=false); toast(t('hidden_ok')); render(); },
+    'gfx-take': () => airGuard(`${t('layer_score')} + ${t('layer_bug')}`, ()=>{ S.gfx.score=true; S.gfx.bug=true; toast(t('taken_air')); logIt('ok','log_gfx'); render(); }),
+    'gfx-hide': () => { pushUndo(); Object.keys(S.gfx).forEach(k=>S.gfx[k]=false); toast(t('hidden_ok')); logIt('ok','log_hide'); render(); },
     score: d => {
       const i = d.id==='home'?0:1; const v = parseInt(d.val,10);
       S.score[i] = Math.max(0, S.score[i]+v); render();
@@ -143,7 +145,7 @@ window.ACT = (function(){
       if(d.preview!==undefined) S.preview=d.preview;
       if(d.gfx) S.gfx=d.gfx;
       if(Array.isArray(d.score)) S.score=d.score;
-      toast(t('undid')); render();
+      toast(t('undid')); logIt('ok','log_undo'); render();
     },
     'clock-toggle': () => { S.running=!S.running; toast(S.running?t('resume'):t('pause')); render(); },
 
@@ -166,7 +168,7 @@ window.ACT = (function(){
     'clip-del-ok': d => { S.clips = S.clips.filter(c=>String(c.id)!==String(d.id)); closeModal(); toast(t('deleted')); render(); },
 
     /* audio */
-    mute: d => { const c=S.chans.find(x=>x.id===d.id); if(c){ c.mute=!c.mute; } render(); },
+    mute: d => { const c=S.chans.find(x=>x.id===d.id); if(c){ c.mute=!c.mute; } logIt('warn','log_mute'); render(); },
     solo: d => { S.chans.forEach(c=>c.mute = c.id!==d.id); render(); },
     'mute-all': () => { S.chans.forEach(c=>c.mute=true); toast(t('mute_all')); render(); },
 

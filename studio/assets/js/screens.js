@@ -4,7 +4,13 @@ window.SCR = (function(){
   const N = v => `<span class="num">${v}</span>`;
   const teamNm = k => esc(nm(S[k]));
   const halfLabel = () => S.half===2?t('half2'):t('half1');
-  const camSt = c => c.st==='live'?['ok',t('cam_live')]:c.st==='standby'?['warn',t('cam_standby')]:['idle',t('cam_off')];
+  const camSt = c => {
+    if(c.st==='off') return ['idle', t('cam_off')];
+    if(S.onAir && c.id===S.program) return ['air', t('live')];
+    if(c.id===S.program) return ['warn', t('program')];
+    if(c.id===S.preview) return ['ok', t('preview')];
+    return c.st==='live' ? ['ok', t('cam_live')] : ['idle', t('cam_standby')];
+  };
   const clockTxt = () => `${String(Math.floor(S.clock/60)).padStart(2,'0')}:${String(S.clock%60).padStart(2,'0')}`;
 
   const mhead = (key, en, acts) => `<div class="mhead">
@@ -151,7 +157,7 @@ window.SCR = (function(){
         ${panel({title:t('cam_detail'),hint:chip(S.preview),body:`
           ${kv(t('name'),esc(nm(cur.name)))}
           ${kv(t('resolution'),N('1920×1080'))}${kv(t('fps'),N('50'))}
-          ${kv(t('iso'),cur.iso?st('ok','ON'):st('idle','OFF'))}${kv(t('tally'),st(S.onAir?'air':'idle',S.onAir?t('live'):t('offline')))}
+          ${kv(t('iso'),cur.iso?st('ok','ON'):st('idle','OFF'))}${kv(t('tally'),st(S.onAir&&cur.id===S.program?'air':'idle',S.onAir&&cur.id===S.program?t('live'):t('offline')))}
           <div class="row" style="gap:6px;margin-top:6px">${btn(t('take_air'),{cls:'sm pri',act:'cam-air',id:S.preview})}${cur.st==='off'?btn(t('fallback_lbl'),{cls:'sm sec',act:'fallback'}):''}${btn(t('save_preset'),{cls:'sm ghost',act:'preset'})}</div>`})}
         ${panel({cls:'grow-body',title:t('signal'),body:`<div class="grow-body">${meter([40,52,48,60,55,62,58,66,60,64,58,62,55,60,64,58,62,66,60,58])}</div>
           <div class="note">${t('sim_cams')}</div>`})}
