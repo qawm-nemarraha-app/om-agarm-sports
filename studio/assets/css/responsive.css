@@ -14,7 +14,7 @@
   .dash-bot{grid-template-columns:1fr 1fr}
   .dash-bot > :last-child{grid-column:1 / -1}
   .destcards{grid-template-columns:repeat(2,1fr)}
-  .transbar{grid-template-columns:repeat(4,1fr)}
+  .transbar{flex-wrap:wrap}
 }
 
 /* ---- ≤1024px : tablet, single column, natural heights ---- */
@@ -71,8 +71,9 @@
   .grid.g3,.grid.g4{grid-template-columns:1fr 1fr}
   .quickgrid{grid-template-columns:1fr 1fr}
   .destcards{grid-template-columns:1fr}
-  .transbar{grid-template-columns:1fr 1fr}
+  .transbar{flex-wrap:wrap}
   .transbar .btn{height:48px;font-size:var(--fs-12)}
+  .transbar .take-go{flex:1 1 100%}
   .eventbtns{grid-template-columns:1fr 1fr}
   .presets{grid-template-columns:repeat(5,1fr)}
   .strips{grid-template-columns:repeat(2,1fr)}

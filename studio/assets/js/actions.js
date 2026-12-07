@@ -7,6 +7,21 @@ window.ACT = (function(){
 
   function render(){ window.renderScreen(); }
 
+
+  /* ---- air guard + undo stack: nothing reaches air unconfirmed or unrecoverable ---- */
+  function pushUndo(){
+    S.undoStack = S.undoStack || [];
+    S.undoStack.push(JSON.stringify({program:S.program,preview:S.preview,
+      gfx:Object.assign({},S.gfx),score:S.score.slice()}));
+    if(S.undoStack.length>10) S.undoStack.shift();
+  }
+  function airGuard(label, fn){
+    if(S.confirmAir===false){ pushUndo(); fn(); return; }
+    A._pending = fn;
+    modal({title:t('take_air_title'), sub:`${label} · ${t('take_air_body')}`,
+      acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('air_confirm_yes'),{cls:'pri',act:'air-go'})}`});
+  }
+
   const A = {
     goto: d => { location.hash = d.val; },
 
@@ -31,7 +46,7 @@ window.ACT = (function(){
       modal({title:t('real_sim_title'),sub:t('real_sim_sub'),body:`
         <div class="legend">${rows.map(([n,k])=>`<div class="item">
           <span class="tag ${k}">${k==='real'?t('state_data'):t('sim_tag')}</span><span>${n}</span></div>`).join('')}</div>
-        <div class="note" style="margin-top:12px">الحالة بتترجع لقيمها الأصلية عند إعادة تحميل الصفحة، ومفيش أي بيانات بتتسجل أو بتتبعت لأي جهاز أو منصة.</div>`,
+        <div class="note" style="margin-top:12px">الحالة بتتحفظ محليًا على المتصفح (مفتاح omag-studio-v1) وبترجع زي ما كانت بعد إعادة التحميل. مفيش أي بيانات بتتبعت لأي جهاز أو منصة.</div>`,
         acts:btn(t('close'),{cls:'pri',act:'close'})});
     },
 
@@ -49,7 +64,7 @@ window.ACT = (function(){
         <div class="sim-note" style="margin-top:8px">${t('sim_cams')}</div>`,
         acts:`${btn(t('cancel'),{cls:'sec',act:'close'})}${btn(t('take_air'),{cls:'pri',act:'cam-air',id:c.id})}`});
     },
-    'cam-air': d => { S.program=d.id; S.preview=d.id; closeModal(); toast(`${d.id} — ${t('take_air')}`); render(); },
+    'cam-air': d => { closeModal(); airGuard(`${d.id} — ${t('take_air')}`, ()=>{ S.program=d.id; S.preview=d.id; toast(`${d.id} — ${t('take_air')}`); render(); }); },
     'cam-tab': d => { S.camTab=d.val; render(); },
     'clear-log': () => { S.log=[]; toast(t('cleared')); render(); },
     preset: () => toast(t('preset_saved')),
@@ -57,13 +72,23 @@ window.ACT = (function(){
     /* director */
     take: d => {
       const kind = d.val;
-      if(kind==='swap'){ const p=S.program; S.program=S.preview; S.preview=p; }
-      else { S.program=S.preview; const next=S.cams.find(c=>c.id!==S.program && c.st!=='off'); if(next) S.preview=next.id; }
-      S.transition = kind;
-      const pg = document.querySelector('#scr-director .mon.pg');
-      if(pg){ pg.classList.remove('flash'); void pg.offsetWidth; pg.classList.add('flash'); }
-      toast(`${t(kind)} → ${S.program}`);
-      render();
+      const tr = kind==='go' ? S.transition : kind;
+      airGuard(`${t(tr)} → ${S.program===''?'':''}${S.preview}`, ()=>{
+        if(kind==='swap'){ const p=S.program; S.program=S.preview; S.preview=p; }
+        else { S.program=S.preview; const next=S.cams.find(c=>c.id!==S.program && c.st!=='off'); if(next) S.preview=next.id; }
+        S.transition = tr;
+        const pg = document.querySelector('#scr-director .mon.pg');
+        if(pg){ pg.classList.remove('flash'); void pg.offsetWidth; pg.classList.add('flash'); }
+        toast(`${t(tr)} → ${S.program}`);
+        render();
+      });
+    },
+    'air-go': () => { const f=A._pending; A._pending=null; closeModal(); if(f){ pushUndo(); f(); } },
+    'confirm-air-toggle': () => { S.confirmAir = S.confirmAir===false; toast(S.confirmAir?t('confirm_air_on'):t('confirm_air_off')); render(); },
+    fallback: () => {
+      const c = S.cams.find(x=>x.id!==S.program && x.st!=='off');
+      if(!c){ toast(t('fallback_none')); return; }
+      airGuard(`${t('fallback_lbl')} → ${c.id}`, ()=>{ S.preview=c.id; S.program=c.id; toast(`${t('fallback_lbl')} → ${c.id}`); render(); });
     },
     'trans-settings': () => modal({title:t('trans_settings'),sub:t('transition_note'),
       body:`${U.kv(t('type'),chip(t(S.transition)))}${U.kv(t('duration'),'0.6s')}
@@ -72,10 +97,14 @@ window.ACT = (function(){
       acts:btn(t('close'),{cls:'sec',act:'close'})}),
 
     /* graphics */
-    layer: d => { S.gfx[d.id]=!S.gfx[d.id]; toast(S.gfx[d.id]?t('taken_air'):t('hidden_ok')); render(); },
+    layer: d => {
+      const on = !S.gfx[d.id];
+      const doIt = ()=>{ S.gfx[d.id]=on; toast(on?t('taken_air'):t('hidden_ok')); render(); };
+      if(on) airGuard(`${t('layer_'+d.id)}`, doIt); else { pushUndo(); doIt(); }
+    },
     'gfx-tab': d => { S.gfxTab=d.val; render(); },
-    'gfx-take': () => { S.gfx.score=true; S.gfx.bug=true; toast(t('taken_air')); render(); },
-    'gfx-hide': () => { Object.keys(S.gfx).forEach(k=>S.gfx[k]=false); toast(t('hidden_ok')); render(); },
+    'gfx-take': () => airGuard(`${t('layer_score')} + ${t('layer_bug')}`, ()=>{ S.gfx.score=true; S.gfx.bug=true; toast(t('taken_air')); render(); }),
+    'gfx-hide': () => { pushUndo(); Object.keys(S.gfx).forEach(k=>S.gfx[k]=false); toast(t('hidden_ok')); render(); },
     score: d => {
       const i = d.id==='home'?0:1; const v = parseInt(d.val,10);
       S.score[i] = Math.max(0, S.score[i]+v); render();
@@ -107,9 +136,13 @@ window.ACT = (function(){
     },
     'event-del': d => { S.events.splice(parseInt(d.val,10),1); closeModal(); render(); },
     undo: () => {
-      const e = S.events.find(x=>x.type!=='kick'); if(!e) return;
-      S.events = S.events.filter(x=>x!==e);
-      if(e.type==='goal'){ const i=e.team==='home'?0:1; S.score[i]=Math.max(0,S.score[i]-1); }
+      const stack = S.undoStack||[];
+      if(!stack.length){ toast(t('undo_empty')); return; }
+      let d=null; try{ d=JSON.parse(stack.pop()); }catch(e){ return; }
+      if(d.program!==undefined) S.program=d.program;
+      if(d.preview!==undefined) S.preview=d.preview;
+      if(d.gfx) S.gfx=d.gfx;
+      if(Array.isArray(d.score)) S.score=d.score;
       toast(t('undid')); render();
     },
     'clock-toggle': () => { S.running=!S.running; toast(S.running?t('resume'):t('pause')); render(); },

@@ -91,9 +91,12 @@ window.SCR = (function(){
   function director(){
     const pv = mon({cls:'pv',sim:true,label:S.preview,cap:[S.preview,`${t('preview')} · 1080p50`]});
     const pg = mon({cls:'pg',sim:true,label:S.program,cap:[S.program,`${t('program')} · 1080p50`],body: S.gfx.score?scoreBug():''});
-    const trans = [['cut','cut','F1'],['wipe','wipe','F2 · 0.6s'],['fade','fade','F3 · 1.0s'],['swap','swap','F4']]
-      .map(([k,l,kd])=>`<button type="button" class="btn ${k==='cut'?'pri':'sec'}" data-act="take" data-val="${k}">
-        ${t(l)}<small>${kd}</small></button>`).join('');
+    const trans = `<button type="button" class="btn pri take-go" data-act="take" data-val="go">
+        ${t('air_go')}<small>F1</small></button>
+      <span class="trans-sep"></span>
+      ${[['cut','cut','F2'],['wipe','wipe','F3'],['fade','fade','F4'],['swap','swap','F5']]
+        .map(([k,l,kd])=>`<button type="button" class="btn sec sm" data-act="take" data-val="${k}">
+        ${t(l)}<small>${kd}</small></button>`).join('')}`;
     return `<div class="screen s-director" id="scr-director">
       ${mhead('director','LIVE DIRECTOR', chip(t('transition')+': '+t(S.transition)) + btn(t('trans_settings'),{cls:'ghost sm',act:'trans-settings'}))}
       <div class="dir-mon">${pv}${pg}</div>
@@ -105,7 +108,7 @@ window.SCR = (function(){
         </div>`})}
         <div class="col" style="gap:12px;min-height:0">
           ${panel({title:t('shortcuts'),body:`<div class="keylist">
-            ${[[['F1'],t('cut')],[['F2'],t('wipe')],[['F3'],t('fade')],[['F4'],t('swap')],[['1-6'],t('sources')],[['Enter'],t('take')]]
+            ${[[['F1'],t('air_go')],[['F2'],t('cut')],[['F3'],t('wipe')],[['F4'],t('fade')],[['F5'],t('swap')],[['1-6'],t('sources')],[['Ctrl+Z'],t('undo_n')],[['B'],t('fallback_lbl')]]
               .map(([k,l])=>`<div class="kv"><span class="mut">${l}</span><span class="hotrow">${k.map(x=>`<span class="keycap">${x}</span>`).join('')}</span></div>`).join('')}
           </div>`})}
           ${panel({title:t('transition'),body:`<div class="row sp"><span class="tiny mut">${t('type')}</span>${chip(t(S.transition))}</div>
@@ -128,6 +131,7 @@ window.SCR = (function(){
             <span class="acts">
               <button type="button" class="btn sm ghost" data-act="cam-air" data-id="${c.id}">${t('take_air')}</button>
               <button type="button" class="btn sm sec" data-act="cam" data-id="${c.id}">${t('details')}</button>
+              ${c.st==='off'?`<button type="button" class="btn sm ghost" data-act="fallback">${t('fallback_lbl')}</button>`:''}
             </span>
           </div>`}).join('')}</div>`
       : stateBody('log', S.log.map(l=>`<div class="logrow"><span class="t">${l.t}</span>

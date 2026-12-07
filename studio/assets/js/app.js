@@ -23,6 +23,25 @@ window.OA = (function(){
       ${U.icon('globe')} ${S.lang==='ar'?'EN':'AR'}</button>
     <button type="button" class="iconbtn" data-act="about" aria-label="${t('about')}" title="${t('about')}">${U.icon('info')}</button>`;
 
+
+  const airbarHTML = () => {
+    const on = Object.keys(S.gfx).filter(k=>S.gfx[k]);
+    const prog = (S.cams.find(c=>c.id===S.program)||{}).name;
+    const rec = (S.cams||[]).some(c=>c.iso);
+    const str = (S.dests||[]).filter(d=>d.st==='on').length;
+    return `<div class="airbar ${S.onAir?'on':'off'}" id="oa-airbar">
+      <span class="ab-live"><span class="d"></span>${S.onAir?t('air_bar'):t('offline')}</span>
+      <span class="ab-i">${t('prog_src')}: <b class="num">${esc(S.program||'—')}</b>${prog?` <span class="ab-sub">${esc(nm(prog))}</span>`:''}</span>
+      <span class="ab-i">${t('layers_on')}: <b class="num">${on.length}</b>${on.length?`<span class="ab-tags">${on.map(k=>`<span class="ab-tag">${t('layer_'+k)}</span>`).join('')}</span>`:''}</span>
+      <span class="ab-i">${t('rec_lbl')}: <b class="mono">${rec?'ON':'OFF'}</b></span>
+      <span class="ab-i">${t('stream_lbl')}: <b class="num">${str}</b></span>
+      <span class="ab-end">
+        <button type="button" class="btn sm ghost" data-act="undo">${t('undo_n')} <small>Ctrl+Z</small></button>
+        <button type="button" class="btn sm ghost" data-act="fallback">${t('fallback_lbl')} <small>B</small></button>
+        <button type="button" class="btn sm ghost" data-act="confirm-air-toggle" aria-pressed="${S.confirmAir!==false}">${t('confirm_air_set')} <small>${S.confirmAir===false?'OFF':'ON'}</small></button>
+      </span></div>`;
+  };
+
   function shell(){
     root.innerHTML = `<div class="app">
       <aside class="side">
@@ -35,6 +54,7 @@ window.OA = (function(){
       </aside>
       <div class="main">
         <header class="topbar">${topbarHTML()}</header>
+        ${airbarHTML()}
         <div class="view" id="oa-view"></div>
       </div></div>`;
   }
@@ -44,6 +64,7 @@ window.OA = (function(){
     const v = root.querySelector('#oa-view');
     if(v) v.innerHTML = SCR[S.screen]();
     const tb = root.querySelector('.topbar'); if(tb) tb.innerHTML = topbarHTML();
+    const ab = root.querySelector('#oa-airbar'); if(ab) ab.outerHTML = airbarHTML();
     root.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.val===S.screen));
     root.querySelectorAll('.js-clock').forEach(el=>el.textContent = SCR.clockTxt());
   }
@@ -66,7 +87,8 @@ window.OA = (function(){
       score:S.score, program:S.program, preview:S.preview, gfx:S.gfx, events:S.events,
       cams:S.cams.map(c=>({id:c.id,st:c.st,iso:c.iso})),
       chans:(S.chans||[]).map(c=>({id:c.id,vol:c.vol,mute:c.mute})),
-      layouts:S.layouts||{}, lang:S.lang, notes:S.notes||''
+      layouts:S.layouts||{}, lang:S.lang, notes:S.notes||'',
+      undoStack:S.undoStack||[], confirmAir:S.confirmAir!==false
     };
   }
   let saveT=null;
@@ -81,7 +103,7 @@ window.OA = (function(){
     if(!raw) return;
     let d=null; try{ d=JSON.parse(raw); }catch(e){ return; }
     if(!d) return;
-    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts'].forEach(function(k){
+    ['onAir','running','clock','half','score','program','preview','gfx','events','lang','notes','layouts','undoStack','confirmAir'].forEach(function(k){
       if(d[k]!==undefined && d[k]!==null) S[k]=d[k];
     });
     if(Array.isArray(d.cams)) d.cams.forEach(function(c){
@@ -154,10 +176,13 @@ window.OA = (function(){
     const tag = (e.target.tagName||'').toLowerCase();
     if(tag==='input'||tag==='textarea'||tag==='select') return;
     if(e.key==='Escape'){ U.closeModal(); return; }
-    if(e.key==='F1'){ e.preventDefault(); ACT.take({val:'cut'}); return; }
-    if(e.key==='F2'){ e.preventDefault(); ACT.take({val:'wipe'}); return; }
-    if(e.key==='F3'){ e.preventDefault(); ACT.take({val:'fade'}); return; }
-    if(e.key==='F4'){ e.preventDefault(); ACT.take({val:'swap'}); return; }
+    if(e.key==='F1'){ e.preventDefault(); ACT.take({val:'go'}); return; }
+    if(e.key==='F2'){ e.preventDefault(); ACT.take({val:'cut'}); return; }
+    if(e.key==='F3'){ e.preventDefault(); ACT.take({val:'wipe'}); return; }
+    if(e.key==='F4'){ e.preventDefault(); ACT.take({val:'fade'}); return; }
+    if(e.key==='F5'){ e.preventDefault(); ACT.take({val:'swap'}); return; }
+    if((e.ctrlKey||e.metaKey) && (e.key==='z'||e.key==='Z')){ e.preventDefault(); ACT.undo(); persist(); return; }
+    if(e.key==='b'||e.key==='B'){ e.preventDefault(); ACT.fallback(); return; }
     if(S.screen==='cams' && /^[1-6]$/.test(e.key)){ e.preventDefault(); ACT.cam({id:S.cams[+e.key-1].id}); persist(); return; }
     if(e.shiftKey && /^[1-3]$/.test(e.key)){ e.preventDefault(); const ok=window.OA.applyLayout('L'+e.key); U.toast(ok?t('preset_saved'):t('preset_saved')); persist(); return; }
     const idx = NAV.findIndex(n=>n[2]===e.key);
