@@ -479,13 +479,12 @@
     var card = elt("div", "card");
 
     var badge = STATUS[res.status] || [res.status, "plain"];
-    var top = elt("div");
-    top.appendChild(elt("span", "badge " + (badge[1] || ""), badge[0]));
-    if (res.verified) top.appendChild(document.createTextNode(" ")), top.appendChild(elt("span", "badge", "متحقَّق منه"));
-    card.appendChild(top);
-
     var answer = res.answer || {};
     var isAnswer = res.status === "exact" || res.status === "numeric";
+    var top = elt("div");
+    top.appendChild(elt("span", "badge " + (badge[1] || ""), badge[0]));
+    if (res.verified && isAnswer) top.appendChild(document.createTextNode(" ")), top.appendChild(elt("span", "badge", "متحقَّق منه"));
+    card.appendChild(top);
 
     if (isAnswer) {
       var box = elt("div", "answer");
