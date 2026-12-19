@@ -1,0 +1,6 @@
+Serve the CONTENTS of this folder (index.html at the top of the served path).
+- Any subfolder works: every path in index.html is relative (./pyodide/, ./katex/). No absolute paths, no CDN, no server, no key.
+- MIME: .wasm MUST be served as application/wasm. Tested: served as application/octet-stream, Pyodide hangs at load and the page never becomes ready. GitHub Pages serves .wasm correctly.
+- No special headers, no COOP/COEP (no threads used).
+- Files the page fetches: index.html, pyodide/{pyodide.js,pyodide.asm.js,pyodide.asm.wasm,python_stdlib.zip,pyodide-lock.json,sympy-*.whl,mpmath-*.whl,numpy-*.whl}, katex/{katex.min.js,katex.css,fonts/*.woff2}.
+- The engine source is embedded inside index.html; nothing else to upload.
