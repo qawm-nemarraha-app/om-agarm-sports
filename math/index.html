@@ -106,6 +106,7 @@
   .approx { direction: ltr; text-align: center; color: var(--ink-2); font-size: 14px; font-family: ui-monospace, Menlo, Consolas, monospace; margin-top: 2px; }
   .heard { color: var(--ink-3); font-size: 13px; margin-top: 12px; direction: ltr; text-align: left; font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
   .heard b { color: var(--ink-2); font-weight: 600; font-family: inherit; }
+  .rawval { unicode-bidi: isolate; display: inline-block; direction: ltr; text-align: left; }
 
   .toggle {
     margin-top: 16px; width: 100%; min-height: 48px; border-radius: 12px;
@@ -122,6 +123,8 @@
   .gloss { font-size: 13px; color: var(--ink-3); padding: 8px 0 2px; }
   .step .act { font-size: 12px; color: var(--ink-3); font-weight: 600; letter-spacing: .2px; }
   .step .txt { font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+  .step .txt.math { direction: ltr; text-align: left; overflow-x: auto; padding: 2px 0; }
+  .step .txt.math .katex { font-size: 1.08em; }
   .step .txt.ltr { direction: ltr; text-align: left; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
   .checks { margin-top: 6px; }
   .check { display: flex; gap: 8px; padding: 9px 0; font-size: 14px; border-bottom: 1px solid #f0eee7; }
@@ -238,6 +241,62 @@
     el.engine.textContent = text;
   }
 
+
+  var PY_BOOT = [
+    "import sys, json, re, signal",
+    "if '/engine' not in sys.path: sys.path.insert(0, '/engine')",
+    "# Pyodide has no SIGALRM alarm(); the engine only uses it as a soft time limit.",
+    "for _n, _f in (('alarm', lambda n: 0), ('signal', lambda *a, **k: None), ('setitimer', lambda *a, **k: (0, 0))):",
+    "    if not hasattr(signal, _n): setattr(signal, _n, _f)",
+    "import sympy as _sp",
+    "from sympy.parsing.sympy_parser import parse_expr as _pe",
+    "from enginemath.engine import solve as _solve",
+    "_LOCAL = {n: getattr(_sp, n) for n in ('Eq','Derivative','Integral','Matrix','Rational','Symbol',",
+    "    'Function','Heaviside','Piecewise','Limit','Sum','exp','sin','cos','tan','log','sqrt','pi','E','I','oo','det')}",
+    "_SAFE = re.compile(r'^[A-Za-z0-9_\\(\\)\\[\\]\\{\\}+\\-*/.,\\^\\s=]*$')",
+    "_PROSE = re.compile(r'\\b(multiplicity|for|with|and|the|of|over|from|each|every|so|is|are|all|holds|side|term|order|variable|unknown|type|linear)\\b', re.I)",
+    "def _to_latex(t):",
+    "    t = (t or '').strip()",
+    "    if not t or len(t) > 120 or not _SAFE.match(t) or _PROSE.search(t):",
+    "        return None",
+    "    try:",
+    "        if t.startswith(('Eq(', 'Eq (')):",
+    "            return _sp.latex(_pe(t, local_dict=_LOCAL))",
+    "        if '=' in t:",
+    "            parts = t.split('=')",
+    "            if len(parts) != 2:",
+    "                return None",
+    "            lhs = _pe(parts[0].strip(), local_dict=_LOCAL)",
+    "            rhs = _pe(parts[1].strip(), local_dict=_LOCAL)",
+    "            if isinstance(rhs, _sp.MatrixBase):",
+    "                return _sp.latex(lhs) + ' = ' + _sp.latex(rhs)",
+    "            return _sp.latex(_sp.Eq(lhs, rhs, evaluate=False))",
+    "        e = _pe(t, local_dict=_LOCAL)",
+    "        if e in (True, False):",
+    "            return None",
+    "        return _sp.latex(e)",
+    "    except Exception:",
+    "        return None",
+    "def _polish(d):",
+    "    for st in d.get('steps', []):",
+    "        txt = st.get('text', '')",
+    "        lx = _to_latex(txt)",
+    "        if lx:",
+    "            st['latex'] = lx",
+    "        elif st.get('latex') and '=' in txt:",
+    "            st.pop('latex', None)",
+    "    return d",
+    "def _run(text):",
+    "    return json.dumps(_polish(_solve(text).to_dict()), ensure_ascii=False)",
+    "from enginemath.corpus import CASES",
+    "def _selftest():",
+    "    out = []",
+    "    for c in CASES:",
+    "        r = _solve(c['text']).to_dict()",
+    "        out.append({'id': c['id'], 'status': r['status'], 'verified': r['verified'], 'answer': r['answer']['exact']})",
+    "    return json.dumps(out, ensure_ascii=False)"
+  ].join("\n");
+
   function boot() {
     setEngine("busy", "بننزّل بايثون (حوالي 19 ميجا، أول مرة بس)…");
     return loadPyodide({ indexURL: PYODIDE_URL })
@@ -254,23 +313,7 @@
           pyodide.FS.writeFile("/engine/enginemath/" + name, ENGINE_FILES[name]);
         }
         mark("import_begin");
-        pyodide.runPython([
-          "import sys, json, signal",
-          "# Pyodide has no SIGALRM alarm(); the engine only uses it as a soft time limit.",
-          "for _n, _f in (('alarm', lambda n: 0), ('signal', lambda *a, **k: None), ('setitimer', lambda *a, **k: (0, 0))):",
-          "    if not hasattr(signal, _n): setattr(signal, _n, _f)",
-          "if '/engine' not in sys.path: sys.path.insert(0, '/engine')",
-          "from enginemath.engine import solve as _solve",
-          "def _run(text):",
-          "    return json.dumps(_solve(text).to_dict(), ensure_ascii=False)",
-          "from enginemath.corpus import CASES",
-          "def _selftest():",
-          "    out = []",
-          "    for c in CASES:",
-          "        r = _solve(c['text']).to_dict()",
-          "        out.append({'id': c['id'], 'status': r['status'], 'verified': r['verified'], 'answer': r['answer']['exact']})",
-          "    return json.dumps(out, ensure_ascii=False)"
-        ].join("\n"));
+        pyodide.runPython(PY_BOOT);
         mark("import_done");
         state = "ready";
         setEngine("ok", "المحرك جاهز. اكتب المسألة.");
@@ -313,7 +356,7 @@
     "rule": "قاعدة",
     "model": "النموذج",
     "coefficient": "المعامل",
-    "linear": "خطية",
+    "linear": "معادلة خطية",
     "bounds": "الحدود",
     "definition": "التعريف",
     "table": "الجدول",
@@ -372,8 +415,19 @@
       st.appendChild(elt("div", "act", ACTION[act] || act));
       var t = elt("div", "txt");
       var text = steps[i].text || "";
-      if (/^[\x00-\x7F\s]*$/.test(text) && /[=+\-*^\/0-9]/.test(text)) t.className = "txt ltr";
-      t.textContent = text;
+      var tex = steps[i].latex || "";
+      var done = false;
+      if (tex && window.katex) {
+        try {
+          katex.render(tex, t, { throwOnError: true, displayMode: false });
+          t.className = "txt math";
+          done = true;
+        } catch (e) { t.textContent = ""; }
+      }
+      if (!done) {
+        if (/^[\x00-\x7F\s]*$/.test(text) && /[=+\-*^\/0-9]/.test(text)) t.className = "txt ltr";
+        t.textContent = text;
+      }
       st.appendChild(t);
       wrap.appendChild(st);
     }
@@ -399,7 +453,9 @@
 
     var raw = elt("div", "heard");
     raw.appendChild(elt("b", null, "الصيغة الخام: "));
-    raw.appendChild(document.createTextNode(res.answer && res.answer.exact ? res.answer.exact : "—"));
+    var rawVal = elt("span", "rawval", res.answer && res.answer.exact ? res.answer.exact : "—");
+    rawVal.setAttribute("dir", "ltr");
+    raw.appendChild(rawVal);
     wrap.appendChild(raw);
 
     box.appendChild(wrap);
